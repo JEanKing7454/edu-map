@@ -489,7 +489,7 @@ async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZI
  const seen=new Set(),list=[];[...regs].map(r=>DATA[r]).concat([cur]).forEach(d=>(d&&d.sch||[]).forEach(s=>{if(s.ll&&!seen.has(s)){seen.add(s);const dd=hav(p,s.ll);if(dd<=4000){s.__d=dd;list.push(s)}}}));
  const sc={};['1','2','4'].forEach(R=>{const L=list.filter(s=>s.__d<=R*1000);sc[R]={};Object.entries({'초':6,'중':3,'고':3}).forEach(([lv,n])=>{const S=L.filter(s=>s.lv===lv);sc[R][lv]=[S.length,S.reduce((a,s)=>a+s.s,0),Array.from({length:n},(_,i)=>S.reduce((a,s)=>a+(s.g&&s.g[i]?s.g[i][0]:0),0))]})});
  CZ={pt:true,p,label,list,sch:sc};const b=new kakao.maps.LatLngBounds();b.extend(LL([p[0]-0.019,p[1]-0.024]));b.extend(LL([p[0]+0.019,p[1]+0.024]));map.setBounds(b);
- renderPt();drawGrade()}
+ renderPt();drawGrade();try{zi.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}}
 function renderPt(){const z=CZ,R3=['1','2','4'];
  zi.innerHTML=`<h2>반경 보기<small>${esc(z.label)}</small></h2>
 
