@@ -281,7 +281,7 @@ async function load(region){const tok=++LT;PTL.forEach(o=>o.setMap(null));PTL=[]
 
 // ---- 시도 전체 보기: 멀리서는 시군구별 숫자, 확대하면 화면 안 지역 자료를 불러와 표시 ----
 let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교, 4 이하: 교습소까지
-function roamOff(){if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
+function roamOff(){VIEWR=VIEWG=null;if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
 async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):region.split(':')[0];if(!AREAS[a])return;
   const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
   const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region],sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
@@ -321,7 +321,16 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   const SY=schStack(d.sch);d.sch.forEach(s=>{if(!s.ll)return;const el=document.createElement('div');el.className='sch';el.innerHTML=`<i></i><span>${esc(s.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))} <small>(${s.s.toLocaleString()}명)</small></span>`;const ll=LL(s.ll);tap(el,()=>openPop(ll,popSch(s)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:SY.get(s)??.5,zIndex:10});o.el=el;o.rec=s;layers.sch.push(o)});
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
   buildChips(d);apply()}
-kakao.maps.event.addListener(map,'idle',()=>{if(ROAM)roamUpd()});
+kakao.maps.event.addListener(map,'idle',()=>{if(ROAM){roamUpd();roamCenter()}});
+// 전체 보기에서 지도를 옮기면 화면 가운데가 속한 교육지원청·시군으로 왼쪽 메뉴를 따라 옮김 (다시 불러오지는 않음)
+let VIEWR=null,VIEWG=null;
+function roamCenter(){if(!ROAM||map.getLevel()>ROAM_LV)return;const c=map.getCenter(),p=[c.getLat(),c.getLng()];let best=null;
+ for(const [r,S] of Object.entries(ROAM.sum)){if(!S.n||!R2A[r])continue;const B=S.box;if(p[0]<B[0]-.02||p[0]>B[2]+.02||p[1]<B[1]-.02||p[1]>B[3]+.02)continue;
+  const bd=DATA[r]&&DATA[r].bnd;if(bd&&bd.length&&bd.some(g=>pip(g,p))){best=r;break}
+  const d=(S.la/S.n-p[0])**2+(S.lo/S.n-p[1])**2;if(!best||d<best.d)best={r,d}}
+ const r=typeof best==='string'?best:best&&best.r;if(!r||r===VIEWR)return;VIEWR=r;VIEWG=R2A[r].g;
+ $i('curName').textContent=rlabel(r);$i('curName').title=rlabel(r);
+ if(MODE==='reg'&&!rq.value.trim()){TAB=R2A[r].a;renderList();const el=list.querySelector('.row[aria-pressed=true]');if(el){const box=el.closest('details')||el;list.scrollTop=Math.max(0,box.offsetTop-6)}}}
 function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(GR!=null&&CZ?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
@@ -442,13 +451,13 @@ const mt=(s,v)=>clean(s).includes(v)||(/^[ㄱ-ㅎ]+$/.test(v)&&ini(clean(s)).inc
 function label(r){if(r.startsWith('전체:'))return (SHORT[r.slice(3)]||'')+' 전체';if(r.startsWith('학원가:')){const z=ZONES.find(x=>'학원가:'+x.name===r);const nm=r.slice(4);return (z&&!nm.startsWith(z.sido)?z.sido+' · ':'')+nm}if(r==='도청신도시')return '경북 · 도청신도시 (안동·예천)';
  if(GRPS[r]&&r.includes(':')){const a=r.split(':')[0],n=r.slice(a.length+1);return SHORT[a]+' · '+oname(a,n)+' 전체 ('+GRPS[r].map(sh).join('·')+')'}
  const A=R2A[r];if(!A)return r;const n=A.g.slice(A.a.length+1),m=GRPS[A.g];return SHORT[A.a]+' · '+(m.length>1?oname(A.a,n)+' · ':'')+sh(r)}
-const row=(r,t,s)=>`<button class="row" data-r="${esc(r)}" aria-pressed="${r===CUR}"><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</button>`;
+const row=(r,t,s)=>`<button class="row" data-r="${esc(r)}" aria-pressed="${r===CUR||(!!VIEWR&&(r===VIEWR||r===VIEWG))}"><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</button>`;
 function renderList(){const v=clean(rq.value);rqx.hidden=!rq.value;tabsEl.hidden=!!v;
  if(MODE==='zone')return renderZones(v);if(v)return renderSearch(v);
  tabsEl.innerHTML=Object.keys(AREAS).map(a=>`<button data-a="${a}" aria-pressed="${a===TAB}">${SHORT[a]}</button>`).join('');
  const A=AREAS[TAB];hint.textContent='교육지원청 '+A.g.length+'곳 · 시군구 '+A.g.flatMap(g=>g[1]).length+'곳';
  let h=`<div class="sp">${row('전체:'+TAB,SHORT[TAB]+' 전체 보기','숫자 = 학원+교습소 수')}</div>`+(TAB==='gb'&&GRPS['도청신도시']?`<div class="sp">${row('도청신도시','도청신도시','안동시·예천군 일부')}</div>`:'');
- h+=A.g.map(([n,m])=>{const id=TAB+':'+n;if(m.length===1)return row(m[0],oname(TAB,n),m[0]);const op=OPEN.has(id)||m.includes(CUR)||CUR===id||(TAB==='gb'&&n==='북부권'&&CUR==='도청신도시');
+ h+=A.g.map(([n,m])=>{const id=TAB+':'+n;if(m.length===1)return row(m[0],oname(TAB,n),m[0]);const op=OPEN.has(id)||m.includes(CUR)||CUR===id||id===VIEWG||(TAB==='gb'&&n==='북부권'&&CUR==='도청신도시');
   return `<details data-id="${id}"${op?' open':''}><summary><strong>${oname(TAB,n)}</strong><small>${m.map(sh).join(' · ')}</small></summary><div class="in">${row(id,'관할 전체 보기',m.map(sh).join(' · '))}${m.map(r=>row(r,sh(r))).join('')}</div></details>`}).join('');
  list.innerHTML=h;list.querySelectorAll('details').forEach(el=>el.addEventListener('toggle',()=>el.open?OPEN.add(el.dataset.id):OPEN.delete(el.dataset.id)))}
 function renderSearch(v){const rows=[];Object.entries(AREAS).forEach(([a,A])=>A.g.forEach(([n,m])=>{const id=a+':'+n;
