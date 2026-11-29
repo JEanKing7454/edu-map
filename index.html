@@ -284,11 +284,11 @@ let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교
 function roamOff(){if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
 async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):region.split(':')[0];if(!AREAS[a])return;
   const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
-  const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region],sum={};regs.forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
+  const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region],sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
     const B=S.box;if(la<B[0])B[0]=la;if(lo<B[1])B[1]=lo;if(la>B[2])B[2]=la;if(lo>B[3])B[3]=lo});
-  ROAM={a,sum,bub:[],zl:[],shown:''};
-  for(const [r,S] of Object.entries(sum)){if(!S.n)continue;const el=document.createElement('div');el.className='sumb';
+  ROAM={a,sum,mine:new Set(regs),bub:[],zl:[],shown:''}; // sum: 링크로 볼 수 있는 모든 지역(화면 이동 시 시도 밖도 불러옴), mine: 고른 시도·교육지원청
+  for(const [r,S] of Object.entries(sum)){if(!S.n||!regs.includes(r))continue;const el=document.createElement('div');el.className='sumb';
     el.innerHTML=`<b>${esc(sh(r))}</b> <span>${(S.aca+S.kyo).toLocaleString()}</span>`;el.title=`${sh(r)} · 학원 ${S.aca.toLocaleString()} · 교습소 ${S.kyo.toLocaleString()} · 학교 ${S.sch.toLocaleString()} (누르면 확대)`;
     const ll=LL([S.la/S.n,S.lo/S.n]);tap(el,()=>{map.setLevel(ROAM_LV);map.setCenter(ll)});
     const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:40});o.base=ll;o.el=el;ROAM.bub.push(o)}
@@ -296,9 +296,9 @@ async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=w
   if(!whole){for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r)}catch(_){}}if(tok!==LT)return;
     regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
   ROAM.zl.forEach(o=>o.setMap(map));
-  const b=new kakao.maps.LatLngBounds();Object.values(sum).forEach(S=>{if(S.n){b.extend(LL([S.box[0],S.box[1]]));b.extend(LL([S.box[2],S.box[3]]))}});
+  const b=new kakao.maps.LatLngBounds();regs.map(r=>sum[r]).forEach(S=>{if(S&&S.n){b.extend(LL([S.box[0],S.box[1]]));b.extend(LL([S.box[2],S.box[3]]))}});
   if(!b.isEmpty())map.setBounds(b);roamUpd()}
-function roamTot(){const t={aca:0,kyo:0,sch:0};Object.values(ROAM.sum).forEach(S=>{t.aca+=S.aca;t.kyo+=S.kyo;t.sch+=S.sch});
+function roamTot(){const t={aca:0,kyo:0,sch:0};[...ROAM.mine].map(r=>ROAM.sum[r]).filter(Boolean).forEach(S=>{t.aca+=S.aca;t.kyo+=S.kyo;t.sch+=S.sch});
   $i('c-aca').textContent=t.aca.toLocaleString()+'곳 (확대하면 표시)';$i('c-kyo').textContent=t.kyo.toLocaleString()+'곳';$i('c-sch').textContent=t.sch.toLocaleString()+'개교'}
 // 숫자 표가 겹치지 않게 화면 좌표에서 서로 밀어냄 (원래 위치로 약하게 당김)
 function roamLayout(){if(!ROAM||ROAM.shown!=='bub')return;const pj=map.getProjection();
@@ -314,7 +314,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   const regs=Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
     .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,6).map(x=>x[0]).sort();
   const key=regs.join('|');const kv=map.getLevel()<=KYO_LV;if(key===R.shown){if(R.kv!==kv){R.kv=kv;apply()}return}R.kv=kv;R.shown=key;R.bub.forEach(o=>o.setMap(null));
-  for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[R.a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
+  for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:R.a}).a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
   const ds=regs.map(r=>DATA[r]).filter(Boolean);const d={aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
   const keepPop=pop;if(keepPop)pop=null;clear();if(keepPop)pop=keepPop;cur=d;setTimeout(()=>{if(ROAM===R&&CZ)drawGrade()},0);
   bndPoly=ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:2})]});
