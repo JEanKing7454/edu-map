@@ -161,7 +161,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 #metoast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#12263c;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 18px #0005;max-width:calc(100vw - 40px);text-align:center}#metoast[hidden]{display:none}
 .navgo{display:inline-block;font-size:11px;font-weight:600;color:#12263c;background:#fff;border:1px solid #d6dcd9;padding:2px 9px;border-radius:999px;text-decoration:none}
 .adn{display:flex!important;gap:8px;align-items:flex-start;justify-content:space-between}.adn>span{min-width:0}.adn .navgo{flex:none;margin-top:1px;font-size:11px;font-weight:600;padding:1px 6px;line-height:1.5}
-.admfx{margin:8px 0 0;display:flex;gap:6px}.admfx button{font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed #b45309;background:#fff7ed;color:#9a3412;cursor:pointer}body.fxmode #map{cursor:crosshair}</style>
+.admfx{margin:8px 0 0;display:flex;gap:6px}.admfx button{font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed #b45309;background:#fff7ed;color:#9a3412;cursor:pointer}body.fxmode #map,body.fxmode #map *{cursor:default!important}</style>
 </head>
 <body>
 <button id="mebtn" title="내 위치 보기" aria-label="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
