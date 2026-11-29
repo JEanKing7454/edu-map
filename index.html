@@ -259,7 +259,7 @@ let GRP=[];let FQ=null;function clear(){FQ=null;if(typeof clearRM==='function')c
 let LT=0,ZIN=null;
 function pip(ring,p){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[0]>p[0])!==(b[0]>p[0])&&p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
 async function load(region){const tok=++LT;PTL.forEach(o=>o.setMap(null));PTL=[];
-  if(region.startsWith('전체:')||(region.includes(':')&&!region.startsWith('학원가:')&&(GRPS[region]||[]).length>1))return loadRoam(region,tok);roamOff();
+  if(region.startsWith('전체:')||(region.includes(':')&&!region.startsWith('학원가:')&&(GRPS[region]||[]).length>1)||(R2A[region]&&!GRPS[region]))return loadRoam(region,tok);roamOff();
   const z=region.startsWith('학원가:')?ZONES.find(x=>'학원가:'+x.name===region):null;
   const parts=(z?z.regs:GRPS[region]||(R2A[region]?[region]:['영주시'])).filter(r=>!ACC.on()||R2A[r]);
   for(const r of parts){if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:'gb'}).a].pre)}
@@ -284,19 +284,19 @@ let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교
 function roamOff(){VIEWR=VIEWG=null;if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
 async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):region.split(':')[0];if(!AREAS[a])return;
   const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
-  const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region],sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
+  const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region]||[region],single=!whole&&regs.length===1,sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
     const B=S.box;if(la<B[0])B[0]=la;if(lo<B[1])B[1]=lo;if(la>B[2])B[2]=la;if(lo>B[3])B[3]=lo});
-  ROAM={a,sum,mine:new Set(regs),bub:[],zl:[],shown:''}; // sum: 링크로 볼 수 있는 모든 지역(화면 이동 시 시도 밖도 불러옴), mine: 고른 시도·교육지원청
-  for(const [r,S] of Object.entries(sum)){if(!S.n||!regs.includes(r))continue;const el=document.createElement('div');el.className='sumb';
+  ROAM={a,sum,mine:new Set(regs),single,bub:[],zl:[],shown:''}; // sum: 링크로 볼 수 있는 모든 지역(화면 이동 시 시도 밖도 불러옴), mine: 고른 시도·교육지원청
+  for(const [r,S] of Object.entries(sum)){if(single||!S.n||!regs.includes(r))continue;const el=document.createElement('div');el.className='sumb';
     el.innerHTML=`<b>${esc(sh(r))}</b> <span>${(S.aca+S.kyo).toLocaleString()}</span>`;el.title=`${sh(r)} · 학원 ${S.aca.toLocaleString()} · 교습소 ${S.kyo.toLocaleString()} · 학교 ${S.sch.toLocaleString()} (누르면 확대)`;
     const ll=LL([S.la/S.n,S.lo/S.n]);tap(el,()=>{map.setLevel(ROAM_LV);map.setCenter(ll)});
     const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:40});o.base=ll;o.el=el;ROAM.bub.push(o)}
   ZONES.filter(z=>whole?z.a===a:regs.includes(z.r0)).forEach(z=>z.bnd.forEach(rg=>ROAM.zl.push(new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:.9,zIndex:2}))));
   if(!whole){for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r)}catch(_){}}if(tok!==LT)return;
-    regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
+    regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);if(single){ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}));return}ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
   ROAM.zl.forEach(o=>o.setMap(map));
-  const b=new kakao.maps.LatLngBounds();regs.map(r=>sum[r]).forEach(S=>{if(S&&S.n){b.extend(LL([S.box[0],S.box[1]]));b.extend(LL([S.box[2],S.box[3]]))}});
+  const b=new kakao.maps.LatLngBounds();if(single)(DATA[regs[0]]&&DATA[regs[0]].bnd||[]).flat().forEach(p=>b.extend(LL(p)));if(b.isEmpty())regs.map(r=>sum[r]).forEach(S=>{if(S&&S.n){b.extend(LL([S.box[0],S.box[1]]));b.extend(LL([S.box[2],S.box[3]]))}});
   if(!b.isEmpty())map.setBounds(b);roamUpd()}
 function roamTot(){const t={aca:0,kyo:0,sch:0};[...ROAM.mine].map(r=>ROAM.sum[r]).filter(Boolean).forEach(S=>{t.aca+=S.aca;t.kyo+=S.kyo;t.sch+=S.sch});
   $i('c-aca').textContent=t.aca.toLocaleString()+'곳 (확대하면 표시)';$i('c-kyo').textContent=t.kyo.toLocaleString()+'곳';$i('c-sch').textContent=t.sch.toLocaleString()+'개교'}
@@ -309,9 +309,9 @@ function roamLayout(){if(!ROAM||ROAM.shown!=='bub')return;const pj=map.getProjec
     it.forEach(t=>{t.x+=(t.x0-t.x)*.02;t.y+=(t.y0-t.y)*.02});if(!moved)break}
   it.forEach(t=>t.o.setPosition(pj.coordsFromContainerPoint(new kakao.maps.Point(t.x,t.y))))}
 async function roamUpd(){if(!ROAM)return;const R=ROAM;
-  if(map.getLevel()>ROAM_LV){if(R.shown!=='bub'){clear();cur={aca:[],sch:[],bnd:[]};R.bub.forEach(o=>o.setMap(map));R.shown='bub';roamTot();if(CZ)drawGrade()}requestAnimationFrame(roamLayout);return}
+  const far=map.getLevel()>ROAM_LV;if(far&&!R.single){if(R.shown!=='bub'){clear();cur={aca:[],sch:[],bnd:[]};R.bub.forEach(o=>o.setMap(map));R.shown='bub';roamTot();if(CZ)drawGrade()}requestAnimationFrame(roamLayout);return}
   const bb=map.getBounds(),sw=bb.getSouthWest(),ne=bb.getNorthEast();
-  const regs=Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
+  const regs=far?[...R.mine]:Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
     .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,6).map(x=>x[0]).sort();
   const key=regs.join('|');const kv=map.getLevel()<=KYO_LV;if(key===R.shown){if(R.kv!==kv){R.kv=kv;apply()}return}R.kv=kv;R.shown=key;R.bub.forEach(o=>o.setMap(null));
   for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:R.a}).a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
@@ -331,7 +331,7 @@ function roamCenter(){if(!ROAM||map.getLevel()>ROAM_LV)return;const c=map.getCen
  const r=typeof best==='string'?best:best&&best.r;if(!r||r===VIEWR)return;VIEWR=r;VIEWG=R2A[r].g;
  $i('curName').textContent=rlabel(r);$i('curName').title=rlabel(r);
  if(MODE==='reg'&&!rq.value.trim()){TAB=R2A[r].a;renderList();const el=list.querySelector('.row[aria-pressed=true]');if(el){const box=el.closest('details')||el;list.scrollTop=Math.max(0,box.offsetTop-6)}}}
-function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
+function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(GR!=null&&CZ?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
@@ -456,7 +456,7 @@ const mt=(s,v)=>clean(s).includes(v)||(/^[ㄱ-ㅎ]+$/.test(v)&&ini(clean(s)).inc
 function label(r){if(r.startsWith('전체:'))return (SHORT[r.slice(3)]||'')+' 전체';if(r.startsWith('학원가:')){const z=ZONES.find(x=>'학원가:'+x.name===r);const nm=r.slice(4);return (z&&!nm.startsWith(z.sido)?z.sido+' · ':'')+nm}if(r==='도청신도시')return '경북 · 도청신도시 (안동·예천)';
  if(GRPS[r]&&r.includes(':')){const a=r.split(':')[0],n=r.slice(a.length+1);return SHORT[a]+' · '+oname(a,n)+' 전체 ('+GRPS[r].map(sh).join('·')+')'}
  const A=R2A[r];if(!A)return r;const n=A.g.slice(A.a.length+1),m=GRPS[A.g];return SHORT[A.a]+' · '+(m.length>1?oname(A.a,n)+' · ':'')+sh(r)}
-const row=(r,t,s)=>`<button class="row" data-r="${esc(r)}" aria-pressed="${r===CUR||(!!VIEWR&&(r===VIEWR||r===VIEWG))}"><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</button>`;
+const row=(r,t,s)=>`<button class="row" data-r="${esc(r)}" aria-pressed="${VIEWR?(r===VIEWR||r===VIEWG||(r===CUR&&r.startsWith('전체:'))):r===CUR}"><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</button>`;
 function renderList(){const v=clean(rq.value);rqx.hidden=!rq.value;tabsEl.hidden=!!v;
  if(MODE==='zone')return renderZones(v);if(v)return renderSearch(v);
  tabsEl.innerHTML=Object.keys(AREAS).map(a=>`<button data-a="${a}" aria-pressed="${a===TAB}">${SHORT[a]}</button>`).join('');
