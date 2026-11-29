@@ -482,7 +482,7 @@ function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.s
 async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZIN}ZIN=r=>!!r.ll&&hav(p,r.ll)<=4000;PTL.forEach(o=>o.setMap(null));PTL=[];
  const c=document.createElement('div');c.className='ptc';const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
  [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#12263c',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#f2aa4c',fillOpacity:R===1000?.06:0,zIndex:1});o.setMap(map);PTL.push(o)});
- zi.innerHTML=`<h2>반경 보기<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='접기'}
+ zi.innerHTML=`<h2>주변 학생<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='접기'}
  const regs=new Set(),idx=await loadIdx();
  if(idx)idx.rows.forEach(w=>{if(w[1]===0&&hav(p,[w[3]/1e4,w[4]/1e4])<=4300)regs.add(idx.regs[w[2]])});
  for(const r of regs){if(!DATA[r]){try{DATA[r]=await getData(r)}catch(_){}}}
@@ -492,9 +492,9 @@ async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZI
  CZ={pt:true,p,label,list,sch:sc};const b=new kakao.maps.LatLngBounds();b.extend(LL([p[0]-0.019,p[1]-0.024]));b.extend(LL([p[0]+0.019,p[1]+0.024]));map.setBounds(b);
  renderPt();drawGrade();try{zi.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}}
 function renderPt(){const z=CZ,R3=['1','2','4'];
- zi.innerHTML=`<h2>반경 보기<small>${esc(z.label)}</small></h2>
+ zi.innerHTML=`<h2>주변 학생<small>${esc(z.label)}</small></h2>
 
-${gTable(z)}<p class="src">누른 지점에서 직선거리로 잰 값이라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p><p style="margin:8px 0 0"><button type="button" class="ptx">반경 보기 닫기</button></p>`;
+${gTable(z)}<p class="src">누른 지점에서 직선거리로 잰 값이라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p><p style="margin:8px 0 0"><button type="button" class="ptx">주변 학생 닫기</button></p>`;
  zi.hidden=false;zi.querySelector('.ptx').onclick=ptEnd;
  const gd=zi.querySelector('.gdet');if(gd){gd.addEventListener('toggle',()=>{GOPEN=gd.open;gd.querySelector('summary i').textContent=GOPEN?'▴':'▾'});gd.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}}
 function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;ZIN=ZINPREV;ZINPREV=null;if(CZ)showZone(CZ);else zi.hidden=true;drawGrade()}
@@ -524,7 +524,7 @@ const q=document.getElementById('q'),res=document.getElementById('results');
 let IDX=null,IDXP=null;
 function tagD(r,d){(d.aca||[]).forEach(x=>x.__r=r);(d.sch||[]).forEach(x=>x.__r=r);return d}
 function goLink(rec){const r=rec&&rec.__r;if(!r||(r===CUR&&!FQ))return '';return `<p style="margin:8px 0 0"><button type="button" class="rmgo" data-r="${esc(r)}" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#12263c;text-decoration:underline">${esc(rlabel(r))} 지도 열기 ›</button></p>`}
-function navLink(rec){if(!rec||!rec.ll)return '';const u='https://map.kakao.com/link/to/'+encodeURIComponent(String(rec.n).replace(/,/g,' '))+','+rec.ll[0]+','+rec.ll[1];return `<span class="navs"><a class="navgo" href="${u}" target="_blank" rel="noopener">길찾기</a><button type="button" class="navgo ptgo2" data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}" title="이 자리에서 1·2·4km 안 학생 수 보기">반경</button></span>`}
+function navLink(rec){if(!rec||!rec.ll)return '';const u='https://map.kakao.com/link/to/'+encodeURIComponent(String(rec.n).replace(/,/g,' '))+','+rec.ll[0]+','+rec.ll[1];return `<span class="navs"><a class="navgo" href="${u}" target="_blank" rel="noopener">길찾기</a><button type="button" class="navgo ptgo2" data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}" title="이 자리에서 1·2·4km 안 학생 수 보기">주변 학생</button></span>`}
 function navIn(h,x,tag){if(!x)return h;const re=tag==='h3'?/<h3>([\s\S]*?)<\/h3>/:/<dd class="ad">([\s\S]*?)<\/dd>/;return h.replace(re,(m,c)=>tag==='h3'?`<h3 class="adn"><span>${c}</span>${x}</h3>`:`<dd class="ad adn"><span>${c}</span>${x}</dd>`)}
 function afterH3(h,x){if(!x)return h;const i=h.indexOf('</h3>');return i<0?x+h:h.slice(0,i+5)+x+h.slice(i+5)}
 {const pa=popAca,ps=popSch,pg=popGroup;popAca=r=>navIn(pa(r),navLink(r),'dd')+goLink(r);popSch=x=>navIn(ps(x),navLink(x),'dd')+goLink(x);
