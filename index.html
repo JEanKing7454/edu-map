@@ -140,6 +140,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .gsel{display:flex;flex-wrap:wrap;gap:3px;padding:0 8px 6px 34px}.gsel button{all:unset;cursor:pointer;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}.gsel button[aria-pressed=true]{background:#f2aa4c;border-color:#f2aa4c;color:#12263c;font-weight:700}.gsel[hidden],#gly[hidden]{display:none}
 .gc{transform:translate(-50%,-50%);border-radius:50%;background:#1f6f5cc8;border:1.5px solid #fff;box-shadow:0 1px 4px #0005;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;box-sizing:border-box}
 .ptgo{all:unset;cursor:pointer;box-sizing:border-box;width:100%;text-align:center;padding:6px 8px;border-radius:7px;background:#12263c;color:#fff;font-size:12px;font-weight:700}.ptx{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#12263c;text-decoration:underline}.ptc{width:14px;height:14px;border-radius:50%;background:#f2aa4c;border:3px solid #12263c;transform:translate(-50%,-50%);box-sizing:border-box}
+.gc{position:relative}.gc em{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:3px;font-style:normal;white-space:nowrap;background:#fff;border:1px solid var(--sch);border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:600;color:var(--ink);box-shadow:0 1px 2px #0002;pointer-events:none}
 .gring{transform:translate(-50%,-100%);background:#12263c;color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 4px #0005;pointer-events:none}
 .zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
 .zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
@@ -320,7 +321,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
   buildChips(d);apply()}
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM)roamUpd()});
-function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch')o.setMap(v&&GR==null?map:null)});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
+function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch')o.setMap(v&&!GSET.has(o.rec)?map:null)});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
@@ -397,7 +398,7 @@ const oname=(a,n)=>/교육청$/.test(n)?n:n+'교육지원청';
 let MODE='reg',TAB=AREAS.gb?'gb':Object.keys(AREAS)[0],ZTAB='sb',CUR='',ZONES=[],ZR='4';const OPEN=new Set();
 // ---- 학년별 학생 수: 학교알리미 공시(ZMETA.gy년, 4월 1일 기준) 학년별 인원 ----
 // 12~2월은 '예비 학년'(올라갈 학년, 예: 지금 초6 → 예비 중1), 3월부터는 새 학년으로 한 학년씩 올려 보여 줌. 새 공시가 들어오면(gy 갱신) 실제 값
-let ZMETA={},GR=null,GOPEN=false,CZ=null;
+let ZMETA={},GR=null,GOPEN=false,CZ=null,GSET=new Set();
 const GSEQ=[1,2,3,4,5,6].map(n=>['초',n]).concat([1,2,3].map(n=>['중',n]),[1,2,3].map(n=>['고',n]));
 const gY=()=>ZMETA.gy||2026;
 function gNow(){const q=new URLSearchParams(location.search).get('gdate');const d=q?new Date(q+'T12:00:00'):new Date();return isNaN(d)?new Date():d}
@@ -414,14 +415,14 @@ function gTable(z){const sh=gShift(),pre=gPre(),d=gNow(),y=(d.getMonth()+1>=3?d.
  return (z.pt?`<div class="gdet" open><div class="gh"><span>학년별 학생 수</span>${hd}</div>`:`<details class="gdet"${GOPEN?' open':''}><summary><span>학년별 학생 수 <i>${GOPEN?'▴':'▾'}</i></span>${hd}</summary>`)+`<table class="zt"><tr><th>학년</th><th>1km</th><th>2km</th><th>4km</th></tr>${GSEQ.map((g,i)=>{const s=gSrc(i);return `<tr data-g="${i}" class="${i===5||i===8?'sep ':''}${GR===i?'on':''}"><td>${gLab(i)}${pre&&s&&s[0]!==g[0]?` <small>(현 ${s[0]}${s[1]})</small>`:''}</td>${['1','2','4'].map(R=>{const v=gSum(z,R,i);return `<td>${v==null?'—':v.toLocaleString()}</td>`}).join('')}</tr>`}).join('')}${tots}</table>${z.pt?'</div>':'</details>'}
 <p class="src">${sh?`${pre?`예비 학년(12~2월): 3월에 올라갈 학년으로 표시합니다. 예비 중1 = 지금 초6.`:`${y}학년도 예상:`} 학교알리미 ${gY()}년 공시 학생 수를 ${sh}학년씩 올린 값입니다(전학·이사·진학 이동은 반영하지 못함). ${sh===1?(pre?'예비 초1':'초1')+'은 새로 입학할 학생이라 자료가 없습니다. ':''}새 공시가 나오면 실제 값으로 바뀝니다.`:`학교알리미 ${gY()}년 공시(4월 1일 기준) 학년별 학생 수를 ${z.pt?'누른 지점':'경계'}에서 거리 안 학교끼리 더한 값입니다.`} 아래 합계는 학년 칸을 더한 값이라, 학년 구분이 없는 학생(특수학급 등)이 빠져 전체 재학생 수보다 조금 적을 수 있습니다. 줄을 누르면 지도에 그 학년의 학교별 인원이 나오고(주황 줄), 다시 누르면 꺼집니다.</p>`}
 function setGrade(i){GR=(i==null||GR===i)?null:i;drawGrade();if(CZ)CZ.pt?renderPt():showZone(CZ)}
-function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];const z=CZ,on=!!z&&GR!=null;
+function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];GSET=new Set();const z=CZ,on=!!z&&GR!=null;
  $i('gly').hidden=!z||!z.sch['4']['초'][2];$i('L-grd').checked=on;const gs=$i('gsel');gs.hidden=!on;
  gs.innerHTML=on?GSEQ.map((g,i)=>`<button data-g="${i}" aria-pressed="${GR===i}">${gLab(i)}</button>`).join(''):'';
  if(!on){$i('c-grd').textContent='';apply();return}
  const s=gSrc(GR),lab=gLab(GR),v4=gSum(z,'4',GR);
  $i('c-grd').textContent=v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명';
  if(s)(z.list||cur.sch).forEach(x=>{const v=x.ll&&x.lv===s[0]&&x.g&&x.g[s[1]-1]?x.g[s[1]-1][0]:0;if(!v)return;const d=Math.round(16+Math.sqrt(v)*1.5);
-  const el=document.createElement('div');el.className='gc';el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.textContent=v;el.title=`${x.n} · ${s[0]}${s[1]} ${v}명`;
+  GSET.add(x);const el=document.createElement('div');el.className='gc';el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${s[0]}${s[1]} ${v}명`;
   const ll=LL(x.ll);tap(el,()=>openPop(ll,popSch(x)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:9});o.setMap(map);GLAY.push(o)});
  ['1','2','4'].forEach(R=>{const rg=z.pt?[[z.p[0]+R/111.32,z.p[1]]]:z['ring'+R];if(!rg)return;if(!z.pt&&R!=='4'){const pl=new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.6,strokeStyle:'dash',zIndex:1});pl.setMap(map);GLAY.push(pl)}
   const top=rg.reduce((a,b)=>b[0]>a[0]?b:a),v=gSum(z,R,GR),el=document.createElement('div');el.className='gring';el.textContent=`${R}km 안 ${lab} ${v==null?'자료 없음':v.toLocaleString()+'명'}`;
