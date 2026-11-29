@@ -134,6 +134,11 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .rsel{display:flex;gap:3px}.rsel button{font:inherit;font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer}.rsel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .yrs{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:4px}.yrs div{flex:1;background:#c2410c99;border-radius:2px 2px 0 0;min-height:1px;position:relative}.yrs div:hover{background:var(--aca)}
 .yax{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.gdet{margin-top:8px;border:1px solid var(--line);border-radius:7px}.gdet summary{cursor:pointer;padding:5px 8px;font-size:12px;font-weight:700;background:#f7f8f5;border-radius:7px;display:flex;justify-content:space-between;list-style:none}.gdet summary::-webkit-details-marker{display:none}.gdet summary small{font-weight:500;color:var(--muted);font-size:11px}.gdet[open] summary{border-radius:7px 7px 0 0}
+.gdet .zt{margin:2px 0 4px}.gdet .zt tr[data-g]{cursor:pointer}.gdet .zt tr.sep td{border-bottom:1.5px solid #9aa6a0}.gdet .zt tr.on td{background:#fff4e6;font-weight:700}.gdet .zt td small{color:var(--muted);font-weight:400;font-size:10px}.gdet .zt td,.gdet .zt th{padding:2px 6px}
+.gsel{display:flex;flex-wrap:wrap;gap:3px;padding:0 8px 6px 34px}.gsel button{all:unset;cursor:pointer;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}.gsel button[aria-pressed=true]{background:#f2aa4c;border-color:#f2aa4c;color:#12263c;font-weight:700}.gsel[hidden],#gly[hidden]{display:none}
+.gc{transform:translate(-50%,-50%);border-radius:50%;background:#1f6f5cc8;border:1.5px solid #fff;box-shadow:0 1px 4px #0005;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.gring{transform:translate(-50%,-100%);background:#12263c;color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 4px #0005;pointer-events:none}
 .zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
 .zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 .ac.dim,.grp.dim{opacity:.35}
@@ -175,6 +180,8 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
     <label class="ly"><input type="checkbox" id="L-aca" checked><span class="sw aca"></span><span><b>학원</b></span><span class="ct" id="c-aca"></span></label>
     <label class="ly"><input type="checkbox" id="L-sch" checked><span class="sw sch"></span><span><b>학교</b></span><span class="ct" id="c-sch"></span></label>
     <div class="lvsel" id="lvsel"><button data-l="초" aria-pressed="true">초등학교</button><button data-l="중" aria-pressed="true">중학교</button><button data-l="고" aria-pressed="true">고등학교</button></div>
+    <label class="ly" id="gly" hidden><input type="checkbox" id="L-grd"><span style="width:11px;height:11px;border-radius:50%;background:#1f6f5cc8;border:1.5px solid #1f6f5c;box-sizing:border-box"></span><span><b>학년별 학생</b></span><span class="ct" id="c-grd"></span></label>
+    <div class="gsel" id="gsel" hidden></div>
     <div class="ly" style="cursor:default"><input type="checkbox" id="L-bnd" checked><span class="sw base"></span><span><b>경계선</b></span><span class="basesel"><button data-b="road" aria-pressed="true">일반</button><button data-b="sky" aria-pressed="false">스카이뷰</button></span></div>
   </div>
   <div class="cats"><div class="t"><span>학원·교습소 분야</span><button id="catAll">전체</button></div><div class="chips" id="chips"></div></div>
@@ -204,7 +211,7 @@ async function geocodeAll(d,pre){if(d._done)return;const items=[...d.aca,...d.sc
   const todo=items.filter(it=>!it.ll);for(let i=0;i<todo.length;i+=8){await Promise.all(todo.slice(i,i+8).map(async it=>{let v=await geocodeOne(roadPart(/^(경|서울)/.test(it.a)?it.a:pre+it.a));if(!v&&!it.ll){const area=(it.a.match(/(\S+[시군구])\s/)||[])[1]||'';if(area)v=await placeOne(it.n,area)}if(v){it.ll=v;it.kk=1}}));n+=8;
    if(todo.length>40){msg.style.display='grid';msg.style.background='#eef1ecdd';msg.textContent='위치를 찾는 중… '+Math.min(n,todo.length)+' / '+todo.length}}
   msg.style.display='none';d._done=1}
-let cur=null,layers={sch:[],aca:[],kyo:[]},bndPoly=[],pop=null,DATA={};
+let cur=null,layers={sch:[],aca:[],kyo:[]},bndPoly=[],GLAY=[],pop=null,DATA={};
 const LL=a=>new kakao.maps.LatLng(a[0],a[1]);
 function closePop(){if(pop){pop.setMap(null);pop=null}}
 function openPop(ll,html,list){closePop();const el=document.createElement('div');el.className='pop';el.innerHTML='<button class="x" aria-label="닫기">×</button>'+html;tap(el.querySelector('.x'),closePop);el.querySelectorAll('.rmgo').forEach(b=>tap(b,()=>goRegion(b.dataset.r)));['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));pop=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:50});pop.setMap(map);if(list)bindGroup(el,list);requestAnimationFrame(()=>fitPop(ll,el))}
@@ -244,7 +251,7 @@ function acaDetail(r){return `<dl><dt>주소</dt><dd class="ad">${esc(r.a)}</dd>
 function gradeTbl(g){const mw=g[0].length>2;return `<table class="gt"><thead><tr><th>학년</th><th>반</th><th>학생</th>${mw?'<th>남</th><th>여</th>':''}</tr></thead><tbody>${g.map((x,i)=>x[0]||x[1]?`<tr><td>${i+1}학년</td><td>${x[1]}</td><td>${x[0]}</td>${mw?`<td>${x[2]}</td><td>${x[3]}</td>`:''}</tr>`:'').join('')}</tbody></table>`}
 function schStack(L){const g={},m=new Map(),O={'초':0,'중':1,'고':2};L.forEach(s=>{if(!s.ll)return;const k=s.ll[0].toFixed(4)+','+s.ll[1].toFixed(4);(g[k]=g[k]||[]).push(s)});Object.values(g).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>(O[x.lv]??3)-(O[y.lv]??3)||x.n.localeCompare(y.n));a.forEach((s,i)=>m.set(s,.5-(i-(a.length-1)/2)*1.15))});return m}
 function popSch(s){return `<span class="tag" style="background:var(--sch)">${s.lv==='초'?'초등학교':s.lv==='중'?'중학교':'고등학교'}</span><h3>${esc(s.n)}</h3><dl><dt>재학생</dt><dd><b>${s.s.toLocaleString()}명</b>${s.g?` · ${s.g.reduce((x,y)=>x+y[1],0)}개 반`:''}</dd>${s.t?`<dt>교원</dt><dd>${s.t}명</dd>`:''}<dt>주소</dt><dd class="ad">${esc(s.a)}</dd>${s.tel?`<dt>전화</dt><dd><a href="tel:${esc(s.tel)}">${esc(s.tel)}</a></dd>`:''}</dl>${s.g?gradeTbl(s.g):''}<p class="src">학교알리미 2026 공시 기준</p>`}
-let GRP=[];let FQ=null;function clear(){FQ=null;if(typeof clearRM==='function')clearRM();if(typeof updFQ==='function')updFQ();layers.sch.forEach(o=>o.setMap(null));GRP.forEach(o=>o.setMap(null));GRP=[];layers={sch:[],aca:[],kyo:[]};bndPoly.forEach(x=>x.setMap(null));closePop()}
+let GRP=[];let FQ=null;function clear(){FQ=null;if(typeof clearRM==='function')clearRM();if(typeof updFQ==='function')updFQ();layers.sch.forEach(o=>o.setMap(null));GRP.forEach(o=>o.setMap(null));GRP=[];layers={sch:[],aca:[],kyo:[]};bndPoly.forEach(x=>x.setMap(null));GLAY.forEach(o=>o.setMap(null));GLAY=[];closePop()}
 let LT=0,ZIN=null;
 function pip(ring,p){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[0]>p[0])!==(b[0]>p[0])&&p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
 async function load(region){const tok=++LT;
@@ -254,7 +261,7 @@ async function load(region){const tok=++LT;
   for(const r of parts){if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:'gb'}).a].pre)}
   if(tok!==LT)return;
   const ds=parts.map(r=>DATA[r]);let d=ds.length===1?ds[0]:{aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
-  if(z){const in4=x=>x.ll&&pip(z.ring4,x.ll);d={aca:d.aca.filter(in4),sch:d.sch.filter(in4),bnd:[],focus:(z.fit?z.fit.map(i=>z.bnd[i]):z.bnd).flat()};ZIN=r=>z.bnd.some(g=>pip(g,r.ll))}else{ZIN=null;zi.hidden=true}
+  if(z){const in4=x=>x.ll&&pip(z.ring4,x.ll);d={aca:d.aca.filter(in4),sch:d.sch.filter(in4),bnd:[],focus:(z.fit?z.fit.map(i=>z.bnd[i]):z.bnd).flat()};ZIN=r=>z.bnd.some(g=>pip(g,r.ll))}else{ZIN=null;zi.hidden=true;CZ=null}
   if(region==='도청신도시'){const inBox=x=>x.ll&&x.ll[0]>36.562&&x.ll[0]<36.597&&x.ll[1]>128.462&&x.ll[1]<128.525;d.aca=d.aca.filter(inBox);d.sch=d.sch.filter(inBox);d.focus=[[36.566,128.468],[36.594,128.515]]}
   clear();cur=d;
   bndPoly=z?[...z.bnd.flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polygon({path,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,fillColor:'#e6007e',fillOpacity:.09,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:1,zIndex:2})]}),new kakao.maps.Polyline({path:z.ring4.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.7,strokeStyle:'dash',zIndex:1})]:ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:2})]});
@@ -265,14 +272,14 @@ async function load(region){const tok=++LT;
   buildChips(d);
   document.getElementById('c-sch').textContent=layers.sch.length+'개교 · 재학생 '+d.sch.reduce((a,s)=>a+s.s,0).toLocaleString()+'명';
   apply();
-  const b=new kakao.maps.LatLngBounds();(d.focus||ds.flatMap(x=>x.bnd).flat()).forEach(p=>b.extend(LL(p)));map.setBounds(b);if(z)showZone(z);
+  const b=new kakao.maps.LatLngBounds();(d.focus||ds.flatMap(x=>x.bnd).flat()).forEach(p=>b.extend(LL(p)));map.setBounds(b);if(z)showZone(z);drawGrade();
 }
 
 // ---- 시도 전체 보기: 멀리서는 시군구별 숫자, 확대하면 화면 안 지역 자료를 불러와 표시 ----
 let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교, 4 이하: 교습소까지
 function roamOff(){if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
 async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):region.split(':')[0];if(!AREAS[a])return;
-  const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;cur={aca:[],sch:[],bnd:[]};
+  const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
   const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region],sum={};regs.forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
     const B=S.box;if(la<B[0])B[0]=la;if(lo<B[1])B[1]=lo;if(la>B[2])B[2]=la;if(lo>B[3])B[3]=lo});
@@ -311,7 +318,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
   buildChips(d);apply()}
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM)roamUpd()});
-function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch')o.setMap(v?map:null)});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
+function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch')o.setMap(v&&GR==null?map:null)});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
@@ -386,6 +393,35 @@ const GRPS={},R2A={};if(ACC.on())ACC.filterAreas(AREAS);Object.entries(AREAS).fo
 const SHORT={sb:'서울',bs:'부산',dg:'대구',ic:'인천',gj:'광주',dj:'대전',us:'울산',sj:'세종',gg:'경기',gw:'강원',cb:'충북',cn:'충남',jb:'전북',jn:'전남',gb:'경북',gn:'경남',jj:'제주'},sh=x=>x.replace(/^(대구|부산|인천|광주|대전|울산|강원|경남) /,''),$i=id=>document.getElementById(id);
 const oname=(a,n)=>/교육청$/.test(n)?n:n+'교육지원청';
 let MODE='reg',TAB=AREAS.gb?'gb':Object.keys(AREAS)[0],ZTAB='sb',CUR='',ZONES=[],ZR='4';const OPEN=new Set();
+// ---- 학년별 학생 수: 학교알리미 공시(ZMETA.gy년, 4월 1일 기준) 학년별 인원 ----
+// 12~2월은 '예비 학년'(올라갈 학년, 예: 지금 초6 → 예비 중1), 3월부터는 새 학년으로 한 학년씩 올려 보여 줌. 새 공시가 들어오면(gy 갱신) 실제 값
+let ZMETA={},GR=null,GOPEN=false,CZ=null;
+const GSEQ=[1,2,3,4,5,6].map(n=>['초',n]).concat([1,2,3].map(n=>['중',n]),[1,2,3].map(n=>['고',n]));
+const gY=()=>ZMETA.gy||2026;
+function gNow(){const q=new URLSearchParams(location.search).get('gdate');const d=q?new Date(q+'T12:00:00'):new Date();return isNaN(d)?new Date():d}
+function gPre(){const m=gNow().getMonth()+1;return (m===12||m<=2)&&gShift()>0}
+function gShift(){const d=gNow(),m=d.getMonth()+1,sy=m>=3?d.getFullYear():d.getFullYear()-1;return Math.max(0,sy-gY()+(m===12||m<=2?1:0))}
+function gSrc(i){const j=i-gShift();return j>=0?GSEQ[j]:null} // i번째 학년(초1~고3)이 공시 때 몇 학년이었나
+function gSum(z,R,i){const s=gSrc(i),a=s&&z.sch[R]&&z.sch[R][s[0]];return a&&a[2]?a[2][s[1]-1]:null}
+const gLab=i=>(gPre()?'예비 ':'')+GSEQ[i][0]+GSEQ[i][1];
+function gTable(z){const sh=gShift(),pre=gPre(),d=gNow(),y=(d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1)+(pre?1:0);
+ return `<details class="gdet"${GOPEN?' open':''}><summary><span>학년별 학생 수 <i>${GOPEN?'▴':'▾'}</i></span><small>${sh?(pre?y+'학년도 예비 학년':y+'학년도 예상'):'경계에서 거리'}</small></summary><table class="zt"><tr><th>학년</th><th>1km</th><th>2km</th><th>4km</th></tr>${GSEQ.map((g,i)=>{const s=gSrc(i);return `<tr data-g="${i}" class="${i===5||i===8?'sep ':''}${GR===i?'on':''}"><td>${gLab(i)}${sh&&s&&s[0]!==g[0]?` <small>(${gY()}년 ${s[0]}${s[1]})</small>`:''}</td>${['1','2','4'].map(R=>{const v=gSum(z,R,i);return `<td>${v==null?'—':v.toLocaleString()}</td>`}).join('')}</tr>`}).join('')}</table></details>
+<p class="src">${sh?`${pre?`예비 학년(12~2월): 3월에 올라갈 학년으로 표시합니다. 예비 중1 = 지금 초6.`:`${y}학년도 예상:`} 학교알리미 ${gY()}년 공시 학생 수를 ${sh}학년씩 올린 값입니다(전학·이사·진학 이동은 반영하지 못함). ${sh===1?(pre?'예비 초1':'초1')+'은 새로 입학할 학생이라 자료가 없습니다. ':''}새 공시가 나오면 실제 값으로 바뀝니다.`:`학교알리미 ${gY()}년 공시(4월 1일 기준) 학년별 학생 수를 경계에서 거리 안 학교끼리 더한 값입니다.`} 줄을 누르면 지도에 그 학년의 학교별 인원이 나옵니다.</p>`}
+function setGrade(i){GR=(i==null||GR===i)?null:i;drawGrade();if(CZ)showZone(CZ)}
+function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];const z=CZ,on=!!z&&GR!=null;
+ $i('gly').hidden=!z||!z.sch['4']['초'][2];$i('L-grd').checked=on;const gs=$i('gsel');gs.hidden=!on;
+ gs.innerHTML=on?GSEQ.map((g,i)=>`<button data-g="${i}" aria-pressed="${GR===i}">${gLab(i)}</button>`).join(''):'';
+ if(!on){$i('c-grd').textContent='';apply();return}
+ const s=gSrc(GR),lab=gLab(GR),v4=gSum(z,'4',GR);
+ $i('c-grd').textContent=v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명';
+ if(s)cur.sch.forEach(x=>{const v=x.ll&&x.lv===s[0]&&x.g&&x.g[s[1]-1]?x.g[s[1]-1][0]:0;if(!v)return;const d=Math.round(16+Math.sqrt(v)*1.5);
+  const el=document.createElement('div');el.className='gc';el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.textContent=v;el.title=`${x.n} · ${s[0]}${s[1]} ${v}명`;
+  const ll=LL(x.ll);tap(el,()=>openPop(ll,popSch(x)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:9});o.setMap(map);GLAY.push(o)});
+ ['1','2','4'].forEach(R=>{const rg=z['ring'+R];if(!rg)return;if(R!=='4'){const pl=new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.6,strokeStyle:'dash',zIndex:1});pl.setMap(map);GLAY.push(pl)}
+  const top=rg.reduce((a,b)=>b[0]>a[0]?b:a),v=gSum(z,R,GR),el=document.createElement('div');el.className='gring';el.textContent=`${R}km 안 ${lab} ${v==null?'자료 없음':v.toLocaleString()+'명'}`;
+  const o=new kakao.maps.CustomOverlay({position:LL(top),content:el,xAnchor:.5,yAnchor:1,zIndex:45});o.setMap(map);GLAY.push(o)});
+ apply()}
+
 const rq=$i('rq'),rqx=$i('rqx'),tabsEl=$i('tabs'),hint=$i('hint'),list=$i('list'),zi=$i('zi');
 const ini=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<=11171?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:c}).join(''),clean=s=>s.replace(/\s/g,'');
 const mt=(s,v)=>clean(s).includes(v)||(/^[ㄱ-ㅎ]+$/.test(v)&&ini(clean(s)).includes(v));
@@ -425,6 +461,7 @@ function rqGo(){renderList();const b=list.querySelector('.row');if(rq.value.trim
 document.getElementById('rqgo').onclick=rqGo;rqx.onclick=()=>{rq.value='';renderList();rq.focus()};
 document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 const CC={'보습·입시':'#c2410c','외국어':'#2563eb','음악':'#db2777','미술':'#ca8a04','무용·댄스':'#9333ea','코딩·컴퓨터':'#0891b2','독서실':'#64748b','직업·성인':'#65a30d','기타':'#a3a3a3','미기재':'#d4d4d4'};
+$i('L-grd').addEventListener('change',e=>setGrade(e.target.checked?5:null));$i('gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){GR=null;setGrade(+b.dataset.g)}});
 function showZone(z){const s=z.st,tot=s.aca+s.kyo,won=x=>x?(x/10000).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만 원':'-';const cats=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]);
  const Y=[];for(let y=2010;y<=2026;y++)Y.push([y,s.yr[y]||0]);const pre=Object.entries(s.yr).filter(([y])=>+y<2010).reduce((a,[,v])=>a+v,0),mx=Math.max(1,...Y.map(x=>x[1]));
  const sc=z.sch[ZR],sn=['초','중','고'].reduce((a,l)=>a+sc[l][0],0),ss=['초','중','고'].reduce((a,l)=>a+sc[l][1],0);
@@ -433,12 +470,14 @@ function showZone(z){const s=z.st,tot=s.aca+s.kyo,won=x=>x?(x/10000).toLocaleStr
 <h2>분야 구성<small>학원·교습소 ${tot.toLocaleString()}곳</small></h2><div class="cbar">${cats.map(([c,n])=>`<i style="flex:${n};background:${CC[c]}" title="${c} ${n}곳"></i>`).join('')}</div><div class="cleg">${cats.slice(0,6).map(([c,n])=>`<span><i style="background:${CC[c]}"></i>${c} ${Math.round(n/tot*100)}%</span>`).join('')}</div>
 <h2>교습비 (월, 1인)<small>공개한 곳 ${s.fee.pub.toLocaleString()} / ${s.fee.n.toLocaleString()}곳</small></h2><table class="zt"><tr><td>보습·입시 가운데값</td><td><b>${won(s.fee.med_bs)}</b></td></tr><tr><td>보습·입시 가운데 절반</td><td>${won(s.fee.q1_bs)} ~ ${won(s.fee.q3_bs)}</td></tr><tr><td>전체 분야 가운데값</td><td>${won(s.fee.med)}</td></tr></table>
 <h2>주변 학교<span class="rsel">${['1','2','4'].map(k=>`<button data-k="${k}" aria-pressed="${k===ZR}">${k}km</button>`).join('')}</span></h2>
-<table class="zt"><tr><th>경계에서 ${ZR}km 안</th><th>학교</th><th>학생</th></tr>${['초','중','고'].map(l=>`<tr><td>${l==='초'?'초등학교':l==='중'?'중학교':'고등학교'}</td><td>${sc[l][0]}곳</td><td>${sc[l][1].toLocaleString()}명</td></tr>`).join('')}<tr><td><b>합계</b></td><td><b>${sn}곳</b></td><td><b>${ss.toLocaleString()}명</b></td></tr></table>
+<table class="zt"><tr><th>경계에서 ${ZR}km 안</th><th>학교</th><th>학생</th></tr>${['초','중','고'].map(l=>`<tr><td>${l==='초'?'초등학교':l==='중'?'중학교':'고등학교'}</td><td>${sc[l][0]}곳</td><td>${sc[l][1].toLocaleString()}명</td></tr>`).join('')}<tr><td><b>합계</b></td><td><b>${sn}곳</b></td><td><b>${ss.toLocaleString()}명</b></td></tr></table>${z.sch['4']['초'][2]?gTable(z):''}
 <h2>개원 연도별 수<small>지금 운영 중인 ${s.yr_n.toLocaleString()}곳</small></h2><div class="yrs">${Y.map(([y,n])=>`<div style="height:${n/mx*100}%" title="${y}년 ${n}곳"></div>`).join('')}</div><div class="yax"><span>2010</span><span>2018</span><span>2026</span></div>
 <p class="src">2009년 이전에 개원한 곳 ${pre.toLocaleString()}곳. 나이스 공개 자료에는 폐원한 곳이 빠져 있어, 폐원 추이는 별도 자료가 필요합니다.</p>
 <h2>학원이 많은 건물<small>상위 5곳</small></h2><ol>${s.bld.map(([a,n])=>`<li>${esc(a)} <small>${n}곳</small></li>`).join('')}</ol>
 <p class="src">경계는 보습·입시 학원·교습소와 독서실(분야 미기재 포함)의 밀집도로 자동 계산한 초안입니다(반경 150m 안에 25곳 이상 모인 덩어리 중 100곳 이상. 광역시·경기 외 학원가가 없던 시군은 200m·20곳·60곳 이상). 지도의 옅은 점선은 경계에서 4km 범위이고, 경계 밖 학원은 흐리게 표시합니다.</p>`;
- zi.querySelectorAll('.rsel button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});zi.hidden=false}
+ zi.querySelectorAll('.rsel button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});CZ=z;
+ const gd=zi.querySelector('.gdet');if(gd){gd.addEventListener('toggle',()=>{GOPEN=gd.open;gd.querySelector('summary i').textContent=GOPEN?'▴':'▾'});gd.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(+t.dataset.g))}
+ zi.hidden=false}
 const q=document.getElementById('q'),res=document.getElementById('results');
 let IDX=null,IDXP=null;
 function tagD(r,d){(d.aca||[]).forEach(x=>x.__r=r);(d.sch||[]).forEach(x=>x.__r=r);return d}
@@ -532,7 +571,7 @@ let LASTV=null;try{LASTV=localStorage.getItem('eduLast')}catch(_){}
 const ADMST=ACC.on()&&ACC.start?ACC.start():null;
 const start=decodeURIComponent(location.hash.slice(1))||LASTV||ADMST||DEF;
 const AUTOLOC=!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
-(ACC.on()?ACC.zones():fetch('zones.json?v=20261127i',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
+(ACC.on()?ACC.zones():fetch('zones.json?v=20261129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
  if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(sr.startsWith('학원가:'))setMode('zone');pick(sr);if(AUTOLOC)startByLoc(sr)});
 function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(async p=>{const ll=[p.coords.latitude,p.coords.longitude];const idx=await loadIdx();if(!idx)return;
   let best=null,bd=25e6;const k=Math.cos(ll[0]*Math.PI/180);for(const w of idx.rows){const dy=(w[3]/1e4-ll[0])*111000,dx=(w[4]/1e4-ll[1])*111000*k,d=dx*dx+dy*dy;if(d<bd){bd=d;best=w}}
