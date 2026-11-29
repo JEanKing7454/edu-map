@@ -168,7 +168,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.6.0</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.7.0</span></div></div></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
   <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
   <div class="rp" id="rp">
@@ -288,10 +288,11 @@ async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=w
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
     const B=S.box;if(la<B[0])B[0]=la;if(lo<B[1])B[1]=lo;if(la>B[2])B[2]=la;if(lo>B[3])B[3]=lo});
   ROAM={a,sum,mine:new Set(regs),single,bub:[],zl:[],shown:''}; // sum: 링크로 볼 수 있는 모든 지역(화면 이동 시 시도 밖도 불러옴), mine: 고른 시도·교육지원청
-  for(const [r,S] of Object.entries(sum)){if(single||!S.n||!regs.includes(r))continue;const el=document.createElement('div');el.className='sumb';
+  const C0=sum[regs[0]],nearC=r=>{const S=sum[r];return R2A[r]&&C0&&C0.n&&Math.hypot(S.la/S.n-C0.la/C0.n,S.lo/S.n-C0.lo/C0.n)<.8};
+  for(const [r,S] of Object.entries(sum)){if(!S.n||!(single?nearC(r):regs.includes(r)))continue;const el=document.createElement('div');el.className='sumb';
     el.innerHTML=`<b>${esc(sh(r))}</b> <span>${(S.aca+S.kyo).toLocaleString()}</span>`;el.title=`${sh(r)} · 학원 ${S.aca.toLocaleString()} · 교습소 ${S.kyo.toLocaleString()} · 학교 ${S.sch.toLocaleString()} (누르면 확대)`;
     const ll=LL([S.la/S.n,S.lo/S.n]);tap(el,()=>{map.setLevel(ROAM_LV);map.setCenter(ll)});
-    const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:40});o.base=ll;o.el=el;ROAM.bub.push(o)}
+    const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:40});o.base=ll;o.el=el;o.r=r;ROAM.bub.push(o)}
   ZONES.filter(z=>whole?z.a===a:regs.includes(z.r0)).forEach(z=>z.bnd.forEach(rg=>ROAM.zl.push(new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:.9,zIndex:2}))));
   if(!whole){for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r)}catch(_){}}if(tok!==LT)return;
     regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);if(single){ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}));return}ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
@@ -301,7 +302,7 @@ async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=w
 function roamTot(){const t={aca:0,kyo:0,sch:0};[...ROAM.mine].map(r=>ROAM.sum[r]).filter(Boolean).forEach(S=>{t.aca+=S.aca;t.kyo+=S.kyo;t.sch+=S.sch});
   $i('c-aca').textContent=t.aca.toLocaleString()+'곳 (확대하면 표시)';$i('c-kyo').textContent=t.kyo.toLocaleString()+'곳';$i('c-sch').textContent=t.sch.toLocaleString()+'개교'}
 // 숫자 표가 겹치지 않게 화면 좌표에서 서로 밀어냄 (원래 위치로 약하게 당김)
-function roamLayout(){if(!ROAM||ROAM.shown!=='bub')return;const pj=map.getProjection();
+function roamLayout(){if(!ROAM||!(ROAM.shown==='bub'||ROAM.single&&map.getLevel()>ROAM_LV))return;const pj=map.getProjection();
   const it=ROAM.bub.map(o=>{const p=pj.containerPointFromCoords(o.base);return{o,x:p.x,y:p.y,x0:p.x,y0:p.y,w:(o.el.offsetWidth||60)+4,h:(o.el.offsetHeight||30)+4}});
   for(let k=0;k<120;k++){let moved=false;
     for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const a=it[i],b=it[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
@@ -311,9 +312,11 @@ function roamLayout(){if(!ROAM||ROAM.shown!=='bub')return;const pj=map.getProjec
 async function roamUpd(){if(!ROAM)return;const R=ROAM;
   const far=map.getLevel()>ROAM_LV;if(far&&!R.single){if(R.shown!=='bub'){clear();cur={aca:[],sch:[],bnd:[]};R.bub.forEach(o=>o.setMap(map));R.shown='bub';roamTot();if(CZ)drawGrade()}requestAnimationFrame(roamLayout);return}
   const bb=map.getBounds(),sw=bb.getSouthWest(),ne=bb.getNorthEast();
-  let regs=Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
-    .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,far?3:6).map(x=>x[0]).sort();if(!regs.length&&far)regs=[...R.mine];
-  const key=regs.join('|');const kv=map.getLevel()<=KYO_LV;if(key===R.shown){if(R.kv!==kv){R.kv=kv;apply()}return}R.kv=kv;R.shown=key;R.bub.forEach(o=>o.setMap(null));
+  // 한 지역 보기: 멀리서는 고른 지역만 학원 표시 + 주변 시군은 숫자, 가까이서는 화면 안 지역 모두 학원 표시 (서울 전체 보기와 같은 문턱)
+  if(R.single){R.bub.forEach(o=>o.setMap(far&&!R.mine.has(o.r)?map:null));if(far)requestAnimationFrame(roamLayout)}
+  let regs=far?[...R.mine]:Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
+    .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,6).map(x=>x[0]).sort();
+  const key=regs.join('|');const kv=map.getLevel()<=KYO_LV;if(key===R.shown){if(R.kv!==kv){R.kv=kv;apply()}return}R.kv=kv;R.shown=key;if(!R.single)R.bub.forEach(o=>o.setMap(null));
   for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:R.a}).a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
   const ds=regs.map(r=>DATA[r]).filter(Boolean);const d={aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
   const keepPop=pop;if(keepPop)pop=null;clear();if(keepPop)pop=keepPop;cur=d;setTimeout(()=>{if(ROAM===R&&CZ)drawGrade()},0);
@@ -336,7 +339,7 @@ function roamCenter(){if(!ROAM||(map.getLevel()>ROAM_LV&&!ROAM.single))return;co
 async function singleTo(r){const R=ROAM;R.mine=new Set([r]);CUR=r;history.replaceState(null,'','#'+encodeURIComponent(r));try{localStorage.setItem('eduLast',r)}catch(_){}document.title=rlabel(r)+' · A-Atlas EduMap';
  try{if(!DATA[r])DATA[r]=await getData(r)}catch(_){}if(ROAM!==R||!R.mine.has(r))return;
  R.zl.forEach(o=>o.setMap(null));R.zl=[];ZONES.filter(z=>z.r0===r).forEach(z=>z.bnd.forEach(rg=>R.zl.push(new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:.9,zIndex:2}))));
- (DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);R.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}))});R.zl.forEach(o=>o.setMap(map))}
+ (DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);R.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}))});R.zl.forEach(o=>o.setMap(map));roamUpd()}
 function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(GR!=null&&CZ?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
