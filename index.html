@@ -144,7 +144,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .gring{transform:translate(-50%,-100%);background:#12263c;color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 4px #0005;pointer-events:none}
 .zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
 .zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
-.ac.dim,.grp.dim{opacity:.35}
+.ac.dim,.grp.dim,.sch.dim{opacity:.35}
 .panel.min .rp,.panel.min .zi,.panel.min .mode{display:none}
 .inst{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;background:#12263c;color:#fff;flex:none;margin-right:6px}
 .inst[hidden]{display:none}
@@ -321,7 +321,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
   buildChips(d);apply()}
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM)roamUpd()});
-function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch')o.setMap(v&&!GSET.has(o.rec)?map:null)});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
+function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
   buildGroups(vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
@@ -428,7 +428,7 @@ function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];GSET=new Set();cons
  $i('c-grd').textContent=v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명';
  const SV=(z.list||cur.sch).filter(x=>x.ll).map(x=>[x,gSchV(x,GR)]).filter(a=>a[1]>0),vmx=Math.max(1,...SV.map(a=>a[1]));
  SV.forEach(([x,v])=>{const d=Math.round(16+26*Math.sqrt(v/vmx));
-  GSET.add(x);const el=document.createElement('div');el.className='gc';el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${lab} ${v}명`;
+  GSET.add(x);const el=document.createElement('div');el.className='gc'+(z.pt&&x.__d>4000?' dim':'');el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${lab} ${v}명`;
   const ll=LL(x.ll);tap(el,()=>openPop(ll,popSch(x)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:9});o.setMap(map);GLAY.push(o)});
  ['1','2','4'].forEach(R=>{const rg=z.pt?[[z.p[0]+R/111.32,z.p[1]]]:z['ring'+R];if(!rg)return;if(!z.pt&&R!=='4'){const pl=new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.6,strokeStyle:'dash',zIndex:1});pl.setMap(map);GLAY.push(pl)}
   const top=rg.reduce((a,b)=>b[0]>a[0]?b:a),v=gSumK(z,R,GR),el=document.createElement('div');el.className='gring';el.textContent=`${R}km 안 ${lab} ${v==null?'자료 없음':v.toLocaleString()+'명'}`;
@@ -476,9 +476,9 @@ document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>setMode(b.dat
 const CC={'보습·입시':'#c2410c','외국어':'#2563eb','음악':'#db2777','미술':'#ca8a04','무용·댄스':'#9333ea','코딩·컴퓨터':'#0891b2','독서실':'#64748b','직업·성인':'#65a30d','기타':'#a3a3a3','미기재':'#d4d4d4'};
 $i('L-grd').addEventListener('change',e=>setGrade(e.target.checked?5:null));$i('gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){GR=null;setGrade(gK(b.dataset.g))}});
 // ---- 아무 지점·학원 기준 반경 보기 (직선거리 1·2·4km) ----
-let ZPREV=null;
+let ZPREV=null,ZINPREV=null;
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
-async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt)ZPREV=CZ;PTL.forEach(o=>o.setMap(null));PTL=[];
+async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZIN}ZIN=r=>!!r.ll&&hav(p,r.ll)<=4000;PTL.forEach(o=>o.setMap(null));PTL=[];
  const c=document.createElement('div');c.className='ptc';const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
  [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#12263c',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#f2aa4c',fillOpacity:R===1000?.06:0,zIndex:1});o.setMap(map);PTL.push(o)});
  zi.innerHTML=`<h2>반경 보기<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='접기'}
@@ -496,7 +496,7 @@ function renderPt(){const z=CZ,R3=['1','2','4'];
 ${gTable(z)}<p class="src">누른 지점에서 직선거리로 잰 값이라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p><p style="margin:8px 0 0"><button type="button" class="ptx">반경 보기 닫기</button></p>`;
  zi.hidden=false;zi.querySelector('.ptx').onclick=ptEnd;
  const gd=zi.querySelector('.gdet');if(gd){gd.addEventListener('toggle',()=>{GOPEN=gd.open;gd.querySelector('summary i').textContent=GOPEN?'▴':'▾'});gd.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}}
-function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;if(CZ)showZone(CZ);else zi.hidden=true;drawGrade()}
+function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;ZIN=ZINPREV;ZINPREV=null;if(CZ)showZone(CZ);else zi.hidden=true;drawGrade()}
 // 지도 길게 누르기(휴대폰) · 오른쪽 클릭(PC)
 kakao.maps.event.addListener(map,'rightclick',e=>{const ll=e.latLng;ptStart([ll.getLat(),ll.getLng()],'지도에서 고른 지점')});
 (()=>{const box=$i('map');let t=null,sx=0,sy=0;const stop=()=>{clearTimeout(t);t=null};
