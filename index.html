@@ -282,7 +282,7 @@ async function load(region){const tok=++LT;PTL.forEach(o=>o.setMap(null));PTL=[]
 // ---- 시도 전체 보기: 멀리서는 시군구별 숫자, 확대하면 화면 안 지역 자료를 불러와 표시 ----
 let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교, 4 이하: 교습소까지
 function roamOff(){VIEWR=VIEWG=null;if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
-async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):region.split(':')[0];if(!AREAS[a])return;
+async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):R2A[region]&&!GRPS[region]?R2A[region].a:region.split(':')[0];if(!AREAS[a])return;
   const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
   const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region]||[region],single=!whole&&regs.length===1,sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
