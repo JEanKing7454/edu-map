@@ -323,7 +323,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   buildChips(d);apply()}
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM)roamUpd()});
 function apply(){const ok=o=>!SEL.size||SEL.has(cat(o.rec.f));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const v=FQ?FQ.has(o.rec):on&&(k==='sch'?LV.has(o.rec.lv):ok(o));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el)o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)))}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
-  buildGroups(vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
+  buildGroups(GR!=null?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels()}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
   if(list.length===1){const isA=r.k==='학원';el.className='ac nolabel'+(isA?'':' kyo')+(ZIN&&!ZIN(r)?' dim':'');const fs=fShort(r);el.title=r.n+(fs?'('+fs+')':'');el.innerHTML=`<i class="dot"></i><em>${esc(r.n)}${fs?'('+esc(fs)+')':''}</em>`;tap(el,()=>openPop(ll,popAca(r)));o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:0,zIndex:isA?20:30})}
@@ -426,7 +426,7 @@ function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];GSET=new Set();cons
  gs.innerHTML=on?GSEQ.map((g,i)=>`<button data-g="${i}" aria-pressed="${GR===i}">${gLab(i)}</button>`).join('')+['초','중','고','A'].map(k=>`<button data-g="${k}" aria-pressed="${GR===k}">${{'초':'초등 전체','중':'중 전체','고':'고 전체','A':'전체'}[k]}</button>`).join(''):'';
  if(!on){$i('c-grd').textContent='';apply();return}
  const lab=gName(GR),v4=gSumK(z,'4',GR);
- $i('c-grd').textContent=v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명';
+ $i('c-grd').textContent=(v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명')+' · 학원 숨김';
  const SV=(z.list||cur.sch).filter(x=>x.ll).map(x=>[x,gSchV(x,GR)]).filter(a=>a[1]>0),vmx=Math.max(1,...SV.map(a=>a[1]));
  SV.forEach(([x,v])=>{const d=Math.round(16+26*Math.sqrt(v/vmx));
   GSET.add(x);const el=document.createElement('div');el.className='gc'+(z.pt&&x.__d>4000?' dim':'');el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${lab} ${v}명`;
