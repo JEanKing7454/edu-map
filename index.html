@@ -168,7 +168,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.5.5</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.5.6</span></div></div></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
   <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
   <div class="rp" id="rp">
@@ -311,8 +311,8 @@ function roamLayout(){if(!ROAM||ROAM.shown!=='bub')return;const pj=map.getProjec
 async function roamUpd(){if(!ROAM)return;const R=ROAM;
   const far=map.getLevel()>ROAM_LV;if(far&&!R.single){if(R.shown!=='bub'){clear();cur={aca:[],sch:[],bnd:[]};R.bub.forEach(o=>o.setMap(map));R.shown='bub';roamTot();if(CZ)drawGrade()}requestAnimationFrame(roamLayout);return}
   const bb=map.getBounds(),sw=bb.getSouthWest(),ne=bb.getNorthEast();
-  const regs=far?[...R.mine]:Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
-    .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,6).map(x=>x[0]).sort();
+  let regs=Object.entries(R.sum).filter(([r,S])=>S.n&&S.box[0]<=ne.getLat()&&S.box[2]>=sw.getLat()&&S.box[1]<=ne.getLng()&&S.box[3]>=sw.getLng())
+    .sort((x,y)=>{const c=map.getCenter(),d=S=>(S.la/S.n-c.getLat())**2+(S.lo/S.n-c.getLng())**2;return d(x[1])-d(y[1])}).slice(0,far?3:6).map(x=>x[0]).sort();if(!regs.length&&far)regs=[...R.mine];
   const key=regs.join('|');const kv=map.getLevel()<=KYO_LV;if(key===R.shown){if(R.kv!==kv){R.kv=kv;apply()}return}R.kv=kv;R.shown=key;R.bub.forEach(o=>o.setMap(null));
   for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:R.a}).a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
   const ds=regs.map(r=>DATA[r]).filter(Boolean);const d={aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
@@ -324,7 +324,7 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM){roamUpd();roamCenter()}});
 // 전체 보기에서 지도를 옮기면 화면 가운데가 속한 교육지원청·시군으로 왼쪽 메뉴를 따라 옮김 (다시 불러오지는 않음)
 let VIEWR=null,VIEWG=null;
-function roamCenter(){if(!ROAM||map.getLevel()>ROAM_LV)return;const c=map.getCenter(),p=[c.getLat(),c.getLng()];let best=null;
+function roamCenter(){if(!ROAM||(map.getLevel()>ROAM_LV&&!ROAM.single))return;const c=map.getCenter(),p=[c.getLat(),c.getLng()];let best=null;
  for(const [r,S] of Object.entries(ROAM.sum)){if(!S.n||!R2A[r])continue;const B=S.box;if(p[0]<B[0]-.02||p[0]>B[2]+.02||p[1]<B[1]-.02||p[1]>B[3]+.02)continue;
   const bd=DATA[r]&&DATA[r].bnd;if(bd&&bd.length&&bd.some(g=>pip(g,p))){best=r;break}
   const d=(S.la/S.n-p[0])**2+(S.lo/S.n-p[1])**2;if(!best||d<best.d)best={r,d}}
