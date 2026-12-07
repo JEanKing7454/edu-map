@@ -163,7 +163,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 #metoast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#12263c;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 18px #0005;max-width:calc(100vw - 40px);text-align:center}#metoast[hidden]{display:none}
 .navgo{display:inline-block;font-size:11px;font-weight:600;color:#12263c;background:#fff;border:1px solid #d6dcd9;padding:2px 9px;border-radius:999px;text-decoration:none}
 .adn{display:flex!important;gap:8px;align-items:flex-start;justify-content:space-between}.adn>span{min-width:0}.adn .navgo{flex:none;margin-top:1px;font-size:11px;font-weight:600;padding:1px 6px;line-height:1.5}
-.admfx{margin:8px 0 0;display:flex;gap:6px}.admfx button{font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed #b45309;background:#fff7ed;color:#9a3412;cursor:pointer}body.fxmode #map,body.fxmode #map *{cursor:default!important}.ppm{color:#d23b3b;font-size:11px}
+.admfx{margin:8px 0 0;display:flex;gap:6px}.admfx button{font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed #b45309;background:#fff7ed;color:#9a3412;cursor:pointer}body.fxmode #map,body.fxmode #map *{cursor:default!important}small.ppm,.pop small.ppm,.pop .gl small.ppm,.pop .gl dd small.ppm{color:#d23b3b!important;white-space:nowrap!important}
 </style>
 </head>
 <body>
@@ -171,7 +171,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.12.1</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.12.2</span></div></div></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
   <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
   <div class="rp" id="rp">
