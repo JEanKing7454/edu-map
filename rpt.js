@@ -8,8 +8,8 @@ const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const pa=H.getPop();let RREC=n
 const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
  H.setPop(r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+btn(r)});
  if(H.setDetX)H.setDetX(r=>(!admTok()||!r||!r.n)?'':btn(r));
-const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12pt;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');const rr=RL[+b.dataset.ri]||RREC;if(!b||!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)});
+const st=document.createElement('style');st.textContent='.rptw{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #d6dde5}.pop button.rptgo,.pop .gl button.rptgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#fff;background:#12263c;border:1px solid #12263c;border-radius:999px;padding:3px 12px}.pop button.rptgo:hover,.pop .gl button.rptgo:hover{background:#1f3a58}.pop button.rptgo::before{content:"";width:9px;height:11px;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box}';document.head.appendChild(st);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b)return;const rr=RL[+b.dataset.ri]||RREC;if(!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)},true);
 
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const man=x=>x?(x/10000).toFixed(1)+'만원':'-';
