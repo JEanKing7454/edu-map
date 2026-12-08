@@ -130,7 +130,7 @@ function build(A,z){
   // 학년 비중은 정규 '반' 개수로 (번호 붙은 01·02…는 실제 따로 도는 반이라 규모를 보여 줌, 사용자 12/8 세일 예)
   const RG=c.filter(x=>{const d=dys(x[3]);return !(d&&d<25)&&!/특강|파이널|방학|윈터|썸머|설명회|컨설팅/.test(x[0])});
   const lv={초:0,중:0,고:0};let lvw=0,xn=0;RG.forEach(x=>{const hit=LV.filter(([,re])=>re.test(x[0]));if(hit.length){lvw++;hit.forEach(([g])=>lv[g]+=1/hit.length)}else xn++});
-  const lvx=RG.length?Math.round(xn/RG.length*100):0,lvs=`정규 반 ${RG.length}개 기준`;
+  const lvx=RG.length?Math.round(xn/RG.length*100):0,lvs=`나이스 신고 반 수 기준, 실제 학생·매출 비중과 다를 수 있음`;
   const ty=tyOf(KS);
   const lvm=a.note&&a.note.lv||'';
   const sj={};(RG.length?RG:c).forEach(x=>{const n=x[0].replace(/\s+/g,'');const cm=!/단과/.test(n)&&n.match(/[국영수과사]{3,5}/);const k=cm?cm[0]+' 묶음':((SUBJ.find(([,re])=>re.test(n))||['기타'])[0]);sj[k]=(sj[k]||0)+1});
@@ -141,7 +141,7 @@ function build(A,z){
  const TYO=['종합반','단과','연합 단과','단일 과목','관리형'];const nm={초:'초등',중:'중등',고:'고등'},LVO=['초등','예비중','중등','고등','재수'];
  const lvA=x=>{if(!x.lvw)return '';const s=Object.entries(x.lv).sort((a,b)=>b[1]-a[1]),tot=x.lvw,p0=s[0][1]/tot,p1=(s[0][1]+s[1][1])/tot;
   return p0>=0.6?`${nm[s[0][0]]} 주력`:p1>=0.8?`${[s[0][0],s[1][0]].sort((a,b)=>'초중고'.indexOf(a)-'초중고'.indexOf(b)).join('·')} 중심`:'초·중·고 고루'};
- const lvJ=x=>x.lvm?`<b>${E(x.lvm)} 주력</b> <small class="es">직접 지정</small>${lvA(x)?`<br><small class="mu">자동 판단: ${lvA(x)}</small>`:''}`:lvA(x)?`<b>${lvA(x)}</b>`:'<span class="mu">과정명으로 판단 어려움</span>';
+ const lvJ=x=>x.lvm?`<b>${E(x.lvm)} 주력</b> <small class="es">관리자 지정</small>`:'<span class="mu">주력 학년 미지정 (아래 버튼으로 지정)</span>';
  const lvBar=x=>{const tot=x.lvw||1;return (x.lvw?`<div class="lvb">${['초','중','고'].map(k=>x.lv[k]?`<i class="l${k}" style="width:${x.lv[k]/tot*100}%">${k} ${Math.round(x.lv[k]/tot*100)}%</i>`:'').join('')}</div>`:'')+`<small class="mu">${x.lvs}${x.lvx?` · 학년 표시 없는 과정 ${x.lvx}% 제외`:''}</small><div class="lvp scr" data-id="${E(x.o.id||'')}" data-k="lv">${LVO.map(v=>`<button type="button" data-v="${v}"${x.lvm===v?' class="on"':''}>${v}</button>`).join('')}${x.lvm?'<button type="button" data-v="">자동</button>':''}</div>`};
  const rows=[];const sec=(t,en)=>rows.push(`<tr class="sec"><th colspan="${N+1}">${t} <span class="en">${en}</span></th></tr>`);const row=(lab,f,cls)=>rows.push(`<tr${cls?` class="${cls}"`:''}><th>${lab}</th>${X.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`);
  sec('01 기본','PROFILE');
@@ -161,7 +161,7 @@ function build(A,z){
  row('정규 교습비 가운데',x=>x.fm?`${man(x.fm)}<br>${zpos(x.fm)}`:'-');
  sec('04 주력 학년·과목','FOCUS');
  row('운영 형태 (추정)',x=>`${x.tym?`<b>${E(x.tym)}</b> <small class="es">직접 지정</small>${x.ty.t?`<br><small class="mu">자동 판단: ${E(x.ty.t)}</small>`:''}`:x.ty.t?`<b>${E(x.ty.t)}</b><br><small class="mu">${E(x.ty.why)}</small>`:'<span class="mu">판단 어려움</span>'}${x.rep&&x.wk?`<br><small>대표 과정 주 ${Math.round(x.wk*10)/10}시간${x.wk>6?` · 최소 주 ${Math.ceil(x.wk/6-1e-9)}일 등원`:''}</small>`:''}<div class="lvp scr" data-id="${E(x.o.id||'')}" data-k="ty">${TYO.map(v=>`<button type="button" data-v="${v}"${x.tym===v?' class="on"':''}>${v}</button>`).join('')}${x.tym?'<button type="button" data-v="">자동</button>':''}</div>`);
- row('주력 학년 (추정)',x=>`${lvJ(x)}${lvBar(x)}`);
+ row('주력 학년',x=>`${lvJ(x)}<div class="mu" style="margin-top:3px">신고된 정규 반 구성${x.lvw?` (${['초','중','고'].filter(k=>x.lv[k]).map(k=>`${k} ${Math.round(x.lv[k])}개`).join(' · ')})`:''}</div>${lvBar(x)}`);
  row('과목 구성',x=>Object.entries(x.sj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${E(k)} ${v}`).join(' · ')||'-');
  row('주요 과정',x=>`<small>${x.c.slice().sort((a,b)=>(+b[1]||0)-(+a[1]||0)).slice(0,6).map(c=>`${E(c[0])} ${man(+c[1])}`).join('<br>')}${x.c.length>6?`<br>외 ${x.c.length-6}개`:''}</small>`);
  sec('05 홈페이지·블로그','ONLINE');
