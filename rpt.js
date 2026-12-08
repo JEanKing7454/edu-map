@@ -62,6 +62,9 @@ function build(r,o,c,staff,stErr,z,grp,area){
  const feeT=c.length?`${two?`<div class="two2">${tb(sh.slice(0,Math.ceil(sh.length/2)))}${tb(sh.slice(Math.ceil(sh.length/2)),Math.ceil(sh.length/2))}</div>`:tb(sh)}<p class="note">교습비 높은 순${cs.length>sh.length?` · 전체 과목 ${cs.length}개 중 일부`:''}</p>`:`<p class="note">${r.fee?E(r.fee):'공개된 교습비 자료가 없습니다'}</p>`;
  // 학원가 통계(zone_stats.py)와 같은 방식: 과정별 교습비를 30일로 환산, 25일 미만 단기 과정 제외
  const dys=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
+ // 대표 과정: 정규(25일 이상) 과정 중 총 교습시간이 가장 긴 것 (시간 같으면 교습비 높은 것) = 주력 수업으로 봄
+ const reg=c.filter(x=>{const d=dys(x[3]);return d>=25&&+x[1]>0&&+x[2]>0}).sort((a,b)=>(b[2]*30/dys(b[3]))-(a[2]*30/dys(a[3]))||b[1]-a[1]);const rep=reg[0];
+ const repF=rep?(dys(rep[3])<=35?+rep[1]:rep[1]*30/dys(rep[3])):0;
  const fm=med(c.map(x=>{const d=dys(x[3]),f=+x[1];if(!d||d<25||!f)return 0;const v=d<=35?f:f*30/d;return v>=10000&&v<=5000000?v:0})),pm=med(c.map(x=>{const d=dys(x[3]);if(!d||d<25||!+x[1]||!+x[2])return 0;const u=x[1]/x[2];return u>=20&&u<=3000?u:0}));
  // 강사
  const nis=o.src==='나이스';
@@ -72,7 +75,8 @@ function build(r,o,c,staff,stErr,z,grp,area){
  if(z&&z.st){const s=z.st,f=s.fee||{},sc=z.sch||{};const lvR=R=>sc[R]?['초','중','고'].map(l=>sc[R][l]?`${l} ${sc[R][l][1].toLocaleString()}명`:'').filter(Boolean).join(' · '):'';
   zH=`<p><b>${E(z.name)}</b> <span class="mu">${E(z.sido||'')} ${E(z.sgg||'')} · 학원 ${(+s.aca).toLocaleString()} · 교습소 ${(+s.kyo).toLocaleString()}</span></p>
 <table class="t"><tr><th></th><th>교습비(월)</th><th>분당</th></tr>
-<tr><td>이 ${E(r.k)} 가운데</td><td class="n"><b>${fm?man(fm):'-'}</b></td><td class="n ppm">${pm?Math.round(pm).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>이 ${E(r.k)} 대표 과정</td><td class="n"><b>${repF?man(repF):'-'}</b></td><td class="n ppm">${rep?Math.round(rep[1]/rep[2]).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>이 ${E(r.k)} 정규 과정 가운데</td><td class="n"><b>${fm?man(fm):'-'}</b></td><td class="n ppm">${pm?Math.round(pm).toLocaleString()+'원':'-'}</td></tr>
 <tr><td>보습·입시 가운데</td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td></tr>
 <tr><td>보습·입시 중간 50%</td><td class="n">${man(f.q1_bs)} ~ ${man(f.q3_bs)}</td><td class="n ppm">${f.ppm_q1_bs?f.ppm_q1_bs+'~'+f.ppm_q3_bs+'원':'-'}</td></tr>
 <tr><td>전체 분야 가운데</td><td class="n">${man(f.med)}</td><td class="n ppm">${f.ppm?(+f.ppm).toLocaleString()+'원':'-'}</td></tr></table>
@@ -87,7 +91,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'
  const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
  const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
  const zpos=z&&z.st&&z.st.fee?pos(fm,z.st.fee.q1_bs,z.st.fee.q3_bs).replace(/<[^>]+>/g,'').replace('가운데 절반','중간 50%'):'';
- const spec=[['교습비 가운데값 (월 환산)',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
+ const spec=[['대표 과정 교습비 (월)',rep?`${man(repF)}<small class="sub">${E(rep[0])} · ${E(rep[3]||'월')} ${Math.round(rep[2]/60*10)/10}시간</small>`:'-'],['대표 과정 분당 단가',rep?Math.round(rep[1]/rep[2]).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 위치 (정규 가운데값)',z?(zpos||'-'):'학원가 밖']];
  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${E(r.n)} 리포트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
 @page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:11pt;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
@@ -100,7 +104,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'
 .lab{font-size:9pt;font-weight:800;letter-spacing:.08em;color:#64748B;white-space:nowrap}.adm{color:#B00020}
 .eyb{font-size:9pt;font-weight:700;color:${AC};margin-bottom:3px}h1{font-size:22pt;font-weight:900;line-height:1.2;margin:0;letter-spacing:-.03em}.al{font-size:9pt;color:#64748B;margin-top:2px}
 .hero{font-weight:900;line-height:1;letter-spacing:-.04em;color:${AC};font-size:26pt;margin-top:4px}.hero small{font-size:11pt;letter-spacing:0}
-.spec{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid ${INK}}.spec>div{padding:7px 10px;border-right:1px solid #D8DCE2;display:flex;flex-direction:column;justify-content:center;gap:2px}.spec>div:first-child{padding-left:0}.spec>div:last-child{border-right:0}.spec span{display:block;font-size:9pt;font-weight:700;color:#64748B}.spec b{font-size:13pt;font-weight:900}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid ${INK}}.spec>div{padding:7px 10px;border-right:1px solid #D8DCE2;display:flex;flex-direction:column;justify-content:center;gap:2px}.spec>div:first-child{padding-left:0}.spec>div:last-child{border-right:0}.spec .sub{display:block;font-size:8pt;font-weight:500;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spec span{display:block;font-size:9pt;font-weight:700;color:#64748B}.spec b{font-size:13pt;font-weight:900}
 .kv{display:grid;grid-template-columns:18mm calc(50% - 18mm) calc(18mm + 10px) 1fr;gap:3px 0;margin:8px 0 0;align-items:baseline}.kv dt{white-space:nowrap}.kv dt:nth-of-type(n){padding-right:6px}.kv .r{padding-left:10px}.kv dt{color:#64748B;font-weight:700}.kv dd{margin:0}
 .sh{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 4px;padding-bottom:3px;border-bottom:2px solid ${INK}}.sh h2{font-size:13pt;font-weight:900;margin:0}.sh .en{font-size:9pt;font-weight:700;letter-spacing:.12em;color:#64748B}
 .t{width:100%;border-collapse:collapse;font-size:9.5pt}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:9pt;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
@@ -116,7 +120,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'
 <div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
 <div><div class="lab en">PRINTED</div><div class="num" style="font-size:12pt;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
-<div class="spec">${spec.map(([a,b])=>`<div><span>${a}</span><b>${E(b)}</b></div>`).join('')}</div>
+<div class="spec">${spec.map(([a,b],i)=>`<div><span>${a}</span><b>${i===0?b:E(b)}</b></div>`).join('')}</div>
 <dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt class="r">지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${areaH}${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
 <div class="bx b1">${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}</div>
 <div class="bx b2 two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
