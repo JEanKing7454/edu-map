@@ -126,11 +126,14 @@ function build(A,z){
   // 학년 비중·운영 형태: 정규 과정(25일 이상, 특강·파이널·방학 제외)을 번호·회차를 뗀 이름으로 묶어 '종류' 단위로 셈
   // (정원·과정 개수는 같은 과정을 01·02… 반복 신고한 만큼 부풀어서 쓰지 않음, 사용자 12/8)
   const kinds=new Map();c.forEach(x=>{const d=dys(x[3]);if(d&&d<25)return;if(/특강|파이널|방학|윈터|썸머|설명회|컨설팅/.test(x[0]))return;const k=normC(x[0]);if(!kinds.has(k))kinds.set(k,x)});
-  const KS=[...kinds.keys()];const lv={초:0,중:0,고:0};let lvw=0,xn=0;KS.forEach(k=>{const hit=LV.filter(([,re])=>re.test(k));if(hit.length){lvw++;hit.forEach(([g])=>lv[g]+=1/hit.length)}else xn++});
-  const lvx=KS.length?Math.round(xn/KS.length*100):0,lvs=`정규 과정 ${KS.length}종류 기준`;
+  const KS=[...kinds.keys()];
+  // 학년 비중은 정규 '반' 개수로 (번호 붙은 01·02…는 실제 따로 도는 반이라 규모를 보여 줌, 사용자 12/8 세일 예)
+  const RG=c.filter(x=>{const d=dys(x[3]);return !(d&&d<25)&&!/특강|파이널|방학|윈터|썸머|설명회|컨설팅/.test(x[0])});
+  const lv={초:0,중:0,고:0};let lvw=0,xn=0;RG.forEach(x=>{const hit=LV.filter(([,re])=>re.test(x[0]));if(hit.length){lvw++;hit.forEach(([g])=>lv[g]+=1/hit.length)}else xn++});
+  const lvx=RG.length?Math.round(xn/RG.length*100):0,lvs=`정규 반 ${RG.length}개 기준`;
   const ty=tyOf(KS);
   const lvm=a.note&&a.note.lv||'';
-  const sj={};c.forEach(x=>{const h=SUBJ.find(([,re])=>re.test(x[0]));const k=h?h[0]:'기타';sj[k]=(sj[k]||0)+1});
+  const sj={};(RG.length?RG:c).forEach(x=>{const n=x[0].replace(/\s+/g,'');const cm=!/단과/.test(n)&&n.match(/[국영수과사]{3,5}/);const k=cm?cm[0]+' 묶음':((SUBJ.find(([,re])=>re.test(n))||['기타'])[0]);sj[k]=(sj[k]||0)+1});
   return {a,r,o,c,rep,man:R.man,regN:R.reg.length,t,fd,tot,m2,low,ppl,pa:m2&&ppl?m2/ppl:0,repF,ppm,wk,fm,lv,lvw,lvx,lvs,lvm,sj,ty,tym:a.note&&a.note.ty||'',KS}});
  const hiB=(k,dir)=>{const v=X.map(x=>x[k]).filter(v=>v>0);if(v.length<2)return ()=>'';const b=dir>0?Math.max(...v):Math.min(...v);return x=>x[k]===b?`<span class="best">${dir>0?'최대':'최저'}</span>`:''};
  const bT=hiB('ppl',1),bA=hiB('m2',1),bPA=hiB('pa',1),bP=hiB('ppm',-1),bF=hiB('repF',-1);
