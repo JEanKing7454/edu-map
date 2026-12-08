@@ -112,6 +112,13 @@ main.wide{max-width:1180px}
   </div>
   <div class="dash">
     <div class="col">
+      <div class="card" id="cmpCard">
+        <div class="ch"><h2>학원 비교 (A4)</h2><span class="muted">은행사거리 학원가</span></div>
+        <input type="text" id="cq" placeholder="학원 이름 또는 전화 뒷자리 4개" autocomplete="off">
+        <div id="cres" style="max-height:320px;overflow:auto"></div>
+        <div id="csel"></div>
+        <div class="row" style="margin-top:8px"><button class="pri" id="cgo" disabled>비교 리포트 열기</button><span class="muted" id="cmsg"></span></div>
+      </div>
       <div class="card">
         <div class="ch"><h2>개인 링크</h2><button class="acc" id="bNew">+ 새 링크</button></div>
         <input type="text" id="q" placeholder="받는 사람 찾기" style="margin-bottom:8px">
@@ -348,6 +355,7 @@ $('bSignup').onclick=async()=>{$('lerr').textContent='';if($('pw').value.length<
 $('logout').onclick=async()=>{await sb.auth.signOut();show('vLogin')};
 boot().catch(e=>{show('vLogin');$('lerr').textContent=msg(e)});
 </script>
+<script src="cmp.js?v=1"></script>
 
 </body>
 </html>
