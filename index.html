@@ -672,8 +672,10 @@ if(innerWidth<=640){panel.classList.add('min');tg.textContent='펼치기'}
 const DEF='학원가:중계동 은행사거리 학원가',DEF2=R2A['노원구']?'노원구':Object.keys(R2A)[0];
 let LASTV=null;try{LASTV=localStorage.getItem('eduLast')}catch(_){}
 const ADMST=ACC.on()&&ACC.start?ACC.start():null;
-const start=decodeURIComponent(location.hash.slice(1))||LASTV||ADMST||DEF;
-const AUTOLOC=!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
+const RQ=location.hash.startsWith('#rq=')?decodeURIComponent(location.hash.slice(4)):'';if(RQ)history.replaceState(null,'',location.pathname+location.search);
+const start=(RQ?'':decodeURIComponent(location.hash.slice(1)))||LASTV||ADMST||DEF;
+const AUTOLOC=!RQ&&!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
+if(RQ)setTimeout(async()=>{q.value=RQ;try{await loadIdx()}catch(_){}qInput();q.focus()},1200); // 관리자 페이지 '학원 리포트' 검색에서 넘어옴
 (ACC.on()?ACC.zones():fetch('zones.json?v=20261129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
  if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(sr.startsWith('학원가:'))setMode('zone');pick(sr);if(AUTOLOC)startByLoc(sr)});
 function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(async p=>{const ll=[p.coords.latitude,p.coords.longitude];const idx=await loadIdx();if(!idx)return;
