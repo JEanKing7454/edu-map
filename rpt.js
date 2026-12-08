@@ -27,9 +27,19 @@ async function openReport(r){
  if(o.id&&r.__r){try{if(typeof STC!=='undefined'){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
  const z=zoneOf(r);
  w.document.open();w.document.write(build(r,o,c,staff,stErr,z));w.document.close();
+ const D=w.document,fit=()=>{const el=D.querySelector('.in');if(!el)return;const h=el.offsetHeight,mx=275*96/25.4;D.documentElement.style.setProperty('--z',h>mx?String(Math.floor(mx/h*1000)/1000):'1')};
+ D.getElementById('prt').onclick=()=>{fit();w.print()};w.addEventListener('beforeprint',fit);w.addEventListener('load',fit);try{new w.ResizeObserver(fit).observe(D.querySelector('.in'))}catch(_){}fit();
+ loadNotices(w,r);
  // 캡처 이미지: mShots는 처음에 '만드는 중' 그림(400x300)을 주므로 몇 번 다시 받음
  w.document.querySelectorAll('img.shot').forEach(img=>{let n=0;const src=img.src;img.onload=()=>{if(img.naturalWidth<=400&&n<6){n++;setTimeout(()=>{img.src=src+'&_='+Date.now()},5000)}else img.closest('figure').classList.add('ok')};img.onerror=()=>{img.closest('figure').classList.add('fail')}});
 }
+
+const picks=r=>{const lk=(r.lk||[]).filter(l=>/^https?:\/\//.test(l.u||''));const p=[...lk.filter(l=>l.t==='home'||l.t==='hq').slice(0,1),...lk.filter(l=>l.t==='blog').slice(0,1)];if(p.length<2)lk.filter(l=>!p.includes(l)&&/^(cafe|band|home|hq|blog)$/.test(l.t)).slice(0,2-p.length).forEach(l=>p.push(l));return p};const NT=l=>/^(home|hq|blog)$/.test(l.t);
+async function loadNotices(w,r){const P=picks(r),ix=P.map((l,i)=>NT(l)?i:-1).filter(i=>i>=0);if(!ix.length)return;
+ const box=i=>w.document.querySelector('figure[data-i="'+i+'"] .ntl');
+ try{const t=await admFresh();if(!t)throw new Error('login');const res=await fetch('https://enruijclegpmjamwmqym.supabase.co/functions/v1/notices',{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({urls:ix.map(i=>P[i].u)})}).then(x=>x.json());
+  (res.res||[]).forEach((x,k)=>{const b=box(ix[k]);if(!b)return;b.innerHTML=x.items&&x.items.length?x.items.map(it=>`<div><span>${E(it.t)}</span><i>${E(it.d||'')}</i></div>`).join(''):E(x.why||'읽지 못했습니다')})}
+ catch(err){ix.forEach(i=>{const b=box(i);if(b)b.textContent=err.message==='login'?'관리자 다시 로그인 필요':'불러오지 못했습니다'})}}
 
 function build(r,o,c,staff,stErr,z){
  const today=new Date(),td=`${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
@@ -37,7 +47,7 @@ function build(r,o,c,staff,stErr,z){
  const kyo=r.k==='교습소';
  // 교습비 표
  const rows=c.map(([s,f,mi,p,x])=>`<tr><td>${E(s)}</td><td class="n"><b>${f>0?man(+f):'-'}</b></td><td>${p?E(p):'월'}</td><td class="n">${mi?Math.round(mi/60*10)/10+'시간':'-'}</td><td class="n ppm">${f>0&&mi?Math.round(f/mi).toLocaleString()+'원':'-'}</td><td class="n">${x?(+x).toLocaleString()+'원':''}</td></tr>`);
- const MAXR=12;const feeT=c.length?`<table class="t"><tr><th>교습과정·과목</th><th>교습비</th><th>기간</th><th>총 시간</th><th>분당</th><th>기타경비</th></tr>${rows.slice(0,MAXR).join('')}</table>${rows.length>MAXR?`<p class="note">과목 ${rows.length}개 중 ${MAXR}개만 표시</p>`:''}`:`<p class="note">${r.fee?E(r.fee):'공개된 교습비 자료가 없습니다'}</p>`;
+ const MAXR=8;const feeT=c.length?`<table class="t"><tr><th>교습과정·과목</th><th>교습비</th><th>기간</th><th>총 시간</th><th>분당</th><th>기타경비</th></tr>${rows.slice(0,MAXR).join('')}</table>${rows.length>MAXR?`<p class="note">과목 ${rows.length}개 중 ${MAXR}개만 표시</p>`:''}`:`<p class="note">${r.fee?E(r.fee):'공개된 교습비 자료가 없습니다'}</p>`;
  const fm=med(c.map(x=>+x[1])),pm=med(c.filter(x=>+x[1]>0&&+x[2]>0).map(x=>x[1]/x[2]));
  // 강사
  const nis=o.src==='나이스';
@@ -57,8 +67,8 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(
  // 링크·캡처
  const lk=(r.lk||[]).filter(l=>/^https?:\/\//.test(l.u||''));
  const lkH=lk.length?lk.map(l=>`<div class="lk"><b>${E(LKT[l.t]||'링크')}</b> ${E(l.u)}</div>`).join(''):'<p class="note">확인된 홈페이지·블로그가 없습니다.</p>';
- const pickS=[...lk.filter(l=>l.t==='home'||l.t==='hq').slice(0,1),...lk.filter(l=>l.t==='blog').slice(0,1)];if(pickS.length<2)lk.filter(l=>!pickS.includes(l)&&/^(cafe|band|home|hq|blog)$/.test(l.t)).slice(0,2-pickS.length).forEach(l=>pickS.push(l));
- const shH=pickS.length?`<div class="shots">${pickS.map(l=>`<figure><img class="shot" src="${E(shotU(l.u))}" alt=""><figcaption>${E(LKT[l.t]||'링크')} 화면 <span class="mu">(${td} 캡처)</span></figcaption><div class="fl">캡처하지 못했습니다</div></figure>`).join('')}</div>`:'';
+ const pickS=picks(r);
+ const shH=pickS.length?`<div class="shots">${pickS.map((l,i)=>`<figure data-i="${i}"><img class="shot" src="${E(shotU(l.u))}" alt=""><figcaption>${E(LKT[l.t]||'링크')} 화면 <span class="mu">(${td} 캡처)</span></figcaption><div class="fl">캡처하지 못했습니다</div>${NT(l)?`<div class="nt"><b>${l.t==='blog'?'최신 글':'최신 공지'}</b><div class="ntl mu">불러오는 중…</div></div>`:''}</figure>`).join('')}</div>`:'';
  const rb=(r.rb||[]).length;
  const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
  const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
@@ -82,14 +92,15 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(
 .t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:9px;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.note,.mu{color:#64748B}.note{margin:2px 0}.cmp{margin:4px 0}.lo{color:#1D4ED8;font-weight:800}.hi{color:#B91C1C;font-weight:800}.mid{color:#15803D;font-weight:800}
 .sg{margin-bottom:3px}.sg b{font-size:10px}.nm{line-height:1.5;font-size:9.5px;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9px;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;inset:0 0 20px 0;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9px;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
+.nt{padding:3px 6px 4px;border-top:1px solid #E2E8F0}.nt b{font-size:10px;color:${AC}}.ntl{font-size:9.5px}.ntl div{display:flex;gap:6px;border-bottom:1px solid #E2E8F0;padding:1.5px 0;color:#171A1F}.ntl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntl i{font-style:normal;color:#64748B;font-family:Montserrat,sans-serif;white-space:nowrap}
 .ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:8.5px;padding:6px 10px;line-height:1.5}
-@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}
-</style></head><body><div class="bar"><button onclick="print()">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
-<div class="pg"><div class="hd">
+@media print{.pg{zoom:var(--z,1)}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}
+</style></head><body><div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
+<div class="pg"><div class="in"><div class="hd">
 <div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
 <div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
-<div><div class="lab en">PER MINUTE</div><div class="hero num">${pm?Math.round(pm).toLocaleString():'-'}<small>원</small></div><div class="lab en" style="margin-top:6px">PRINTED ${td}</div></div>
+<div><div class="lab en">PRINTED</div><div class="num" style="font-size:12px;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
 <div class="spec">${spec.map(([a,b])=>`<div><span>${a}</span><b>${E(b)}</b></div>`).join('')}</div>
 <dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt>지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
@@ -97,5 +108,5 @@ ${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}
 <div class="two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
 ${SH('04','홈페이지·블로그','ONLINE PRESENCE')}${lkH}${rb?`<p class="note">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
-</div><script>const fit=()=>{const g=document.querySelector('.pg');g.style.zoom='';const h=g.scrollHeight,mx=277*96/25.4;g.style.zoom=h>mx?String(Math.floor(mx/h*100)/100):''};addEventListener('beforeprint',fit);addEventListener('afterprint',()=>{document.querySelector('.pg').style.zoom=''});if(matchMedia)matchMedia('print').addEventListener('change',e=>{if(e.matches)fit()})<\/script></body></html>`}
+</div></div></body></html>`}
 })();
