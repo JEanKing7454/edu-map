@@ -32,14 +32,14 @@ async function openReport(r){
   if(me.size>=10){const mem=[];for(const [id,it] of Object.entries(all)){if(id===o.id)continue;const ns=new Set((it.s||[]).filter(x=>x[0]==='강사').map(x=>x[1]));let k=0;ns.forEach(n=>{if(me.has(n))k++});if(k>=10&&k>=Math.min(me.size,ns.size)*0.5)mem.push({id,n:it.n,ns,k})}
    if(mem.length){const u=new Set(me);mem.forEach(m=>m.ns.forEach(n=>u.add(n)));grp={mem,uniq:u.size}}}
   if(o.id)area=await admRpc('admin_area',{p_ids:[o.id,...(grp?grp.mem.map(m=>m.id):[])]})||{}}catch(_){}
- let repSel=null;try{if(o.id)repSel=await admRpc('admin_rep_get',{p_id:o.id})}catch(_){}
+ let repSel=null;try{if(o.id){repSel=await admRpc('admin_rep_get',{p_id:o.id});if(repSel)REPSEL[o.id]=repSel;else delete REPSEL[o.id]}}catch(_){}
  let fit=()=>{};w.addEventListener('beforeprint',()=>fit());
  const render=()=>{
  w.document.open();w.document.write(build(r,o,c,staff,stErr,z,grp,area,repSel));w.document.close();
  const D=w.document;fit=()=>{const el=D.querySelector('.in');if(!el)return;el.className='in';const ov=q=>{const x=D.querySelector(q);return x&&x.scrollHeight>x.clientHeight+1};for(const c of ['c5','c7']){if(!ov('.b1'))break;el.classList.add(c)}if(ov('.in')){el.classList.remove('c5','c7');el.classList.add('p2')}};
  D.getElementById('prt').onclick=()=>{fit();w.print()};try{new w.ResizeObserver(()=>fit()).observe(D.querySelector('.in'))}catch(_){}fit();
  // 대표 과정 직접 고르기: 교습과정 줄을 누르면 대표 과정으로 저장 (관리자 전용 aca_rep)
- D.querySelectorAll('tr[data-key]').forEach(tr=>tr.onclick=async()=>{const k=tr.dataset.key;const nk=k===repSel?'':k;try{await admRpc('admin_rep_set',{p_id:o.id,p_course:nk});repSel=nk||null;render()}catch(err){w.alert('저장하지 못했습니다: '+(err.message==='login'?'관리자 다시 로그인 필요':err.message))}});
+ D.querySelectorAll('tr[data-key]').forEach(tr=>tr.onclick=async()=>{const k=tr.dataset.key;const nk=k===repSel?'':k;try{await admRpc('admin_rep_set',{p_id:o.id,p_course:nk});repSel=nk||null;if(nk)REPSEL[o.id]=nk;else delete REPSEL[o.id];render()}catch(err){w.alert('저장하지 못했습니다: '+(err.message==='login'?'관리자 다시 로그인 필요':err.message))}});
  loadNotices(w,r);
  // 캡처 이미지: mShots는 처음에 '만드는 중' 그림(400x300)을 주므로 몇 번 다시 받음
  D.querySelectorAll('img.shot').forEach(img=>{let n=0;const src=img.src;img.onload=()=>{if(img.naturalWidth<=400&&n<6){n++;setTimeout(()=>{img.src=src+'&_='+Date.now()},5000)}else img.closest('figure').classList.add('ok')};img.onerror=()=>{img.closest('figure').classList.add('fail')}});
@@ -69,9 +69,7 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
  const dys=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
  // 대표 과정(자동): 정규(25일 이상) 과정을 '한 달 총 시간'으로 묶어 가장 많이 개설된 수업 형태를 주력으로 봄
  // (단과: 주2회·4주 같은 형태가 과목만 바뀌어 여러 개 / 종합: 같은 시간의 학년별 반) → 그 묶음에서 교습비 가운데 과정. 같으면 시간이 긴 묶음
- const reg=c.filter(x=>{const d=dys(x[3]);return d>=25&&+x[1]>0&&+x[2]>0});const gq={};reg.forEach(x=>{const h=Math.round(x[2]/60/(dys(x[3])/7));(gq[h]=gq[h]||[]).push(x)});
- const gw=g=>g.reduce((a,x)=>a+x[1]*30/dys(x[3]),0);const gl=Object.entries(gq).sort((a,b)=>gw(b[1])-gw(a[1])||(+b[0])-(+a[0]));const gb=gl[0];const gs=gb?gb[1].slice().sort((a,b)=>a[1]-b[1]):[];const auto=gs.length?gs[(gs.length-1)>>1]:null;
- const man0=repSel?c.find(x=>ck(x)===repSel&&+x[1]>0&&+x[2]>0):null;const rep=man0||auto;const repMan=!!man0;
+ const RO=repOf({c,id:o.id}),reg=RO.reg,gl=RO.gl,gb=gl[0],rep=RO.rep,repMan=RO.man;
  const cs=c.slice().sort((a,b)=>(+b[1]||0)-(+a[1]||0)),MAXR=16,sh=cs.slice(0,MAXR),two=sh.length>8;
  const row=([s,f,mi,p,x],k)=>`<tr data-key="${E(ck([s,f,mi,p]))}" title="눌러서 대표 과정으로 지정" class="${two&&k>=6?'k12 k8':two&&k>=4?'k8':''}${rep&&ck([s,f,mi,p])===ck(rep)?' rep':''}"><td class="cn">${E(s)}</td><td class="n"><b>${f>0?man(+f):'-'}</b></td><td class="n">${p?E(p):'월'} · ${wkS(mi,p)}${minD(mi,p)?`<small class="md"> ${minD(mi,p)}일+</small>`:''}</td><td class="n ppm">${f>0&&mi?Math.round(f/mi).toLocaleString()+'원':'-'}</td>${two?'':`<td class="n">${x?(+x).toLocaleString()+'원':''}</td>`}</tr>`;
  const tb=(rs,o0=0)=>`<table class="t"><tr><th>교습과정·과목</th><th class="n">교습비</th><th class="n">기간 · 주당 시간</th><th class="n">분당</th>${two?'':'<th class="n">기타경비</th>'}</tr>${rs.map((x,i)=>row(x,i)).join('')}</table>`;
