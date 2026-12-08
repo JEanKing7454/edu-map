@@ -6,7 +6,7 @@
 (()=>{
 const pa=popAca;let RREC=null;
 popAca=r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+'<div class="rptw"><button type="button" class="rptgo">A4 리포트</button></div>'};
-const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12pt;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b||!RREC)return;e.preventDefault();e.stopPropagation();openReport(RREC)});
 
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +33,7 @@ async function openReport(r){
    if(mem.length){const u=new Set(me);mem.forEach(m=>m.ns.forEach(n=>u.add(n)));grp={mem,uniq:u.size}}}
   if(o.id)area=await admRpc('admin_area',{p_ids:[o.id,...(grp?grp.mem.map(m=>m.id):[])]})||{}}catch(_){}
  w.document.open();w.document.write(build(r,o,c,staff,stErr,z,grp,area));w.document.close();
- const D=w.document,ZMIN=1,fit=()=>{const el=D.querySelector('.in');if(!el)return;const mx=275*96/25.4;let lv=0;el.className='in';while(el.offsetHeight*ZMIN>mx&&lv<8){lv++;el.classList.add('c'+lv)}const h=el.offsetHeight;D.documentElement.style.setProperty('--z',h>mx?String(Math.max(ZMIN,Math.floor(mx/h*1000)/1000)):'1')};
+ const D=w.document,fit=()=>{const el=D.querySelector('.in');if(!el)return;el.className='in';const ov=q=>{const x=D.querySelector(q);return x&&x.scrollHeight>x.clientHeight+1};for(const c of ['c5','c7']){if(!ov('.b1'))break;el.classList.add(c)}if(ov('.in')){el.classList.remove('c5','c7');el.classList.add('p2')}};
  D.getElementById('prt').onclick=()=>{fit();w.print()};w.addEventListener('beforeprint',fit);w.addEventListener('load',fit);try{new w.ResizeObserver(fit).observe(D.querySelector('.in'))}catch(_){}fit();
  loadNotices(w,r);
  // 캡처 이미지: mShots는 처음에 '만드는 중' 그림(400x300)을 주므로 몇 번 다시 받음
@@ -70,17 +70,17 @@ function build(r,o,c,staff,stErr,z,grp,area){
  if(z&&z.st){const s=z.st,f=s.fee||{},sc=z.sch||{};const lvR=R=>sc[R]?['초','중','고'].map(l=>sc[R][l]?`${l} ${sc[R][l][1].toLocaleString()}명`:'').filter(Boolean).join(' · '):'';
   zH=`<p><b>${E(z.name)}</b> <span class="mu">${E(z.sido||'')} ${E(z.sgg||'')} · 학원 ${(+s.aca).toLocaleString()} · 교습소 ${(+s.kyo).toLocaleString()}</span></p>
 <table class="t"><tr><th></th><th>교습비(월)</th><th>분당</th></tr>
-<tr><td>이 ${E(r.k)} 과목 가운데값</td><td class="n"><b>${fm?man(fm):'-'}</b></td><td class="n ppm">${pm?Math.round(pm).toLocaleString()+'원':'-'}</td></tr>
-<tr><td>학원가 보습·입시 가운데값</td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td></tr>
-<tr><td>학원가 보습·입시 가운데 절반</td><td class="n">${man(f.q1_bs)} ~ ${man(f.q3_bs)}</td><td class="n ppm">${f.ppm_q1_bs?f.ppm_q1_bs+'~'+f.ppm_q3_bs+'원':'-'}</td></tr>
-<tr><td>학원가 전체 분야 가운데값</td><td class="n">${man(f.med)}</td><td class="n ppm">${f.ppm?(+f.ppm).toLocaleString()+'원':'-'}</td></tr></table>
-<p class="cmp">교습비 위치: ${pos(fm,f.q1_bs,f.q3_bs)||'-'}${pm&&f.ppm_q1_bs?` · 분당 단가 위치: ${pos(pm,f.ppm_q1_bs,f.ppm_q3_bs)}`:''}</p>
-${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">학원가 ${R}km 안 학생: ${lvR(R)}</p>`:'').join('')}`}
+<tr><td>이 ${E(r.k)} 가운데</td><td class="n"><b>${fm?man(fm):'-'}</b></td><td class="n ppm">${pm?Math.round(pm).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>보습·입시 가운데</td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>보습·입시 중간 50%</td><td class="n">${man(f.q1_bs)} ~ ${man(f.q3_bs)}</td><td class="n ppm">${f.ppm_q1_bs?f.ppm_q1_bs+'~'+f.ppm_q3_bs+'원':'-'}</td></tr>
+<tr><td>전체 분야 가운데</td><td class="n">${man(f.med)}</td><td class="n ppm">${f.ppm?(+f.ppm).toLocaleString()+'원':'-'}</td></tr></table>
+
+${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'').join('')}`}
  // 링크·캡처
  const lk=(r.lk||[]).filter(l=>/^https?:\/\//.test(l.u||''));
  const lkH=lk.length?lk.map(l=>`<div class="lk"><b>${E(LKT[l.t]||'링크')}</b> ${E(l.u)}</div>`).join(''):'<p class="note">확인된 홈페이지·블로그가 없습니다.</p>';
  const pickS=picks(r);
- const shH=pickS.length?`<div class="shots">${pickS.map((l,i)=>`<figure data-i="${i}"><img class="shot" src="${E(shotU(l.u))}" alt=""><figcaption>${E(LKT[l.t]||'링크')} 화면 <span class="mu">(${td} 캡처)</span></figcaption><div class="fl">캡처하지 못했습니다</div>${NT(l)?`<div class="nt"><b>${l.t==='blog'?'최신 글':'최신 공지'}</b><div class="ntl mu">불러오는 중…</div></div>`:''}</figure>`).join('')}</div>`:'';
+ const shH=`<div class="shots">${pickS.map((l,i)=>`<figure data-i="${i}"><img class="shot" src="${E(shotU(l.u))}" alt=""><figcaption>${E(LKT[l.t]||'링크')} 화면 <span class="mu">(${td} 캡처)</span></figcaption><div class="fl">캡처하지 못했습니다</div>${NT(l)?`<div class="nt"><b>${l.t==='blog'?'최신 글':'최신 공지'}</b><div class="ntl mu">불러오는 중…</div></div>`:''}</figure>`).join('')}${[0,1].slice(pickS.length).map(()=>`<figure class="empty"><div class="emp">${pickS.length?'두 번째 링크 없음':'확인된 홈페이지·블로그 없음'}</div></figure>`).join('')}</div>`;
  const rb=(r.rb||[]).length;
  const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
  const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
@@ -88,37 +88,37 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">학원가 ${R}km 안 학생: ${
  const spec=[['교습비 가운데값',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${E(r.n)} 리포트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
-@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:10.5px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:11pt;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
 .num,.en{font-family:'Montserrat','Noto Sans KR',sans-serif}
 .bar{position:sticky;top:0;background:#0F172A;color:#fff;padding:9px 14px;display:flex;gap:10px;align-items:center;z-index:5;border-bottom:1px solid #334155}.bar button{font:inherit;font-weight:800;padding:6px 14px;border:0;border-radius:8px;background:#10B981;color:#fff;cursor:pointer}.bar small{opacity:.8}
-.pg{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:10mm 11mm;box-shadow:0 24px 55px -12px rgba(0,0,0,.6)}
+.pg{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:10mm;box-shadow:0 24px 55px -12px rgba(0,0,0,.6)}
 .hd{display:grid;grid-template-columns:1fr 2fr 1fr;border-top:3px solid ${INK};border-bottom:1px solid ${INK};padding:10px 0}
 .hd>div{padding:0 12px}.hd>div:first-child{padding-left:0;border-right:1px solid #D8DCE2;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.hd>div:last-child{padding-right:0;border-left:1px solid #D8DCE2;text-align:right;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
-.logo{display:flex;align-items:center;gap:7px}.logo b{font-size:12.5px;font-weight:900;line-height:1}.logo small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#64748B;margin-top:3px}
-.lab{font-size:10px;font-weight:800;letter-spacing:.14em;color:#64748B}.adm{color:#B00020}
-.eyb{font-size:10px;font-weight:700;color:${AC};margin-bottom:3px}h1{font-size:23px;font-weight:900;line-height:1.2;margin:0;letter-spacing:-.03em}.al{font-size:10px;color:#64748B;margin-top:2px}
-.hero{font-weight:900;line-height:1;letter-spacing:-.04em;color:${AC};font-size:30px;margin-top:4px}.hero small{font-size:11px;letter-spacing:0}
-.spec{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid ${INK}}.spec>div{padding:7px 10px;border-right:1px solid #D8DCE2}.spec>div:first-child{padding-left:0}.spec>div:last-child{border-right:0}.spec span{display:block;font-size:10px;font-weight:700;color:#64748B}.spec b{font-size:13px;font-weight:900}
+.logo{display:flex;align-items:center;gap:7px}.logo b{font-size:13pt;font-weight:900;line-height:1}.logo small{display:block;font-size:9pt;font-weight:800;letter-spacing:.14em;color:#64748B;margin-top:3px}
+.lab{font-size:9pt;font-weight:800;letter-spacing:.14em;color:#64748B}.adm{color:#B00020}
+.eyb{font-size:9pt;font-weight:700;color:${AC};margin-bottom:3px}h1{font-size:22pt;font-weight:900;line-height:1.2;margin:0;letter-spacing:-.03em}.al{font-size:9pt;color:#64748B;margin-top:2px}
+.hero{font-weight:900;line-height:1;letter-spacing:-.04em;color:${AC};font-size:26pt;margin-top:4px}.hero small{font-size:11pt;letter-spacing:0}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid ${INK}}.spec>div{padding:7px 10px;border-right:1px solid #D8DCE2}.spec>div:first-child{padding-left:0}.spec>div:last-child{border-right:0}.spec span{display:block;font-size:9pt;font-weight:700;color:#64748B}.spec b{font-size:13pt;font-weight:900}
 .kv{display:grid;grid-template-columns:52px 1fr 52px 1fr;gap:2px 8px;margin:7px 0 0}.kv dt{color:#64748B;font-weight:700}.kv dd{margin:0}
-.sh{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 4px;padding-bottom:3px;border-bottom:2px solid ${INK}}.sh h2{font-size:12.5px;font-weight:900;margin:0}.sh .en{font-size:10px;font-weight:700;letter-spacing:.12em;color:#64748B}
-.t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:10px;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
-.in.c1 .nm{max-height:4.5em;overflow:hidden}.in.c1 .more{display:block}.more{display:none;font-size:10px;color:#64748B}.in.c2 .rbn{display:none}.in.c3 figure img,.in.c3 .fl{aspect-ratio:3/1}.in.c4 .zst{display:none}.in.c5 tr.k12{display:none}.in.c6 .nm{max-height:3em}.in.c7 tr.k8{display:none}.in.c8 figure img,.in.c8 .fl{aspect-ratio:4/1}.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.two2 .t{font-size:10px}.cn{max-width:0;width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.note,.mu{color:#64748B}.note{margin:2px 0}.cmp{margin:4px 0}.lo{color:#1D4ED8;font-weight:800}.hi{color:#B91C1C;font-weight:800}.mid{color:#15803D;font-weight:800}
-.grp{border-left:3px solid ${AC};background:#F8FAFC;padding:3px 7px;margin:3px 0 5px;font-size:10px}.grp b{font-size:10px}.sg{margin-bottom:3px}.sg b{font-size:10px}.nm{line-height:1.5;font-size:10px;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:10px;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
-.nt{padding:3px 6px 4px;border-top:1px solid #E2E8F0}.nt b{font-size:10px;color:${AC}}.ntl{font-size:10px}.ntl div{display:flex;gap:6px;border-bottom:1px solid #E2E8F0;padding:1.5px 0;color:#171A1F}.ntl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntl i{font-style:normal;color:#64748B;font-family:Montserrat,sans-serif;white-space:nowrap}
-.ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:10px;padding:6px 10px;line-height:1.5}
-@media print{.pg{zoom:var(--z,1)}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 4px;padding-bottom:3px;border-bottom:2px solid ${INK}}.sh h2{font-size:13pt;font-weight:900;margin:0}.sh .en{font-size:9pt;font-weight:700;letter-spacing:.12em;color:#64748B}
+.t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:9pt;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
+.in.c1 .nm{max-height:4.5em;overflow:hidden}.in.c1 .more{display:block}.more{display:none;font-size:9pt;color:#64748B}.in.c2 .rbn{display:none}.in.c4 .zst{display:none}.in.c5 tr.k12{display:none}.in.c6 .nm{max-height:3em}.in.c7 tr.k8{display:none}.in{display:flex;flex-direction:column;height:275mm}.bx{overflow:hidden;flex:none}.b1{height:64mm}.b2{height:auto;min-height:60mm;overflow:visible}.b3{flex:1;min-height:0;display:flex;flex-direction:column}.lks{flex:none}.shots{flex:1;min-height:28mm}.shots figure{display:flex;flex-direction:column}.shots figure img{flex:1;min-height:0;aspect-ratio:auto!important;height:100%}.shots .fl{bottom:auto}.emp{flex:1;display:flex;align-items:center;justify-content:center;color:#94A3B8;background:#F8FAFC;font-size:9pt}.in.p2{height:auto}.in.p2 .b1{height:auto}.in.p2 .b3{break-before:page;page-break-before:always;flex:none;height:auto;margin-top:10mm}.in.p2 .shots{flex:none;height:140mm}.in.p2 .ft{margin-top:6px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.two2 .t{font-size:9pt}.cn{max-width:0;width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.note,.mu{color:#64748B}.note{margin:2px 0}.cmp{margin:4px 0}.lo{color:#1D4ED8;font-weight:800}.hi{color:#B91C1C;font-weight:800}.mid{color:#15803D;font-weight:800}
+.grp{border-left:3px solid ${AC};background:#F8FAFC;padding:3px 7px;margin:3px 0 5px;font-size:9pt}.grp b{font-size:9pt}.sg{margin-bottom:3px}.sg b{font-size:9pt}.nm{line-height:1.45;font-size:9pt;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9pt;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
+.nt{padding:3px 6px 4px;border-top:1px solid #E2E8F0}.nt b{font-size:9pt;color:${AC}}.ntl{font-size:9pt}.ntl div{display:flex;gap:6px;border-bottom:1px solid #E2E8F0;padding:1.5px 0;color:#171A1F}.ntl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntl i{font-style:normal;color:#64748B;font-family:Montserrat,sans-serif;white-space:nowrap}
+.ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:9pt;padding:6px 10px;line-height:1.5}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:190mm;min-height:0;padding:0}}
 </style></head><body><div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
 <div class="pg"><div class="in"><div class="hd">
 <div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
 <div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
-<div><div class="lab en">PRINTED</div><div class="num" style="font-size:12px;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
+<div><div class="lab en">PRINTED</div><div class="num" style="font-size:12pt;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
 <div class="spec">${spec.map(([a,b])=>`<div><span>${a}</span><b>${E(b)}</b></div>`).join('')}</div>
 <dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt>지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${areaH}${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
-${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}
-<div class="two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
-${SH('04','홈페이지·블로그','ONLINE PRESENCE')}${lkH}${rb?`<p class="note rbn">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}
+<div class="bx b1">${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}</div>
+<div class="bx b2 two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
+<div class="bx b3">${SH('04','홈페이지·블로그','ONLINE PRESENCE')}<div class="lks">${lkH}</div>${rb?`<p class="note rbn">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}</div>
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
 </div></div></body></html>`}
 })();
