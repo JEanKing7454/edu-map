@@ -3,9 +3,9 @@
 // - 새 창에 A4 한 장 크기로 만들고, 인쇄(또는 PDF 저장) 버튼 제공
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
-(()=>{
-const pa=popAca;let RREC=null;
-popAca=r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+'<div class="rptw"><button type="button" class="rptgo">A4 리포트</button></div>'};
+(window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const pa=H.getPop();let RREC=null;
+H.setPop(r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+'<div class="rptw"><button type="button" class="rptgo">A4 리포트</button></div>'});
 const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12pt;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b||!RREC)return;e.preventDefault();e.stopPropagation();openReport(RREC)});
 
@@ -13,7 +13,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const man=x=>x?(x/10000).toFixed(1)+'만원':'-';
 const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);if(!a.length)return 0;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 function inRing(p,rg){let c=false;for(let i=0,j=rg.length-1;i<rg.length;j=i++){const [yi,xi]=rg[i],[yj,xj]=rg[j];if(((yi>p[0])!==(yj>p[0]))&&(p[1]<(xj-xi)*(p[0]-yi)/(yj-yi)+xi))c=!c}return c}
-function zoneOf(r){if(!r.ll||!Array.isArray(ZONES))return null;return ZONES.find(z=>(z.bnd||[]).some(rg=>inRing(r.ll,rg)))||null}
+function zoneOf(r){if(!r.ll||!Array.isArray(H.zones()))return null;return H.zones().find(z=>(z.bnd||[]).some(rg=>inRing(r.ll,rg)))||null}
 function shotU(u){let v=u.replace(/^https?:\/\/blog\.naver\.com\//,'https://m.blog.naver.com/');return 'https://s.wordpress.com/mshots/v1/'+encodeURIComponent(v)+'?w=1200&h=900'}
 const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'카페',insta:'인스타그램',youtube:'유튜브',band:'밴드'};
 const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보다 낮음</span>':v>q3?'<span class="hi">가운데 절반보다 높음</span>':'<span class="mid">가운데 절반 안</span>';
@@ -24,11 +24,11 @@ async function openReport(r){
  const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
  // 강사 명단 (관리자 전용)
  let staff=null,stErr='';
- if(o.id&&r.__r){try{if(typeof STC!=='undefined'){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
+ if(o.id&&r.__r){try{if(STC){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
  const z=zoneOf(r);
  // 같은 강사 명단이 여러 지점에 등록된 계열 찾기 (같은 지역 안, 이름 10명 이상·작은 쪽 명단의 절반 이상 겹침)
  let grp=null,area={};
- try{const all=typeof STC!=='undefined'&&STC[r.__r]||{},me=new Set((staff||[]).filter(x=>x[0]==='강사').map(x=>x[1]));
+ try{const all=STC[r.__r]||{},me=new Set((staff||[]).filter(x=>x[0]==='강사').map(x=>x[1]));
   if(me.size>=10){const mem=[];for(const [id,it] of Object.entries(all)){if(id===o.id)continue;const ns=new Set((it.s||[]).filter(x=>x[0]==='강사').map(x=>x[1]));let k=0;ns.forEach(n=>{if(me.has(n))k++});if(k>=10&&k>=Math.min(me.size,ns.size)*0.5)mem.push({id,n:it.n,ns,k})}
    if(mem.length){const u=new Set(me);mem.forEach(m=>m.ns.forEach(n=>u.add(n)));grp={mem,uniq:u.size}}}
   if(o.id)area=await admRpc('admin_area',{p_ids:[o.id,...(grp?grp.mem.map(m=>m.id):[])]})||{}}catch(_){}
@@ -138,4 +138,4 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'
 <div class="bx b3">${SH('04','홈페이지·블로그','ONLINE PRESENCE')}<div class="lks">${lkH}</div>${rb?`<p class="note rbn">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}</div>
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 주당 시간 = 총 교습시간 ÷ 기간(주), 'N일+'는 하루 최대 6시간(16~22시) 기준 최소 등원 일수. 실면적은 건축물대장 전유부(공용면적 제외). 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
 </div></div></body></html>`}
-})();
+});
