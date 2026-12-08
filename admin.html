@@ -57,6 +57,30 @@ label.chk.inline{display:inline-flex}
 .share{background:#e8772e14;border:1px solid #e8772e66}
 .share code{display:block;word-break:break-all;font-size:13px;padding:8px;background:var(--card);border-radius:6px;margin:6px 0}
 .dev{font-size:13px;display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:6px 0}
+main.wide{max-width:1180px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:700;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi .v.ok{color:var(--ok)}.kpi .v.bad{color:var(--bad)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy)}
+.bar i.warn{background:var(--accent)}.bar i.bad{background:var(--bad)}
+.dash{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:900px){.dash{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.dash .col>.card:last-child{margin-bottom:0}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ch h2{margin:0;flex:1}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer}
+.lrow:hover{background:#12263c0a}
+.lrow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .m{grid-column:1/-1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed{margin:0;padding:0;list-style:none;font-size:14px}
+.feed li{padding:6px 0;border-top:1px dashed var(--line)}
+.feed li:first-child{border-top:none}
+.nums{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px}
+.nums b{font-size:18px;display:block}.nums span{font-size:12px;color:var(--muted)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:6px}
+.spark i{flex:1;background:var(--navy);opacity:.75;border-radius:2px 2px 0 0;min-height:2px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -80,17 +104,35 @@ label.chk.inline{display:inline-flex}
 </section>
 
 <section id="vList" hidden>
-  <div class="card" style="margin-bottom:12px">
-    <h2>학원 리포트 (A4)</h2>
-    <p class="muted">학원·교습소 이름이나 전화 뒷자리로 찾으면 지도 앱이 새 창으로 열리고 검색 결과가 나옵니다. 결과를 누른 뒤 정보창의 "A4 리포트"를 누르세요.</p>
-    <div class="row"><input type="text" id="rptQ" placeholder="예: 세일, 학림, 9001" style="flex:1"><button class="acc" id="rptGo">찾기</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">데이터 동기화</div><div class="v" id="kSync">…</div><div class="s" id="kSyncS"></div></div>
+    <div class="kpi"><div class="k">개인 링크</div><div class="v" id="kLink">…</div><div class="s" id="kLinkS"></div></div>
+    <div class="kpi"><div class="k">DB 사용량 (무료 500MB)</div><div class="v" id="kDb">…</div><div class="bar"><i id="kDbBar" style="width:0"></i></div></div>
+    <div class="kpi"><div class="k">다음 자동 점검</div><div class="v" id="kNext">…</div><div class="s" id="kNextS"></div></div>
   </div>
-  <div class="row" style="justify-content:space-between;margin-bottom:12px">
-    <button class="acc" id="bNew">+ 새 개인 링크</button>
-    <span class="muted" id="stat"></span>
+  <div class="dash">
+    <div class="col">
+      <div class="card">
+        <div class="ch"><h2>개인 링크</h2><button class="acc" id="bNew">+ 새 링크</button></div>
+        <input type="text" id="q" placeholder="받는 사람 찾기" style="margin-bottom:8px">
+        <div id="links"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="ch"><h2>은행사거리 3일 점검</h2><span class="muted" id="wDate"></span></div>
+        <div id="wBody" class="muted">불러오는 중…</div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>전국 학원 변동 (주간)</h2><span class="muted" id="nDate"></span></div>
+        <div id="nBody" class="muted">불러오는 중…</div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>정보공개청구 회신</h2><span class="muted" id="fDate"></span></div>
+        <div id="fBody" class="muted">불러오는 중…</div>
+      </div>
+    </div>
   </div>
-  <input type="text" id="q" placeholder="받는 사람 찾기" style="margin-bottom:12px">
-  <div id="links"></div>
 </section>
 
 <section id="vEdit" hidden>
@@ -158,7 +200,7 @@ let REG=[],BY={},LINKS=[],CUR=null,SEL=new Set(),STAB='sb';
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const fmtD=t=>t?new Date(t).toLocaleDateString('ko-KR'):'';
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
-function show(v){['vLogin','vWait','vList','vEdit'].forEach(x=>$(x).hidden=x!==v);$('logout').hidden=v==='vLogin';scrollTo(0,0)}
+function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit'].forEach(x=>$(x).hidden=x!==v);$('logout').hidden=v==='vLogin';scrollTo(0,0)}
 
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -170,7 +212,53 @@ async function boot(){
 }
 async function loadList(){
   LINKS=await rpc('admin_links');renderList();show('vList');
-  rpc('admin_status').then(s=>{$('stat').textContent=`지역 ${s.regions}곳 · 마지막 동기화 ${fmt(s.last_sync)}`+(s.sync_errors?` · 오류 ${s.sync_errors}`:'')}).catch(()=>{});
+  rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent='?'});
+  kpiLinks();kpiNext();loadDash();
+}
+function kpiStatus(s){
+  const bad=+s.sync_errors>0;$('kSync').textContent=bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className='v '+(bad?'bad':'ok');
+  $('kSyncS').textContent=`마지막 ${fmt(s.last_sync)} · 지역 ${s.regions}곳`;
+  const m=String(s.db_size||'').match(/([\d.]+)\s*(kB|MB|GB)/);if(!m){$('kDb').textContent=s.db_size||'?';return}
+  const mb=+m[1]*({kB:1/1024,MB:1,GB:1024}[m[2]]),pc=Math.min(100,mb/5);
+  $('kDb').textContent=`${Math.round(mb)}MB · ${Math.round(pc)}%`;const b=$('kDbBar');b.style.width=pc+'%';b.className=pc>=90?'bad':pc>=70?'warn':'';
+}
+function kpiLinks(){
+  const now=Date.now(),soon=now+30*864e5,live=LINKS.filter(l=>!l.revoked&&!(l.expires_at&&new Date(l.expires_at)<now));
+  const exp=live.filter(l=>l.expires_at&&new Date(l.expires_at)<soon).length,idle=live.filter(l=>!l.last_used_at).length;
+  $('kLink').textContent=`사용 중 ${live.length}`;$('kLinkS').textContent=`전체 ${LINKS.length} · 30일 안 만료 ${exp} · 안 열림 ${idle}`;
+}
+function nextRun(base,stepDays){const t=new Date(base).getTime(),st=stepDays*864e5;let n=t;while(n<Date.now())n+=st;return new Date(n)}
+function kpiNext(){
+  const w=nextRun('2026-12-07T07:37:00+09:00',3),n=nextRun('2026-12-09T20:43:00+09:00',7);
+  const md=d=>`${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  $('kNext').textContent=md(w);$('kNextS').textContent=`은행사거리 3일마다 · 전국 주간 ${md(n)}`;
+}
+const NM={new:'신규',gone:'목록에서 빠짐',rename:'이름 변경',move:'이전',tel:'전화',fee:'교습비',staff:'강사 명단',back:'재등록',new_nogeo:'신규(좌표 없음)'};
+async function loadDash(){
+  let d;try{d=await rpc('admin_dash')}catch(e){const t='서버 준비 전입니다 (SQL 한 번 실행 필요).';['wBody','nBody','fBody'].forEach(i=>$(i).textContent=t);return}
+  d=d||{};['wBody','nBody','fBody'].forEach(i=>$(i).classList.remove('muted'));
+  const w=(d.watch||{})['은행사거리'];
+  if(!w){$('wBody').textContent='다음 점검이 끝나면 여기에 결과가 나옵니다.'}else{
+    $('wDate').textContent=w.date;
+    $('wBody').innerHTML=`<div class="nums"><div><b>${w.academies??'-'}</b><span>학원가 학원·교습소</span></div><div><b>${w.staff_checked??'-'}</b><span>강사 명단 확인</span></div><div><b>${w.outside??0}</b><span>학원가 밖 변동</span></div></div>`
+      +(w.lines&&w.lines.length?`<ul class="feed">${w.lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">학원가 안 변동 없음</p>');
+  }
+  const N=d.national||[];
+  if(!N.length){$('nBody').textContent='주간 누적이 쌓이면 여기에 나옵니다.'}else{
+    const L=N[N.length-1],cnt=Object.entries(L).filter(([k])=>!['date','total'].includes(k));
+    const sum=r=>Object.entries(r).filter(([k])=>!['date','total'].includes(k)).reduce((a,[,v])=>a+(+v||0),0),mx=Math.max(1,...N.map(sum));
+    $('nDate').textContent=L.date;
+    $('nBody').innerHTML=`<div class="nums"><div><b>${(+L.total).toLocaleString()}</b><span>전국 공개 목록</span></div>${cnt.map(([k,v])=>`<div><b>${v}</b><span>${esc(NM[k]||k)}</span></div>`).join('')||'<div><b>0</b><span>변동</span></div>'}</div>`
+      +(N.length>1?`<div class="spark" title="회차별 변동 합계">${N.slice(-12).map(r=>`<i style="height:${Math.round(sum(r)/mx*100)}%" title="${esc(r.date)} ${sum(r)}건"></i>`).join('')}</div><p class="muted" style="margin:4px 0 0">최근 ${Math.min(12,N.length)}회 변동 합계</p>`:`<p class="muted" style="margin:0">누적 ${N.length}회째 · 상세 명단은 데이터 저장소(관리자 전용)</p>`);
+  }
+  const f=d.foi;
+  if(!f){$('fBody').textContent='아직 집계 전입니다.'}else{
+    const pc=f.total?Math.round(f.answered/f.total*100):0;
+    $('fBody').innerHTML=`<div class="nums"><div><b>${f.answered} / ${f.total}</b><span>회신 / 청구</span></div></div><div class="bar"><i style="width:${pc}%"></i></div>`
+      +(f.recent&&f.recent.length?`<ul class="feed" style="margin-top:8px">${f.recent.map(r=>`<li>${esc(r.org)} <span class="muted">${esc(r.note)}</span></li>`).join('')}</ul>`:'')
+      +`<p class="muted" style="margin:6px 0 0">${esc(f.note||'')}</p>`;
+  }
+  if(d.updated)$('fDate').textContent='갱신 '+d.updated;
 }
 function regSummary(l){
   if(l.all)return '전국';
@@ -183,12 +271,11 @@ function regSummary(l){
 function state(l){if(l.revoked)return '<span class="badge off">사용 중지</span>';if(l.expires_at&&new Date(l.expires_at)<new Date())return '<span class="badge off">기간 끝남</span>';return '<span class="badge ok">사용 중</span>'}
 function renderList(){
   const q=$('q').value.trim();const L=LINKS.filter(l=>!q||l.label.includes(q));
-  $('links').innerHTML=L.length?L.map(l=>`<div class="card lk" data-id="${l.id}"><div class="t">${esc(l.label)}${state(l)}</div>
-    <div class="muted">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''}</div>
-    <div class="muted">기기 ${l.devices.length}/${l.max_devices}대${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 사용 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
+  $('links').innerHTML=L.length?L.map(l=>`<div class="lrow" data-id="${l.id}"><div class="t">${esc(l.label)}</div><div>${state(l)}</div>
+    <div class="m">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''} · 기기 ${l.devices.length}/${l.max_devices}${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
     :'<p class="muted">아직 만든 링크가 없습니다.</p>';
 }
-$('links').onclick=e=>{const c=e.target.closest('.lk');if(c)openEdit(LINKS.find(l=>l.id===c.dataset.id))};
+$('links').onclick=e=>{const c=e.target.closest('.lrow');if(c)openEdit(LINKS.find(l=>l.id===c.dataset.id))};
 $('q').oninput=renderList;
 
 function openEdit(l){
@@ -261,6 +348,6 @@ $('bSignup').onclick=async()=>{$('lerr').textContent='';if($('pw').value.length<
 $('logout').onclick=async()=>{await sb.auth.signOut();show('vLogin')};
 boot().catch(e=>{show('vLogin');$('lerr').textContent=msg(e)});
 </script>
-<script>(()=>{const i=document.getElementById('rptQ'),go=()=>{const v=i.value.trim();if(v)window.open('index.html#rq='+encodeURIComponent(v),'_blank')};document.getElementById('rptGo').onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter')go()})})()</script>
+
 </body>
 </html>
