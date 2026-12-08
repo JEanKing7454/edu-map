@@ -24,6 +24,18 @@ const LV=[['초',/초등|초[1-6]|초저|초고|유아|유치|키즈|예비초/]
 const SUBJ=[['수학',/수학|math|연산|산수/i],['영어',/영어|english|영문|토익|토플|텝스|회화|파닉스/i],['국어',/국어|독서|논술|문학|글쓰기|한자|속독/],['과학',/과학|물리|화학|생명|생물|지구|과탐/],['사회',/사회|역사|한국사|지리|윤리|사탐|경제|정치/],['코딩',/코딩|정보|컴퓨터|로봇/],['예체능',/피아노|미술|음악|체육|발레|댄스|바이올린|드럼|성악/],['종합',/종합|전과목|보습/]];
 // 홈페이지·블로그 전략 키워드 (무료 태그)
 const TAGS=[['내신',/내신|중간고사|기말고사|시험\s?대비/],['수능',/수능|모의고사|모의평가/],['특목·자사',/특목|자사고|외고|과학고|영재고|국제고/],['의대',/의대|의치한|메디컬/],['영재·경시',/영재|경시|올림피아드|KMO/i],['선행',/선행/],['레벨테스트',/레벨\s?테스트|입학\s?테스트|진단\s?평가/],['소수정예',/소수\s?정예|소그룹|정원\s?\d+\s?명/],['1:1·개별',/1\s?:\s?1|개별|맞춤|클리닉/],['관리형',/관리형|자기\s?주도|자습/],['설명회',/설명회|세미나/],['합격·실적',/합격|명문대|SKY|성적\s?향상|만점|1등급|우수\s?사례/i],['방학특강',/특강|방학|윈터|썸머|겨울|여름/],['이벤트·할인',/이벤트|할인|무료|체험|추천\s?인/],['원어민',/원어민|native/i],['서술형·수행',/서술형|수행\s?평가/],['독해·문법',/독해|문법|구문/]];
+// 과정 이름 정리: 끝 번호·회차·(1)·-4주 등 떼기
+const normC=n=>String(n||'').replace(/\s+/g,'').replace(/\(\d+회\)|\(\d+\)|-?\d+주(\(\d+\))?|-\d+$|\d+$/g,'').replace(/\d+$/,'');
+// 한 과정에 든 과목 수: '국어·영어…' 낱말 + '국영수과사' 같은 줄임말
+const SBW=/국어|영어|수학|과학|사회|사탐|과탐|한국사|통합사회|통합과학|논술|물리|화학|생명|지구/g;
+const nSub=n=>{const w=new Set((n.match(SBW)||[]).map(x=>x.replace(/^통합/,'')));const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>[...t].forEach(ch=>w.add(ch)));return w.size};
+const SUBK=[['수학',/수학/],['영어',/영어|파닉스|토익|토플|회화/],['국어',/국어|독서|논술|문학/],['과학',/과학|물리|화학|생명|지구|과탐/],['사회',/사회|사탐|역사|한국사/]];
+// 운영 형태: 정규 과정 종류 중 3과목 이상 묶음이 절반 이상 = 종합반, 2과목 묶음 = 연합 단과, 그 밖은 단과(과목이 하나면 'OO 단과 전문')
+function tyOf(KS){if(!KS.length)return {t:'',why:''};const n3=KS.filter(k=>nSub(k)>=3).length,n2=KS.filter(k=>nSub(k)===2).length;
+ if(n3/KS.length>=0.5)return {t:'종합반',why:`정규 ${KS.length}종류 중 3과목 이상 묶음 ${n3}`};
+ if((n2+n3)/KS.length>=0.5)return {t:'연합 단과',why:`정규 ${KS.length}종류 중 2과목 이상 묶음 ${n2+n3}`};
+ const sb=new Set();KS.forEach(k=>{const h=SUBK.find(([,re])=>re.test(k));if(h)sb.add(h[0])});
+ return sb.size===1?{t:[...sb][0]+' 단과 전문',why:`정규 ${KS.length}종류 모두 ${[...sb][0]}`}:{t:'단과',why:`과목별 과정 · ${sb.size}과목(${[...sb].join('·')})`}}
 const tagsOf=t=>TAGS.filter(([,re])=>re.test(t)).map(([k])=>k);
 const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'카페',insta:'인스타그램',youtube:'유튜브',band:'밴드'};
 
@@ -66,12 +78,12 @@ async function openCmp(L){
    if(mem.length){const u=new Set(me);mem.forEach(m=>m.ns.forEach(n=>u.add(n)));grp={mem,uniq:u.size}}}
   return {r,o,c,staff,grp}});
  const ids=A.flatMap(a=>[a.o.id,...(a.grp?a.grp.mem.map(m=>m.id):[])]).filter(Boolean);
- const [area,note,reps,cap]=await Promise.all([rpc('admin_area',{p_ids:ids}).catch(()=>({})),rpc('admin_note',{p_ids:A.map(a=>a.o.id).filter(Boolean)}).catch(()=>({})),Promise.all(A.map(a=>a.o.id?rpc('admin_rep_get',{p_id:a.o.id}).catch(()=>null):null)),rpc('admin_cap',{p_ids:A.map(a=>a.o.id).filter(Boolean)}).catch(()=>({}))]);
- A.forEach((a,i)=>{a.area=area||{};a.note=(note||{})[a.o.id]||null;a.sel=reps[i];a.cap=(cap||{})[a.o.id]||null});
+ const [area,note,reps]=await Promise.all([rpc('admin_area',{p_ids:ids}).catch(()=>({})),rpc('admin_note',{p_ids:A.map(a=>a.o.id).filter(Boolean)}).catch(()=>({})),Promise.all(A.map(a=>a.o.id?rpc('admin_rep_get',{p_id:a.o.id}).catch(()=>null):null))]);
+ A.forEach((a,i)=>{a.area=area||{};a.note=(note||{})[a.o.id]||null;a.sel=reps[i]});
  const render=()=>{w.document.open();w.document.write(build(A,D.z));w.document.close();
   w.document.getElementById('prt').onclick=()=>w.print();
-  // 주력 학년 직접 지정 (관리자 전용 aca_note.lv)
-  w.document.querySelectorAll('.lvp button').forEach(b=>b.onclick=async()=>{const id=b.parentNode.dataset.id;if(!id)return;const v=b.dataset.v;try{await rpc('admin_lv_set',{p_id:id,p_lv:v});const a=A.find(x=>x.o.id===id);a.note=Object.assign({},a.note||{},{lv:v||null});render()}catch(err){b.textContent='저장 실패'}});
+  // 운영 형태·주력 학년 직접 지정 (관리자 전용 aca_note.ty / .lv)
+  w.document.querySelectorAll('.lvp button').forEach(b=>b.onclick=async()=>{const id=b.parentNode.dataset.id,k=b.parentNode.dataset.k;if(!id)return;const v=b.dataset.v;try{await rpc(k==='ty'?'admin_ty_set':'admin_lv_set',k==='ty'?{p_id:id,p_ty:v}:{p_id:id,p_lv:v});const a=A.find(x=>x.o.id===id);a.note=Object.assign({},a.note||{},{[k]:v||null});render()}catch(err){b.textContent='저장 실패'}});
   loadPosts(w,A)};render();
 }
 
@@ -99,21 +111,23 @@ function build(A,z){
   const repF=rep?(dys(rep[3])<=35?+rep[1]:rep[1]*30/dys(rep[3])):0,ppm=rep&&+rep[2]?rep[1]/rep[2]:0;
   const wk=rep?rep[2]/60/(dys(rep[3])/7):0;
   const fm=med(c.map(x=>{const d=dys(x[3]),f=+x[1];if(!d||d<25||!f)return 0;const v=d<=35?f:f*30/d;return v>=10000&&v<=5000000?v:0}));
-  // 학년 비중: 나이스 신고 정원(강의실 수용 인원, aca_cap [초,중,고,학년없음,합계])을 무게로. 정원 자료가 없으면 과정별 한 달 교습비로
-  const lv={초:0,중:0,고:0};let lvw=0,lvx=0,lvs='';const cp=a.cap;
-  if(cp&&cp[4]>0){lv.초=+cp[0];lv.중=+cp[1];lv.고=+cp[2];lvw=lv.초+lv.중+lv.고;lvx=cp[3]>0?Math.round(cp[3]/cp[4]*100):0;lvs='신고 정원 비중'}
-  else{let xn=0;c.forEach(x=>{const hit=LV.filter(([,re])=>re.test(x[0]));const d=dys(x[3]),wt=+x[1]>0&&d?(d<=35?+x[1]:x[1]*30/d):0;if(hit.length&&wt){lvw+=wt;hit.forEach(([k])=>lv[k]+=wt/hit.length)}else xn++});lvx=c.length?Math.round(xn/c.length*100):0;lvs='교습비 비중'}
+  // 학년 비중·운영 형태: 정규 과정(25일 이상, 특강·파이널·방학 제외)을 번호·회차를 뗀 이름으로 묶어 '종류' 단위로 셈
+  // (정원·과정 개수는 같은 과정을 01·02… 반복 신고한 만큼 부풀어서 쓰지 않음, 사용자 12/8)
+  const kinds=new Map();c.forEach(x=>{const d=dys(x[3]);if(d&&d<25)return;if(/특강|파이널|방학|윈터|썸머|설명회|컨설팅/.test(x[0]))return;const k=normC(x[0]);if(!kinds.has(k))kinds.set(k,x)});
+  const KS=[...kinds.keys()];const lv={초:0,중:0,고:0};let lvw=0,xn=0;KS.forEach(k=>{const hit=LV.filter(([,re])=>re.test(k));if(hit.length){lvw++;hit.forEach(([g])=>lv[g]+=1/hit.length)}else xn++});
+  const lvx=KS.length?Math.round(xn/KS.length*100):0,lvs=`정규 과정 ${KS.length}종류 기준`;
+  const ty=tyOf(KS);
   const lvm=a.note&&a.note.lv||'';
   const sj={};c.forEach(x=>{const h=SUBJ.find(([,re])=>re.test(x[0]));const k=h?h[0]:'기타';sj[k]=(sj[k]||0)+1});
-  return {a,r,o,c,rep,man:R.man,regN:R.reg.length,t,fd,tot,m2,low,ppl,pa:m2&&ppl?m2/ppl:0,repF,ppm,wk,fm,lv,lvw,lvx,lvs,lvm,sj}});
+  return {a,r,o,c,rep,man:R.man,regN:R.reg.length,t,fd,tot,m2,low,ppl,pa:m2&&ppl?m2/ppl:0,repF,ppm,wk,fm,lv,lvw,lvx,lvs,lvm,sj,ty,tym:a.note&&a.note.ty||'',KS}});
  const hiB=(k,dir)=>{const v=X.map(x=>x[k]).filter(v=>v>0);if(v.length<2)return ()=>'';const b=dir>0?Math.max(...v):Math.min(...v);return x=>x[k]===b?`<span class="best">${dir>0?'최대':'최저'}</span>`:''};
  const bT=hiB('ppl',1),bA=hiB('m2',1),bPA=hiB('pa',1),bP=hiB('ppm',-1),bF=hiB('repF',-1);
  const zpos=v=>!v||!fs.q1_bs?'':v<fs.q1_bs?'<span class="lo">학원가 중간 50%보다 낮음</span>':v>fs.q3_bs?'<span class="hi">학원가 중간 50%보다 높음</span>':'<span class="mid">학원가 중간 50% 안</span>';
- const nm={초:'초등',중:'중등',고:'고등'},LVO=['초등','예비중','중등','고등','재수'];
+ const TYO=['종합반','단과','연합 단과','단일 과목','관리형'];const nm={초:'초등',중:'중등',고:'고등'},LVO=['초등','예비중','중등','고등','재수'];
  const lvA=x=>{if(!x.lvw)return '';const s=Object.entries(x.lv).sort((a,b)=>b[1]-a[1]),tot=x.lvw,p0=s[0][1]/tot,p1=(s[0][1]+s[1][1])/tot;
   return p0>=0.6?`${nm[s[0][0]]} 주력`:p1>=0.8?`${[s[0][0],s[1][0]].sort((a,b)=>'초중고'.indexOf(a)-'초중고'.indexOf(b)).join('·')} 중심`:'초·중·고 고루'};
  const lvJ=x=>x.lvm?`<b>${E(x.lvm)} 주력</b> <small class="es">직접 지정</small>${lvA(x)?`<br><small class="mu">자동 판단: ${lvA(x)}</small>`:''}`:lvA(x)?`<b>${lvA(x)}</b>`:'<span class="mu">과정명으로 판단 어려움</span>';
- const lvBar=x=>{const tot=x.lvw||1;return (x.lvw?`<div class="lvb">${['초','중','고'].map(k=>x.lv[k]?`<i class="l${k}" style="width:${x.lv[k]/tot*100}%">${k} ${Math.round(x.lv[k]/tot*100)}%</i>`:'').join('')}</div>`:'')+`<small class="mu">${x.lvs}${x.lvx?` · 학년 표시 없는 과정 ${x.lvx}% 제외`:''}</small><div class="lvp scr" data-id="${E(x.o.id||'')}">${LVO.map(v=>`<button type="button" data-v="${v}"${x.lvm===v?' class="on"':''}>${v}</button>`).join('')}${x.lvm?'<button type="button" data-v="">자동</button>':''}</div>`};
+ const lvBar=x=>{const tot=x.lvw||1;return (x.lvw?`<div class="lvb">${['초','중','고'].map(k=>x.lv[k]?`<i class="l${k}" style="width:${x.lv[k]/tot*100}%">${k} ${Math.round(x.lv[k]/tot*100)}%</i>`:'').join('')}</div>`:'')+`<small class="mu">${x.lvs}${x.lvx?` · 학년 표시 없는 과정 ${x.lvx}% 제외`:''}</small><div class="lvp scr" data-id="${E(x.o.id||'')}" data-k="lv">${LVO.map(v=>`<button type="button" data-v="${v}"${x.lvm===v?' class="on"':''}>${v}</button>`).join('')}${x.lvm?'<button type="button" data-v="">자동</button>':''}</div>`};
  const rows=[];const sec=(t,en)=>rows.push(`<tr class="sec"><th colspan="${N+1}">${t} <span class="en">${en}</span></th></tr>`);const row=(lab,f,cls)=>rows.push(`<tr${cls?` class="${cls}"`:''}><th>${lab}</th>${X.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`);
  sec('01 기본','PROFILE');
  row('종류·분야',x=>`${E(x.r.k)} · ${E(x.r.f||'분야 미기재')}`);
@@ -131,6 +145,7 @@ function build(A,z){
  row('분당 단가',x=>x.ppm?`<b class="ppm">${Math.round(x.ppm).toLocaleString()}원</b> ${bP(x)}`:'-');
  row('정규 교습비 가운데',x=>x.fm?`${man(x.fm)}<br>${zpos(x.fm)}`:'-');
  sec('04 주력 학년·과목','FOCUS');
+ row('운영 형태 (추정)',x=>`${x.tym?`<b>${E(x.tym)}</b> <small class="es">직접 지정</small>${x.ty.t?`<br><small class="mu">자동 판단: ${E(x.ty.t)}</small>`:''}`:x.ty.t?`<b>${E(x.ty.t)}</b><br><small class="mu">${E(x.ty.why)}</small>`:'<span class="mu">판단 어려움</span>'}${x.rep&&x.wk?`<br><small>대표 과정 주 ${Math.round(x.wk*10)/10}시간${x.wk>6?` · 최소 주 ${Math.ceil(x.wk/6-1e-9)}일 등원`:''}</small>`:''}<div class="lvp scr" data-id="${E(x.o.id||'')}" data-k="ty">${TYO.map(v=>`<button type="button" data-v="${v}"${x.tym===v?' class="on"':''}>${v}</button>`).join('')}${x.tym?'<button type="button" data-v="">자동</button>':''}</div>`);
  row('주력 학년 (추정)',x=>`${lvJ(x)}${lvBar(x)}`);
  row('과목 구성',x=>Object.entries(x.sj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${E(k)} ${v}`).join(' · ')||'-');
  row('주요 과정',x=>`<small>${x.c.slice().sort((a,b)=>(+b[1]||0)-(+a[1]||0)).slice(0,6).map(c=>`${E(c[0])} ${man(+c[1])}`).join('<br>')}${x.c.length>6?`<br>외 ${x.c.length-6}개`:''}</small>`);
