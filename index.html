@@ -171,7 +171,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.15.0</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.15.1</span></div></div></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
   <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
   <div class="rp" id="rp">
@@ -366,7 +366,7 @@ function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.f
   o.el=el;o.single=list.length===1;o.setMap(map);GRP.push(o)})}
 function popGroup(list){const na=list.filter(x=>x.k==='학원').length,nk=list.length-na;const addr=roadPart(list[0].a);
  return `<span class="tag" style="background:var(--ink)">같은 건물 ${list.length}곳</span><h3>${esc(addr)}</h3><p class="src" style="margin:0 0 6px">학원 ${na}곳 · 교습소 ${nk}곳 · 상세정보(이름 클릭)</p><ul class="gl">${list.map((r,i)=>{const fs=fShort(r);return `<li><button data-i="${i}"><i class="${r.k==='학원'?'a':'k'}"></i>${esc(r.n)}${fs?`<small>${esc(fs)}</small>`:''}</button></li>`}).join('')}</ul>`}
-function bindGroup(box,list){box.querySelectorAll('.gl button').forEach(b=>tap(b,()=>{const li=b.parentNode;const open=li.querySelector('.gd');box.querySelectorAll('.gd').forEach(x=>x.remove());box.querySelectorAll('.gl button').forEach(x=>x.classList.remove('on'));if(open)return;const r=list[+b.dataset.i];const d=document.createElement('div');d.className='gd';d.innerHTML=acaDetail(r);li.appendChild(d);b.classList.add('on');popAt=Date.now()}))}
+let detX=()=>'';function bindGroup(box,list){box.querySelectorAll('.gl button').forEach(b=>tap(b,()=>{const li=b.parentNode;const open=li.querySelector('.gd');box.querySelectorAll('.gd').forEach(x=>x.remove());box.querySelectorAll('.gl button').forEach(x=>x.classList.remove('on'));if(open)return;const r=list[+b.dataset.i];const d=document.createElement('div');d.className='gd';d.innerHTML=acaDetail(r)+detX(r);li.appendChild(d);b.classList.add('on');popAt=Date.now()}))}
 function buildChips(d){const cnt={};d.aca.forEach(r=>{if(r.ll){const c=cat(r.f);cnt[c]=(cnt[c]||0)+1}});const box=document.getElementById('chips');box.innerHTML='';
  CATS.filter(c=>cnt[c]).forEach(c=>{const b=document.createElement('button');b.setAttribute('aria-pressed',String(SEL.has(c)));b.innerHTML=`${c}<small>${cnt[c]}</small>`;b.onclick=()=>{SEL.has(c)?SEL.delete(c):SEL.add(c);b.setAttribute('aria-pressed',String(SEL.has(c)));apply()};box.appendChild(b)})}
 document.querySelectorAll('#lvsel button').forEach(b=>b.onclick=()=>{const l=b.dataset.l;LV.has(l)?LV.delete(l):LV.add(l);b.setAttribute('aria-pressed',String(LV.has(l)));apply()});
@@ -590,7 +590,7 @@ function afterH3(h,x){if(!x)return h;const i=h.indexOf('</h3>');return i<0?x+h:h
 {const pa=popAca,ps=popSch,pg=popGroup;popAca=r=>navIn(pa(r),navLink(r),'dd')+goLink(r);popSch=x=>navIn(ps(x),navLink(x),'dd')+goLink(x);
  popGroup=l=>navIn(pg(l),l&&l[0]&&l[0].ll?navLink({n:roadPart(l[0].a),ll:l[0].ll}):'','h3')}
 // 관리자 리포트(rpt.js)에 필요한 것만 밖으로 연결 (이 스크립트는 즉시실행 함수 안이라 전역이 아님)
-window.EDU={getPop:()=>popAca,setPop:f=>{popAca=f},admTok,admRpc,admFresh,STC,zones:()=>ZONES,REPSEL,repOf,cat,acaAll:()=>{const S=new Set;return Object.values(DATA).flatMap(x=>x&&x.aca||[]).filter(x=>!S.has(x)&&S.add(x))}};if(window.__eduQ)window.__eduQ.forEach(f=>f(window.EDU));
+window.EDU={getPop:()=>popAca,setPop:f=>{popAca=f},setDetX:f=>{detX=f},admTok,admRpc,admFresh,STC,zones:()=>ZONES,REPSEL,repOf,cat,acaAll:()=>{const S=new Set;return Object.values(DATA).flatMap(x=>x&&x.aca||[]).filter(x=>!S.has(x)&&S.add(x))}};if(window.__eduQ)window.__eduQ.forEach(f=>f(window.EDU));
 function loadIdx(){if(!IDXP)IDXP=(ACC.on()?ACC.search():fetch('search_index.json?v=20261128c').then(r=>r.json())).then(j=>{IDX=j;return j}).catch(()=>{IDXP=null;return null});return IDXP}
 const KT=['학교','학원','교습소'],kOf=k=>k==='sch'?0:k==='aca'?1:2;
 function lkey(n,lat,lng){return n+'|'+Math.round(lat*1e4)+'|'+Math.round(lng*1e4)}
@@ -686,7 +686,7 @@ function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.
 }
 })();
 </script>
-<script src="rpt.js?v=3"></script>
+<script src="rpt.js?v=4"></script>
 <script>
 if('serviceWorker' in navigator){
  // 새 버전이 배포되면 앱을 다시 열지 않아도 자동으로 새로고침

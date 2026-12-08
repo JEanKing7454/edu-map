@@ -5,9 +5,11 @@
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
 const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const pa=H.getPop();let RREC=null;
-H.setPop(r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+'<div class="rptw"><button type="button" class="rptgo">A4 리포트</button></div>'});
+const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
+ H.setPop(r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+btn(r)});
+ if(H.setDetX)H.setDetX(r=>(!admTok()||!r||!r.n)?'':btn(r));
 const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12pt;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b||!RREC)return;e.preventDefault();e.stopPropagation();openReport(RREC)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');const rr=RL[+b.dataset.ri]||RREC;if(!b||!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)});
 
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const man=x=>x?(x/10000).toFixed(1)+'만원':'-';
@@ -85,12 +87,14 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
  const gC=f=>{const c=H.cat?H.cat(f):'';return c==='미기재'?'보습·입시':c},myCat=gC(r.f),dM=(a,b)=>{const R=6371000,t=Math.PI/180,x=(b[1]-a[1])*t*Math.cos((a[0]+b[0])/2*t),y=(b[0]-a[0])*t;return Math.sqrt(x*x+y*y)*R};
  const sumOf=x=>{const oo=x.of||{},cc=(oo.c||[]).filter(v=>v&&v[0]!=null),R=repOf({c:cc,id:oo.id}),rp=R.rep;const t=oo.tc!=null?oo.tc+(oo.fd||0):oo.ta;return{rf:rp?(dys(rp[3])<=35?+rp[1]:rp[1]*30/dys(rp[3])):0,rp:rp&&+rp[2]?rp[1]/rp[2]:0,t:t!=null?+t:null}};
  const sumT=x=>{const oo=x.of||{};return +(oo.tc!=null?oo.tc+(oo.fd||0):oo.ta)||0};
- let nb=[];try{if(r.ll&&H.acaAll&&myCat)nb=H.acaAll().filter(x=>x!==r&&x.ll&&!(x.of&&o.id&&x.of.id===o.id)&&gC(x.f)===myCat).map(x=>({x,d:dM(r.ll,x.ll)})).filter(v=>v.d<=100).sort((a,b)=>Math.round(a.d/5)-Math.round(b.d/5)||(sumT(b.x)-sumT(a.x)))}catch(_){}
+ const GI=new Set(grp?grp.mem.map(m=>m.id):[]);
+ let nb=[];try{if(r.ll&&H.acaAll&&myCat)nb=H.acaAll().filter(x=>x!==r&&x.ll&&!(x.of&&(x.of.id===o.id&&o.id||GI.has(x.of.id)))&&gC(x.f)===myCat).map(x=>({x,d:dM(r.ll,x.ll)})).filter(v=>v.d<=100).sort((a,b)=>Math.round(a.d/5)-Math.round(b.d/5)||(sumT(b.x)-sumT(a.x)))}catch(_){}
  const me=sumOf(r),NBM=8,nbS=nb.map(v=>Object.assign(v,sumOf(v.x)));
+ const BIG=10,big=me.t!=null&&me.t>=BIG,shw=big?nbS.filter(v=>v.t>=BIG).sort((a,b)=>b.t-a.t||a.d-b.d):nbS,bgF=med(shw.map(v=>v.rf)),bgP=med(shw.map(v=>v.rp));
  const nbR=(nm,k,v,d,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="cn">${E(nm)}${k==='교습소'?' <span class="md">교습소</span>':''}</td><td class="n">${v.t!=null?v.t+'명':'-'}</td><td class="n">${v.rf?man(v.rf):'-'}</td><td class="n ppm">${v.rp?Math.round(v.rp).toLocaleString()+'원':'-'}</td><td class="n md">${d}</td></tr>`;
  const nmF=med(nbS.map(v=>v.rf)),nmP=med(nbS.map(v=>v.rp)),nmT=med(nbS.map(v=>v.t||0));
- let zH=`<p><b>반경 100m · ${E(myCat||'같은 분야')}</b> <span class="mu">${nb.length?`${nb.length}곳 (학원 ${nb.filter(v=>v.x.k==='학원').length}·교습소 ${nb.filter(v=>v.x.k!=='학원').length})`:'같은 분야 없음'}${myCat==='보습·입시'?' · 미기재 포함':''}</span></p>
-<table class="t nb"><tr><th>이름</th><th class="n">강사</th><th class="n">대표(월)</th><th class="n">분당</th><th class="n">거리</th></tr>${nbR(r.n,r.k,me,'-','me')}${nbS.slice(0,NBM).map((v,i)=>nbR(v.x.n,v.x.k,v,v.d<5?'같은건물':Math.round(v.d)+'m',i>=3?'nbm':i>=2?'nbx':'')).join('')}${nb.length>1?`<tr class="sm"><td>주변 ${nb.length}곳 가운데</td><td class="n">${nmT?Math.round(nmT)+'명':'-'}</td><td class="n">${nmF?man(nmF):'-'}</td><td class="n ppm">${nmP?Math.round(nmP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}</table>`;
+ let zH=`<p><b>반경 100m · ${E(myCat||'같은 분야')}</b> <span class="mu">${nb.length?`${nb.length}곳 (학원 ${nb.filter(v=>v.x.k==='학원').length}·교습소 ${nb.filter(v=>v.x.k!=='학원').length})`:'같은 분야 없음'}${myCat==='보습·입시'?' · 미기재 포함':''}${nb.length?(big?` · <b>강사 ${BIG}명 이상 ${shw.length}곳</b>, 강사 많은 순${GI.size?' · 같은 계열 제외':''}`:' · 가까운 순'):''}</span></p>
+<table class="t nb"><tr><th>이름</th><th class="n">강사</th><th class="n">대표(월)</th><th class="n">분당</th><th class="n">거리</th></tr>${nbR(r.n,r.k,me,'-','me')}${big&&!shw.length?`<tr><td colspan="5" class="md">강사 ${BIG}명 이상인 곳 없음</td></tr>`:''}${shw.slice(0,NBM).map((v,i)=>nbR(v.x.n,v.x.k,v,v.d<5?'같은건물':Math.round(v.d)+'m',i>=3?'nbm':i>=2?'nbx':'')).join('')}${big&&shw.length>1?`<tr class="sm"><td>${BIG}명 이상 ${shw.length}곳 가운데</td><td></td><td class="n">${bgF?man(bgF):'-'}</td><td class="n ppm">${bgP?Math.round(bgP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}${nb.length>1?`<tr class="sm"><td>주변 ${nb.length}곳 가운데</td><td class="n">${nmT?Math.round(nmT)+'명':'-'}</td><td class="n">${nmF?man(nmF):'-'}</td><td class="n ppm">${nmP?Math.round(nmP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}</table>`;
  if(z&&z.st){const s=z.st,f=s.fee||{},sc=z.sch||{};const lvR=R=>sc[R]?['초','중','고'].map(l=>sc[R][l]?`${l} ${sc[R][l][1].toLocaleString()}명`:'').filter(Boolean).join(' · '):'';
   zH=zH.replace('</table>',`<tr class="sm"><td colspan="2">학원가 가운데 <span class="md">보습</span></td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td><td></td></tr></table>`)+`<p class="mu">학원가: <b>${E(z.name)}</b> · 학원 ${(+s.aca).toLocaleString()} · 교습소 ${(+s.kyo).toLocaleString()}</p>${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'').join('')}`}else zH+='<p class="note">학원가 경계 밖에 있는 곳입니다.</p>';
  // 링크·캡처
