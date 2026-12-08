@@ -26,7 +26,13 @@ async function openReport(r){
  let staff=null,stErr='';
  if(o.id&&r.__r){try{if(typeof STC!=='undefined'){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
  const z=zoneOf(r);
- w.document.open();w.document.write(build(r,o,c,staff,stErr,z));w.document.close();
+ // 같은 강사 명단이 여러 지점에 등록된 계열 찾기 (같은 지역 안, 이름 10명 이상·작은 쪽 명단의 절반 이상 겹침)
+ let grp=null,area={};
+ try{const all=typeof STC!=='undefined'&&STC[r.__r]||{},me=new Set((staff||[]).filter(x=>x[0]==='강사').map(x=>x[1]));
+  if(me.size>=10){const mem=[];for(const [id,it] of Object.entries(all)){if(id===o.id)continue;const ns=new Set((it.s||[]).filter(x=>x[0]==='강사').map(x=>x[1]));let k=0;ns.forEach(n=>{if(me.has(n))k++});if(k>=10&&k>=Math.min(me.size,ns.size)*0.5)mem.push({id,n:it.n,ns,k})}
+   if(mem.length){const u=new Set(me);mem.forEach(m=>m.ns.forEach(n=>u.add(n)));grp={mem,uniq:u.size}}}
+  if(o.id)area=await admRpc('admin_area',{p_ids:[o.id,...(grp?grp.mem.map(m=>m.id):[])]})||{}}catch(_){}
+ w.document.open();w.document.write(build(r,o,c,staff,stErr,z,grp,area));w.document.close();
  const D=w.document,fit=()=>{const el=D.querySelector('.in');if(!el)return;const h=el.offsetHeight,mx=275*96/25.4;D.documentElement.style.setProperty('--z',h>mx?String(Math.floor(mx/h*1000)/1000):'1')};
  D.getElementById('prt').onclick=()=>{fit();w.print()};w.addEventListener('beforeprint',fit);w.addEventListener('load',fit);try{new w.ResizeObserver(fit).observe(D.querySelector('.in'))}catch(_){}fit();
  loadNotices(w,r);
@@ -41,7 +47,11 @@ async function loadNotices(w,r){const P=picks(r),ix=P.map((l,i)=>NT(l)?i:-1).fil
   (res.res||[]).forEach((x,k)=>{const b=box(ix[k]);if(!b)return;b.innerHTML=x.items&&x.items.length?x.items.map(it=>`<div><span>${E(it.t)}</span><i>${E(it.d||'')}</i></div>`).join(''):E(x.why||'읽지 못했습니다')})}
  catch(err){ix.forEach(i=>{const b=box(i);if(b)b.textContent=err.message==='login'?'관리자 다시 로그인 필요':'불러오지 못했습니다'})}}
 
-function build(r,o,c,staff,stErr,z){
+function build(r,o,c,staff,stErr,z,grp,area){
+ const py=m=>`${(+m).toLocaleString(undefined,{maximumFractionDigits:1})}㎡ (약 ${(m/3.3058).toFixed(1)}평)`;const ma=area&&o.id&&area[o.id];
+ const gArea=grp?[o.id,...grp.mem.map(x=>x.id)].map(i=>area&&area[i]&&+area[i].m2||0):[];const gSum=gArea.reduce((a,b)=>a+b,0),gMiss=gArea.filter(v=>!v).length;
+ const areaH=ma||gSum?`<dt>실면적</dt><dd style="grid-column:span 3">${ma?`<b>${py(ma.m2)}</b>${ma.place?` · ${E(ma.place)}`:''}${ma.conf&&ma.conf!=='높음'?` <span class="mu">(신뢰도 ${E(ma.conf)})</span>`:''}`:'-'}${grp&&gSum?` · 계열 합계 <b>${py(gSum)}</b>${gMiss?` <span class="mu">(${gMiss}곳 면적 없음)</span>`:''}`:''} <span class="mu">건축물대장 전유부, 공용면적 제외</span></dd>`:'';
+ const grpH=grp?`<div class="grp"><b>계열 추정: 같은 강사 명단이 ${grp.mem.length+1}곳에 나뉘어 등록</b><div>중복을 뺀 실제 강사 <b>약 ${grp.uniq}명</b> · 함께 등록된 곳: ${grp.mem.sort((a,b)=>b.k-a.k).map(m=>`${E(m.n)}(${m.k}명 겹침)`).join(', ')}</div></div>`:'';
  const today=new Date(),td=`${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
  const [y,m]=String(o.d||'').split('.');
  const kyo=r.k==='교습소';
@@ -73,7 +83,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(
  const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
  const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
  const zpos=z&&z.st&&z.st.fee?pos(fm,z.st.fee.q1_bs,z.st.fee.q3_bs).replace(/<[^>]+>/g,'').replace('가운데 절반','중간 50%'):'';
- const spec=[['교습비 가운데값',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],['설립자·강사',(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
+ const spec=[['교습비 가운데값',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${E(r.n)} 리포트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
 @page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:10.5px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
@@ -91,7 +101,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(
 .sh{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 4px;padding-bottom:3px;border-bottom:2px solid ${INK}}.sh h2{font-size:12.5px;font-weight:900;margin:0}.sh .en{font-size:8.5px;font-weight:700;letter-spacing:.12em;color:#64748B}
 .t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:9px;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.note,.mu{color:#64748B}.note{margin:2px 0}.cmp{margin:4px 0}.lo{color:#1D4ED8;font-weight:800}.hi{color:#B91C1C;font-weight:800}.mid{color:#15803D;font-weight:800}
-.sg{margin-bottom:3px}.sg b{font-size:10px}.nm{line-height:1.5;font-size:9.5px;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
+.grp{border-left:3px solid ${AC};background:#F8FAFC;padding:3px 7px;margin:3px 0 5px;font-size:9.5px}.grp b{font-size:10px}.sg{margin-bottom:3px}.sg b{font-size:10px}.nm{line-height:1.5;font-size:9.5px;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9px;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
 .nt{padding:3px 6px 4px;border-top:1px solid #E2E8F0}.nt b{font-size:10px;color:${AC}}.ntl{font-size:9.5px}.ntl div{display:flex;gap:6px;border-bottom:1px solid #E2E8F0;padding:1.5px 0;color:#171A1F}.ntl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntl i{font-style:normal;color:#64748B;font-family:Montserrat,sans-serif;white-space:nowrap}
 .ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:8.5px;padding:6px 10px;line-height:1.5}
@@ -103,9 +113,9 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(
 <div><div class="lab en">PRINTED</div><div class="num" style="font-size:12px;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
 <div class="spec">${spec.map(([a,b])=>`<div><span>${a}</span><b>${E(b)}</b></div>`).join('')}</div>
-<dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt>지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
+<dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt>지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${areaH}${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
 ${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}
-<div class="two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
+<div class="two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
 ${SH('04','홈페이지·블로그','ONLINE PRESENCE')}${lkH}${rb?`<p class="note">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
 </div></div></body></html>`}
