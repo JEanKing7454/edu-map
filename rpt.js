@@ -21,7 +21,12 @@ const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'�
 const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보다 낮음</span>':v>q3?'<span class="hi">가운데 절반보다 높음</span>':'<span class="mid">가운데 절반 안</span>';
 
 async function openReport(r){
- const w=window.open('','_blank');if(!w){alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.');return}
+ // 새 창(팝업)은 휴대폰·설치 앱에서 막히거나 안 보여서, 같은 페이지 위 전체 화면으로 띄움
+ const old=document.getElementById('rptov');if(old)old.remove();
+ const ov=document.createElement('div');ov.id='rptov';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#1e2a3a;display:flex;flex-direction:column';
+ ov.innerHTML='<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#12263c;color:#fff;font:700 14px sans-serif"><span>A4 리포트</span><button type="button" id="rptx" style="all:unset;cursor:pointer;padding:6px 14px;border:1px solid #fff;border-radius:999px;font-size:13px">닫기 ✕</button></div><iframe title="A4 리포트" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
+ document.body.appendChild(ov);const fr=ov.querySelector('iframe');const close=()=>{ov.remove();removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc);ov.querySelector('#rptx').onclick=close;
+ const w=fr.contentWindow;
  w.document.write('<meta charset="utf-8"><title>리포트 준비 중</title><p style="font-family:sans-serif;padding:20px">리포트를 만드는 중…</p>');
  const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
  // 강사 명단 (관리자 전용)
