@@ -80,11 +80,6 @@ label.chk.inline{display:inline-flex}
 </section>
 
 <section id="vList" hidden>
-  <div class="card" style="margin-bottom:12px">
-    <h2>학원 리포트 (A4)</h2>
-    <p class="muted">학원·교습소 이름이나 전화 뒷자리로 찾으면 지도 앱이 새 창으로 열리고 검색 결과가 나옵니다. 결과를 누른 뒤 정보창의 "A4 리포트"를 누르세요.</p>
-    <div class="row"><input type="text" id="rptQ" placeholder="예: 세일, 학림, 9001" style="flex:1"><button class="acc" id="rptGo">찾기</button></div>
-  </div>
   <div class="row" style="justify-content:space-between;margin-bottom:12px">
     <button class="acc" id="bNew">+ 새 개인 링크</button>
     <span class="muted" id="stat"></span>
@@ -261,6 +256,5 @@ $('bSignup').onclick=async()=>{$('lerr').textContent='';if($('pw').value.length<
 $('logout').onclick=async()=>{await sb.auth.signOut();show('vLogin')};
 boot().catch(e=>{show('vLogin');$('lerr').textContent=msg(e)});
 </script>
-<script>(()=>{const i=document.getElementById('rptQ'),go=()=>{const v=i.value.trim();if(v)window.open('index.html#rq='+encodeURIComponent(v),'_blank')};document.getElementById('rptGo').onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter')go()})})()</script>
 </body>
 </html>
