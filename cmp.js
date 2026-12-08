@@ -67,10 +67,19 @@ cgo.onclick=()=>openCmp(SEL.slice());
 drawSel();
 
 // ---- 비교 리포트 ----
+// 새 창(팝업) 대신 관리자 페이지 위에 전체 화면 층을 띄우고 그 안에 A4 비교표를 그림 (팝업 차단·무반응 방지)
+function overlay(){let ov=document.getElementById('cmpOv');if(ov)ov.remove();ov=document.createElement('div');ov.id='cmpOv';
+ ov.innerHTML='<style>#cmpOv{position:fixed;inset:0;z-index:9999;background:#181E27;display:flex;flex-direction:column}#cmpOv .cb{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0F172A;color:#fff}#cmpOv .cb b{flex:1;font-size:14px}#cmpOv .cb button{font:inherit;font-weight:700;padding:6px 14px;border-radius:8px;border:0;cursor:pointer}#cmpOv .pr{background:#10B981;color:#fff}#cmpOv .cl{background:#334155;color:#fff}#cmpOv iframe{flex:1;border:0;width:100%;background:#181E27}#cmpOv .ld{position:absolute;inset:48px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#E2E8F0;font-size:15px}#cmpOv .sp{width:42px;height:42px;border:4px solid #334155;border-top-color:#10B981;border-radius:50%;animation:cmpsp 1s linear infinite}@keyframes cmpsp{to{transform:rotate(360deg)}}#cmpOv .er{color:#FCA5A5;max-width:520px;text-align:center}</style><div class="cb"><b>학원 비교 리포트</b><button type="button" class="pr" disabled>인쇄 / PDF 저장</button><button type="button" class="cl">닫기</button></div><iframe title="비교 리포트"></iframe><div class="ld"><div class="sp"></div><div class="st">비교 리포트를 만드는 중…</div></div>';
+ document.body.appendChild(ov);ov.querySelector('.cl').onclick=()=>ov.remove();
+ const st=t=>{const e=ov.querySelector('.st');if(e)e.textContent=t};const done=()=>{const l=ov.querySelector('.ld');if(l)l.remove();ov.querySelector('.pr').disabled=false};
+ const fail=m=>{const l=ov.querySelector('.ld');if(l)l.innerHTML='<div class="er">비교 리포트를 만들지 못했습니다.<br>'+E(m)+'</div>'};
+ return {ov,ifr:ov.querySelector('iframe'),st,done,fail}}
 async function openCmp(L){
- const w=window.open('','_blank');if(!w){alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.');return}
- w.document.write('<meta charset="utf-8"><title>비교 리포트 준비 중</title><p style="font-family:sans-serif;padding:20px">비교 리포트를 만드는 중…</p>');
- const D=await load();const ST=D.staff||{};
+ const U=overlay();cgo.disabled=true;cmsg.textContent='만드는 중…';
+ try{await makeCmp(L,U)}catch(err){console.error(err);U.fail(err&&err.message||String(err))}finally{drawSel()}}
+async function makeCmp(L,U){
+ U.st('학원 자료 받는 중… (1/3)');
+ const D=await load();const ST=D.staff||{};U.st('면적·대표 과정·메모 받는 중… (2/3)');
  const A=L.map(r=>{const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);const staff=o.id&&ST[o.id]?ST[o.id].s||[]:null;
   // 계열: 같은 지역 강사 명단이 10명 이상·작은 쪽 절반 이상 겹침 (A4 리포트와 같은 규칙)
   let grp=null;const me=new Set((staff||[]).filter(x=>x[0]==='강사').map(x=>x[1]));
@@ -80,11 +89,14 @@ async function openCmp(L){
  const ids=A.flatMap(a=>[a.o.id,...(a.grp?a.grp.mem.map(m=>m.id):[])]).filter(Boolean);
  const [area,note,reps]=await Promise.all([rpc('admin_area',{p_ids:ids}).catch(()=>({})),rpc('admin_note',{p_ids:A.map(a=>a.o.id).filter(Boolean)}).catch(()=>({})),Promise.all(A.map(a=>a.o.id?rpc('admin_rep_get',{p_id:a.o.id}).catch(()=>null):null))]);
  A.forEach((a,i)=>{a.area=area||{};a.note=(note||{})[a.o.id]||null;a.sel=reps[i]});
+ U.st('비교표 그리는 중… (3/3)');
+ const w=U.ifr.contentWindow;
  const render=()=>{w.document.open();w.document.write(build(A,D.z));w.document.close();
-  w.document.getElementById('prt').onclick=()=>w.print();
+  const pb=w.document.getElementById('prt');if(pb)pb.closest('.bar').style.display='none';
+  U.ov.querySelector('.pr').onclick=()=>{w.focus();w.print()};
   // 운영 형태·주력 학년 직접 지정 (관리자 전용 aca_note.ty / .lv)
   w.document.querySelectorAll('.lvp button').forEach(b=>b.onclick=async()=>{const id=b.parentNode.dataset.id,k=b.parentNode.dataset.k;if(!id)return;const v=b.dataset.v;try{await rpc(k==='ty'?'admin_ty_set':'admin_lv_set',k==='ty'?{p_id:id,p_ty:v}:{p_id:id,p_lv:v});const a=A.find(x=>x.o.id===id);a.note=Object.assign({},a.note||{},{[k]:v||null});render()}catch(err){b.textContent='저장 실패'}});
-  loadPosts(w,A)};render();
+  loadPosts(w,A)};render();U.done();
 }
 
 const picks=r=>{const lk=(r.lk||[]).filter(l=>/^https?:\/\//.test(l.u||''));return [...lk.filter(l=>l.t==='home'||l.t==='hq').slice(0,1),...lk.filter(l=>l.t==='blog').slice(0,1)]};
