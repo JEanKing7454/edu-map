@@ -60,7 +60,9 @@ function build(r,o,c,staff,stErr,z,grp,area){
  const row=([s,f,mi,p,x],k)=>`<tr class="${two&&k>=6?'k12 k8':two&&k>=4?'k8':''}"><td class="cn">${E(s)}</td><td class="n"><b>${f>0?man(+f):'-'}</b></td><td class="n">${p?E(p):'월'} · ${mi?Math.round(mi/60*10)/10+'h':'-'}</td><td class="n ppm">${f>0&&mi?Math.round(f/mi).toLocaleString()+'원':'-'}</td>${two?'':`<td class="n">${x?(+x).toLocaleString()+'원':''}</td>`}</tr>`;
  const tb=(rs,o0=0)=>`<table class="t"><tr><th>교습과정·과목</th><th class="n">교습비</th><th class="n">기간 · 총 시간</th><th class="n">분당</th>${two?'':'<th class="n">기타경비</th>'}</tr>${rs.map((x,i)=>row(x,i)).join('')}</table>`;
  const feeT=c.length?`${two?`<div class="two2">${tb(sh.slice(0,Math.ceil(sh.length/2)))}${tb(sh.slice(Math.ceil(sh.length/2)),Math.ceil(sh.length/2))}</div>`:tb(sh)}<p class="note">교습비 높은 순${cs.length>sh.length?` · 전체 과목 ${cs.length}개 중 일부`:''}</p>`:`<p class="note">${r.fee?E(r.fee):'공개된 교습비 자료가 없습니다'}</p>`;
- const fm=med(c.map(x=>+x[1])),pm=med(c.filter(x=>+x[1]>0&&+x[2]>0).map(x=>x[1]/x[2]));
+ // 학원가 통계(zone_stats.py)와 같은 방식: 과정별 교습비를 30일로 환산, 25일 미만 단기 과정 제외
+ const dys=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
+ const fm=med(c.map(x=>{const d=dys(x[3]),f=+x[1];if(!d||d<25||!f)return 0;const v=d<=35?f:f*30/d;return v>=10000&&v<=5000000?v:0})),pm=med(c.map(x=>{const d=dys(x[3]);if(!d||d<25||!+x[1]||!+x[2])return 0;const u=x[1]/x[2];return u>=20&&u<=3000?u:0}));
  // 강사
  const nis=o.src==='나이스';
  let tchN='';if(kyo){tchN=(o.tc!=null||o.ta)?`${+(o.tc!=null?o.tc+(o.fd||0):o.ta)}명 (교습자 본인)`:''}else if(o.tc!=null&&(nis?o.fd!=null:true)){tchN=`강사 ${+o.tc}명`+(nis&&o.fd?` · 설립자 ${+o.fd}명 ${o.fi?'(설립자 포함)':'(설립자 별도)'}`:'')}else if(o.ta)tchN=`${+o.ta}명 (설립자 포함)`;
@@ -85,7 +87,7 @@ ${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'
  const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
  const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
  const zpos=z&&z.st&&z.st.fee?pos(fm,z.st.fee.q1_bs,z.st.fee.q3_bs).replace(/<[^>]+>/g,'').replace('가운데 절반','중간 50%'):'';
- const spec=[['교습비 가운데값',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
+ const spec=[['교습비 가운데값 (월 환산)',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],[grp?'강사 (계열 중복 제외)':'설립자·강사',grp?`약 ${grp.uniq}명 · ${grp.mem.length+1}곳`:(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${E(r.n)} 리포트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
 @page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:11pt;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
