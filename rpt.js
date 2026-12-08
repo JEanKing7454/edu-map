@@ -1,0 +1,101 @@
+// A-Atlas EduMap 관리자용 학원 A4 리포트 (v1.13.0)
+// - 관리자 로그인한 사람에게만 정보창에 "A4 리포트" 버튼이 보임
+// - 새 창에 A4 한 장 크기로 만들고, 인쇄(또는 PDF 저장) 버튼 제공
+// - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
+// - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
+(()=>{
+const pa=popAca;let RREC=null;
+popAca=r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+'<div class="rptw"><button type="button" class="rptgo">A4 리포트</button></div>'};
+const st=document.createElement('style');st.textContent='.rptw{margin-top:6px}.rptgo{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #1e2a4a;background:#1e2a4a;color:#fff;cursor:pointer}';document.head.appendChild(st);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b||!RREC)return;e.preventDefault();e.stopPropagation();openReport(RREC)});
+
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const man=x=>x?(x/10000).toFixed(1)+'만원':'-';
+const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);if(!a.length)return 0;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function inRing(p,rg){let c=false;for(let i=0,j=rg.length-1;i<rg.length;j=i++){const [yi,xi]=rg[i],[yj,xj]=rg[j];if(((yi>p[0])!==(yj>p[0]))&&(p[1]<(xj-xi)*(p[0]-yi)/(yj-yi)+xi))c=!c}return c}
+function zoneOf(r){if(!r.ll||!Array.isArray(ZONES))return null;return ZONES.find(z=>(z.bnd||[]).some(rg=>inRing(r.ll,rg)))||null}
+function shotU(u){let v=u.replace(/^https?:\/\/blog\.naver\.com\//,'https://m.blog.naver.com/');return 'https://s.wordpress.com/mshots/v1/'+encodeURIComponent(v)+'?w=1200&h=900'}
+const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'카페',insta:'인스타그램',youtube:'유튜브',band:'밴드'};
+const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보다 낮음</span>':v>q3?'<span class="hi">가운데 절반보다 높음</span>':'<span class="mid">가운데 절반 안</span>';
+
+async function openReport(r){
+ const w=window.open('','_blank');if(!w){alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.');return}
+ w.document.write('<meta charset="utf-8"><title>리포트 준비 중</title><p style="font-family:sans-serif;padding:20px">리포트를 만드는 중…</p>');
+ const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
+ // 강사 명단 (관리자 전용)
+ let staff=null,stErr='';
+ if(o.id&&r.__r){try{if(typeof STC!=='undefined'){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
+ const z=zoneOf(r);
+ w.document.open();w.document.write(build(r,o,c,staff,stErr,z));w.document.close();
+ // 캡처 이미지: mShots는 처음에 '만드는 중' 그림(400x300)을 주므로 몇 번 다시 받음
+ w.document.querySelectorAll('img.shot').forEach(img=>{let n=0;const src=img.src;img.onload=()=>{if(img.naturalWidth<=400&&n<6){n++;setTimeout(()=>{img.src=src+'&_='+Date.now()},5000)}else img.closest('figure').classList.add('ok')};img.onerror=()=>{img.closest('figure').classList.add('fail')}});
+}
+
+function build(r,o,c,staff,stErr,z){
+ const today=new Date(),td=`${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
+ const [y,m]=String(o.d||'').split('.');
+ const kyo=r.k==='교습소';
+ // 교습비 표
+ const rows=c.map(([s,f,mi,p,x])=>`<tr><td>${E(s)}</td><td class="n"><b>${f>0?man(+f):'-'}</b></td><td>${p?E(p):'월'}</td><td class="n">${mi?Math.round(mi/60*10)/10+'시간':'-'}</td><td class="n ppm">${f>0&&mi?Math.round(f/mi).toLocaleString()+'원':'-'}</td><td class="n">${x?(+x).toLocaleString()+'원':''}</td></tr>`);
+ const MAXR=12;const feeT=c.length?`<table class="t"><tr><th>교습과정·과목</th><th>교습비</th><th>기간</th><th>총 시간</th><th>분당</th><th>기타경비</th></tr>${rows.slice(0,MAXR).join('')}</table>${rows.length>MAXR?`<p class="note">과목 ${rows.length}개 중 ${MAXR}개만 표시</p>`:''}`:`<p class="note">${r.fee?E(r.fee):'공개된 교습비 자료가 없습니다'}</p>`;
+ const fm=med(c.map(x=>+x[1])),pm=med(c.filter(x=>+x[1]>0&&+x[2]>0).map(x=>x[1]/x[2]));
+ // 강사
+ const nis=o.src==='나이스';
+ let tchN='';if(kyo){tchN=(o.tc!=null||o.ta)?`${+(o.tc!=null?o.tc+(o.fd||0):o.ta)}명 (교습자 본인)`:''}else if(o.tc!=null&&(nis?o.fd!=null:true)){tchN=`강사 ${+o.tc}명`+(nis&&o.fd?` · 설립자 ${+o.fd}명 ${o.fi?'(설립자 포함)':'(설립자 별도)'}`:'')}else if(o.ta)tchN=`${+o.ta}명 (설립자 포함)`;
+ let stH='';if(staff&&staff.length){const g={};staff.forEach(([k,n])=>(g[k]=g[k]||[]).push(n));stH=Object.keys(g).sort((a,b)=>(a==='강사')-(b==='강사')).map(k=>`<div class="sg"><b>${E(k)} ${g[k].length}명</b><div class="nm">${g[k].map(E).join(' · ')}</div></div>`).join('')}else stH=`<p class="note">${stErr||'명단 자료 없음'}</p>`;
+ // 학원가 비교
+ let zH='<p class="note">학원가 경계 밖에 있는 곳입니다.</p>';
+ if(z&&z.st){const s=z.st,f=s.fee||{},sc=z.sch||{};const lvR=R=>sc[R]?['초','중','고'].map(l=>sc[R][l]?`${l} ${sc[R][l][1].toLocaleString()}명`:'').filter(Boolean).join(' · '):'';
+  zH=`<p><b>${E(z.name)}</b> <span class="mu">${E(z.sido||'')} ${E(z.sgg||'')} · 학원 ${(+s.aca).toLocaleString()} · 교습소 ${(+s.kyo).toLocaleString()}</span></p>
+<table class="t"><tr><th></th><th>교습비(월)</th><th>분당</th></tr>
+<tr><td>이 ${E(r.k)} 과목 가운데값</td><td class="n"><b>${fm?man(fm):'-'}</b></td><td class="n ppm">${pm?Math.round(pm).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>학원가 보습·입시 가운데값</td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td></tr>
+<tr><td>학원가 보습·입시 가운데 절반</td><td class="n">${man(f.q1_bs)} ~ ${man(f.q3_bs)}</td><td class="n ppm">${f.ppm_q1_bs?f.ppm_q1_bs+'~'+f.ppm_q3_bs+'원':'-'}</td></tr>
+<tr><td>학원가 전체 분야 가운데값</td><td class="n">${man(f.med)}</td><td class="n ppm">${f.ppm?(+f.ppm).toLocaleString()+'원':'-'}</td></tr></table>
+<p class="cmp">교습비 위치: ${pos(fm,f.q1_bs,f.q3_bs)||'-'}${pm&&f.ppm_q1_bs?` · 분당 단가 위치: ${pos(pm,f.ppm_q1_bs,f.ppm_q3_bs)}`:''}</p>
+${['1','2','4'].map(R=>lvR(R)?`<p class="mu">학원가 ${R}km 안 학생: ${lvR(R)}</p>`:'').join('')}`}
+ // 링크·캡처
+ const lk=(r.lk||[]).filter(l=>/^https?:\/\//.test(l.u||''));
+ const lkH=lk.length?lk.map(l=>`<div class="lk"><b>${E(LKT[l.t]||'링크')}</b> ${E(l.u)}</div>`).join(''):'<p class="note">확인된 홈페이지·블로그가 없습니다.</p>';
+ const pickS=[...lk.filter(l=>l.t==='home'||l.t==='hq').slice(0,1),...lk.filter(l=>l.t==='blog').slice(0,1)];if(pickS.length<2)lk.filter(l=>!pickS.includes(l)&&/^(cafe|band|home|hq|blog)$/.test(l.t)).slice(0,2-pickS.length).forEach(l=>pickS.push(l));
+ const shH=pickS.length?`<div class="shots">${pickS.map(l=>`<figure><img class="shot" src="${E(shotU(l.u))}" alt=""><figcaption>${E(LKT[l.t]||'링크')} 화면 <span class="mu">(${td} 캡처)</span></figcaption><div class="fl">캡처하지 못했습니다</div></figure>`).join('')}</div>`:'';
+ const rb=(r.rb||[]).length;
+ const AC=kyo?'#6D3FB0':'#D9531E',INK='#171A1F';
+ const SH=(n,t,en)=>`<div class="sh"><h2>${n}. ${t}</h2><span class="en">${en}</span></div>`;
+ const zpos=z&&z.st&&z.st.fee?pos(fm,z.st.fee.q1_bs,z.st.fee.q3_bs).replace(/<[^>]+>/g,'').replace('가운데 절반','중간 50%'):'';
+ const spec=[['교습비 가운데값',fm?man(fm):'-'],['분당 단가 가운데값',pm?Math.round(pm).toLocaleString()+'원':'-'],['설립자·강사',(o.tc!=null?`강사 ${+o.tc}`+(o.fd?` · 설립자 ${+o.fd}`:''):o.ta?`${+o.ta}명`:'-')],['학원가 교습비 위치',z?(zpos||'-'):'학원가 밖']];
+ return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${E(r.n)} 리포트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
+@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#181E27;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:${INK};font-size:10.5px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.en{font-family:'Montserrat','Noto Sans KR',sans-serif}
+.bar{position:sticky;top:0;background:#0F172A;color:#fff;padding:9px 14px;display:flex;gap:10px;align-items:center;z-index:5;border-bottom:1px solid #334155}.bar button{font:inherit;font-weight:800;padding:6px 14px;border:0;border-radius:8px;background:#10B981;color:#fff;cursor:pointer}.bar small{opacity:.8}
+.pg{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:10mm 11mm;box-shadow:0 24px 55px -12px rgba(0,0,0,.6)}
+.hd{display:grid;grid-template-columns:1fr 2fr 1fr;border-top:3px solid ${INK};border-bottom:1px solid ${INK};padding:10px 0}
+.hd>div{padding:0 12px}.hd>div:first-child{padding-left:0;border-right:1px solid #D8DCE2;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.hd>div:last-child{padding-right:0;border-left:1px solid #D8DCE2;text-align:right;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+.logo{display:flex;align-items:center;gap:7px}.logo b{font-size:12.5px;font-weight:900;line-height:1}.logo small{display:block;font-size:8px;font-weight:800;letter-spacing:.14em;color:#64748B;margin-top:3px}
+.lab{font-size:8.5px;font-weight:800;letter-spacing:.14em;color:#64748B}.adm{color:#B00020}
+.eyb{font-size:10px;font-weight:700;color:${AC};margin-bottom:3px}h1{font-size:23px;font-weight:900;line-height:1.2;margin:0;letter-spacing:-.03em}.al{font-size:10px;color:#64748B;margin-top:2px}
+.hero{font-weight:900;line-height:1;letter-spacing:-.04em;color:${AC};font-size:30px;margin-top:4px}.hero small{font-size:11px;letter-spacing:0}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid ${INK}}.spec>div{padding:7px 10px;border-right:1px solid #D8DCE2}.spec>div:first-child{padding-left:0}.spec>div:last-child{border-right:0}.spec span{display:block;font-size:9px;font-weight:700;color:#64748B}.spec b{font-size:13px;font-weight:900}
+.kv{display:grid;grid-template-columns:52px 1fr 52px 1fr;gap:2px 8px;margin:7px 0 0}.kv dt{color:#64748B;font-weight:700}.kv dd{margin:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 4px;padding-bottom:3px;border-bottom:2px solid ${INK}}.sh h2{font-size:12.5px;font-weight:900;margin:0}.sh .en{font-size:8.5px;font-weight:700;letter-spacing:.12em;color:#64748B}
+.t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid #E2E8F0;padding:2.5px 5px;text-align:left}.t th{background:#F8FAFC;font-size:9px;font-weight:800;color:#334155}.n{text-align:right!important;white-space:nowrap;font-family:'Montserrat','Noto Sans KR',sans-serif}.ppm{color:${AC};font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.note,.mu{color:#64748B}.note{margin:2px 0}.cmp{margin:4px 0}.lo{color:#1D4ED8;font-weight:800}.hi{color:#B91C1C;font-weight:800}.mid{color:#15803D;font-weight:800}
+.sg{margin-bottom:3px}.sg b{font-size:10px}.nm{line-height:1.5;font-size:9.5px;color:#334155}p{margin:3px 0}.lk{word-break:break-all}.lk b{display:inline-block;min-width:44px;color:${AC}}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9px;font-weight:700;padding:3px 6px;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;inset:0 0 20px 0;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}
+.ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:8.5px;padding:6px 10px;line-height:1.5}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}
+</style></head><body><div class="bar"><button onclick="print()">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
+<div class="pg"><div class="hd">
+<div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
+<div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
+<div><div class="lab en">PER MINUTE</div><div class="hero num">${pm?Math.round(pm).toLocaleString():'-'}<small>원</small></div><div class="lab en" style="margin-top:6px">PRINTED ${td}</div></div>
+</div>
+<div class="spec">${spec.map(([a,b])=>`<div><span>${a}</span><b>${E(b)}</b></div>`).join('')}</div>
+<dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt>지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
+${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}
+<div class="two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${stH}</div><div>${SH('03','학원가 비교','DISTRICT BENCHMARK')}${zH}</div></div>
+${SH('04','홈페이지·블로그','ONLINE PRESENCE')}${lkH}${rb?`<p class="note">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}
+<div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
+</div><script>const fit=()=>{const g=document.querySelector('.pg');g.style.zoom='';const h=g.scrollHeight,mx=277*96/25.4;g.style.zoom=h>mx?String(Math.floor(mx/h*100)/100):''};addEventListener('beforeprint',fit);addEventListener('afterprint',()=>{document.querySelector('.pg').style.zoom=''});if(matchMedia)matchMedia('print').addEventListener('change',e=>{if(e.matches)fit()})<\/script></body></html>`}
+})();
