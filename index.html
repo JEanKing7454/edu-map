@@ -19,8 +19,8 @@ html,body{height:100%;margin:0}
 body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 #map{position:fixed;inset:0}
 .panel{position:fixed;z-index:10;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0002;scrollbar-gutter:stable;scrollbar-width:thin}
-.ph{padding:9px 14px 5px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.ph h1{margin:0;font-size:16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ph h1 .rf{font-size:12px;color:var(--muted);font-weight:400;vertical-align:1px}.ph h1:active{opacity:.6}
+.ph{padding:9px 12px 5px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ph h1{margin:0;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ph h1 .rf{font-size:12px;color:var(--muted);font-weight:400;vertical-align:1px}.ph h1:active{opacity:.6}
 #rtoast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#12263c;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px #0006}
 .ph p{margin:3px 0 0;color:var(--muted);font-size:12px;white-space:nowrap}
 .order{font-size:11px;font-weight:600;color:var(--muted);padding:8px 14px 2px;border-top:1px solid var(--line)}
@@ -53,12 +53,12 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 #results button:hover{background:#0000000d}#results small{color:var(--muted)}
 #sres{display:flex;flex-direction:column;max-height:170px;overflow:auto;margin-top:4px}#sres button{all:unset;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px}#sres button:hover{background:#0000000d}#sres small{color:var(--muted)}#sres:empty{display:none}#gres{display:flex;flex-direction:column;max-height:240px;overflow:auto;margin-top:4px}#gres button{all:unset;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px}#gres button:hover{background:#0000000d}#gres small{color:var(--muted)}#gres:empty{display:none}
 .note{padding:8px 14px 10px;border-top:1px solid var(--line);color:#8a958f;font-size:9.5px;line-height:1.45}
-.toggle{all:unset;cursor:pointer;color:var(--ink);font-size:13px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none;min-width:4.8em;text-align:center;box-sizing:border-box}
+.toggle{all:unset;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none;min-width:2.2em;text-align:center;box-sizing:border-box}
 .panel.min .order,.panel.min .layers,.panel.min .search,.panel.min .note{display:none}
 @media (max-width:640px){
  .panel{left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));width:min(322px,calc(100vw - 60px));max-height:calc(100% - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
  #fqchip{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
- .panel{overflow-x:hidden}.ph{padding:8px 10px 5px;gap:6px}.ph h1{font-size:15px}.ph p{font-size:11px}.inst{font-size:12px;padding:5px 8px;margin-right:4px}.hidep{margin-right:4px}.toggle{padding:5px 5px;min-width:4.3em}
+ .panel{overflow-x:hidden}.ph{padding:8px 10px 5px;gap:6px}.ph h1{font-size:15px}.ph p{font-size:11px}.inst{font-size:12px;padding:5px 8px;margin-right:4px}.hidep{margin-right:4px}.toggle{padding:5px 5px;min-width:2.4em}
 }
 .cats{padding:8px 14px 10px;border-top:1px solid var(--line)}
 .cats .t{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
@@ -148,7 +148,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
 .zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 .ac.dim,.grp.dim,.sch.dim{opacity:.35}
-.admgo{margin-left:8px;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;text-decoration:none;color:#fff;background:#12263c;border-radius:999px;padding:2px 8px 2px 5px;line-height:1.4}.admgo:hover{background:#e8772e}
+.admgo{margin-left:5px;display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:3px;font-size:11px;font-weight:700;text-decoration:none;color:#fff;background:#12263c;border-radius:999px;padding:2px 7px 2px 5px;line-height:1.4}.admgo:hover{background:#e8772e}
 .admbar{display:flex;gap:4px;margin:8px 12px 0}.admbar button{flex:1;font:inherit;font-size:11.5px;font-weight:700;padding:3px 0;border:1px solid #12263c33;border-radius:7px;background:#12263c0d;color:#12263c;cursor:pointer}
 .admbar button[aria-pressed=true]{background:#12263c;color:#fff;border-color:#12263c}
 .admpane{margin:6px 12px 0}.admpane .search{display:block!important;margin:0;padding:0}.admpane .gonebox{display:block!important;margin:0}.admpane #gogo{display:none}
@@ -160,7 +160,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .ihelp b{color:#f2aa4c}.ihelp button{all:unset;cursor:pointer;float:right;font-weight:700;padding:0 4px}
 .panel{transition:transform .25s ease,opacity .25s;touch-action:pan-y}.panel.drag{transition:none}.panel.away{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}
 #ptab{all:unset;cursor:pointer;position:fixed;z-index:12;left:0;top:calc(32% - 32px);width:26px;height:64px;border-radius:0 12px 12px 0;background:#12263c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:2px 2px 10px #0004;touch-action:none}
-#ptab[hidden]{display:none}.ph>div:first-child{min-width:0;flex:1 1 auto}.ph h1,#sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ver{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.2;letter-spacing:.02em;pointer-events:none;user-select:none}.hidep{all:unset;cursor:pointer;font-size:15px;font-weight:700;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-right:6px;flex:none;color:var(--ink)}
+#ptab[hidden]{display:none}.ph>div:first-child{min-width:0;flex:1 1 auto}.ph h1,#sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ver{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.2;letter-spacing:.02em;pointer-events:none;user-select:none}.hidep{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-right:6px;flex:none;color:var(--ink)}
 #mebtn{all:unset;cursor:pointer;position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0004;display:flex;align-items:center;justify-content:center;color:#475569}
 #mebtn svg{width:24px;height:24px}#mebtn.on{color:#2563eb}#mebtn.fol{background:#2563eb;color:#fff}
 .medot{width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb55,0 2px 6px #0006;animation:mep 2s infinite}
@@ -176,7 +176,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" class="admgo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="currentColor" opacity=".25"/><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>관리</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.18.0</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자 페이지 (Admin)" aria-label="관리자 페이지" class="admgo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="currentColor" opacity=".25"/><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">◀</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg" title="접기" aria-label="접기">▲</button><span id="ver" aria-label="앱 버전">v1.18.1</span></div></div></div>
   <div class="admbar" id="admbar" hidden><button id="admS" type="button" aria-pressed="false">검색 (이름·전화·강사)</button><button id="admG" type="button" aria-pressed="false">공개 목록에 없는 학원</button></div>
   <div class="admpane" id="admpane" hidden></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
@@ -203,7 +203,7 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
   <div id="gonebox" class="gonebox" hidden><button id="gogo" type="button">공개 목록에 없는 학원 (관리자)</button><div id="gres" class="sres"></div></div>
   <div class="note">출처: 나이스 학원·교습소 정보(개원한 곳만), 나이스 학교 기본정보(전화번호), 학교알리미 2026 공시(학년별 학생·반·성별, 교원 수), 행정안전부 도로명주소 위치정보(위치, 2026년 10월), 학교 부지 중심 © OpenStreetMap 기여자(ODbL), 통계청 행정경계. 위치는 주소로 찾은 값이라 실제와 조금 다를 수 있습니다.</div>
 </aside>
-<button id="ptab" hidden aria-label="메뉴 다시 보기" title="메뉴 다시 보기">›</button>
+<button id="ptab" hidden aria-label="메뉴 다시 보기" title="메뉴 다시 보기">▶</button>
 <div id="fqchip" hidden><div class="r1"><span>검색 결과만 · <b id="fqtxt"></b></span><button id="fqx">해제</button></div><div class="r2" id="fqot" hidden></div></div>
 <script src="acc.js?v=4"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=ac4908c32fc80026dd5ea1a9c5982527&libraries=services&autoload=false"></script>
@@ -539,7 +539,7 @@ function pick(r,user){CUR=r;if(r.startsWith('학원가:')){const z=ZONES.find(x=
  rq.value='';renderList();q.value='';res.innerHTML='';
  $i('curK').textContent=r.startsWith('학원가:')?'현재 학원가':'현재 지역';const lb=label(r);$i('curName').textContent=lb;$i('curName').title=lb;document.title=lb+' · A-Atlas EduMap';
  const el=list.querySelector('.row[aria-pressed=true]');if(el){const box=el.closest('details')||el;if(box.offsetTop<list.scrollTop||box.offsetTop+el.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,box.offsetTop-6)}
- load(r);history.replaceState(null,'','#'+encodeURIComponent(r));try{localStorage.setItem('eduLast',r)}catch(_){}if(user&&innerWidth<=640){panel.classList.add('min');tg.textContent='펼치기'}}
+ load(r);history.replaceState(null,'','#'+encodeURIComponent(r));try{localStorage.setItem('eduLast',r)}catch(_){}if(user&&innerWidth<=640){panel.classList.add('min');tg.textContent='▼';tg.title=tg.ariaLabel='펼치기'}}
 list.addEventListener('click',e=>{const b=e.target.closest('.row');if(b)pick(b.dataset.r,true)});
 tabsEl.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(MODE==='zone')ZTAB=b.dataset.a;else TAB=b.dataset.a;renderList();list.scrollTop=0};
 rq.addEventListener('input',()=>{renderList();list.scrollTop=0});rq.addEventListener('keydown',e=>{if(e.key==='Escape')rqx.click();if(e.key==='Enter'){e.preventDefault();rqGo()}});
@@ -554,7 +554,7 @@ function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.s
 async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZIN}ZIN=r=>!!r.ll&&hav(p,r.ll)<=4000;PTL.forEach(o=>o.setMap(null));PTL=[];
  const c=document.createElement('div');c.className='ptc';const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
  [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#12263c',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#f2aa4c',fillOpacity:R===1000?.06:0,zIndex:1});o.setMap(map);PTL.push(o)});
- zi.innerHTML=`<h2>주변 학생<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='접기'}
+ zi.innerHTML=`<h2>주변 학생<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='▲';tg.title=tg.ariaLabel='접기'}
  const regs=new Set(),idx=await loadIdx();
  if(idx)idx.rows.forEach(w=>{if(w[1]===0&&hav(p,[w[3]/1e4,w[4]/1e4])<=4300)regs.add(idx.regs[w[2]])});
  for(const r of regs){if(!DATA[r]){try{DATA[r]=await getData(r)}catch(_){}}}
@@ -686,8 +686,8 @@ document.getElementById('hidep').onclick=()=>away(true);ptab.onclick=()=>away(fa
  let tx=0;ptab.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
  ptab.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(d>20){e.preventDefault();away(false)}});
 })();
-tg.onclick=()=>{panel.classList.toggle('min');tg.textContent=panel.classList.contains('min')?'펼치기':'접기'};
-if(innerWidth<=640){panel.classList.add('min');tg.textContent='펼치기'}
+tg.onclick=()=>{panel.classList.toggle('min');tg.textContent=panel.classList.contains('min')?'▼':'▲';tg.title=tg.ariaLabel=panel.classList.contains('min')?'펼치기':'접기'};
+if(innerWidth<=640){panel.classList.add('min');tg.textContent='▼';tg.title=tg.ariaLabel='펼치기'}
 const DEF='학원가:중계동 은행사거리 학원가',DEF2=R2A['노원구']?'노원구':Object.keys(R2A)[0];
 let LASTV=null;try{LASTV=localStorage.getItem('eduLast')}catch(_){}
 const ADMST=ACC.on()&&ACC.start?ACC.start():null;
