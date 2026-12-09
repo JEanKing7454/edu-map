@@ -60,7 +60,7 @@ async function search(){const v=cq.value.trim();if(!v){cres.innerHTML='';return}
   let D;try{cres.innerHTML='<div class="muted">자료 받는 중…</div>';D=await load()}catch(e){cres.innerHTML='<div class="err">자료를 받지 못했습니다: '+E(e.message||e)+'</div>';return}
   const dg=v.replace(/[\s\-().]/g,''),ph=/^\d{4,}$/.test(dg)?dg:null,q=nrm(v);
   HITS=D.aca.filter(x=>ph?String(x.tel||'').replace(/\D/g,'').endsWith(ph):(nrm(x.n).includes(q)||nrm(x.al).includes(q))).slice(0,12);
-  cres.innerHTML=HITS.length?HITS.map((x,i)=>`<div class="lrow" data-i="${i}"><div class="t">${E(x.n)}</div><div class="muted">${E(x.k)}${tcount(x)?' · '+tcount(x)+'명':''}</div><div class="m">${E(x.f||'분야 미기재')} · ${E(x.a)}</div></div>`).join(''):'<div class="muted">은행사거리 학원가 안에서 찾지 못했습니다</div>'}
+  cres.innerHTML=HITS.length?HITS.map((x,i)=>`<div class="lrow" data-i="${i}"><div class="t">${E(x.n)}</div><div class="muted">${E(x.k)}${tcount(x)?' · '+tcount(x)+'명':''}</div><div class="m">${E(x.f||(x.fe?x.fe+' (추정)':'분야 미기재'))} · ${E(x.a)}</div></div>`).join(''):'<div class="muted">은행사거리 학원가 안에서 찾지 못했습니다</div>'}
 let qt=0;cq.oninput=()=>{clearTimeout(qt);qt=setTimeout(search,250)};cq.onfocus=()=>{load().catch(()=>{})};
 cres.onclick=e=>{const r=e.target.closest('.lrow');if(!r)return;const x=HITS[+r.dataset.i];if(!x||SEL.includes(x))return;if(SEL.length>=MAX){cmsg.textContent=`최대 ${MAX}곳까지 비교합니다`;return}SEL.push(x);drawSel();cq.value='';cres.innerHTML='';cq.focus()};
 cgo.onclick=()=>openCmp(SEL.slice());
@@ -145,7 +145,7 @@ function build(A,z){
  const lvBar=x=>{const tot=x.lvw||1;return (x.lvw?`<div class="lvb">${['초','중','고'].map(k=>x.lv[k]?`<i class="l${k}" style="width:${x.lv[k]/tot*100}%">${k} ${Math.round(x.lv[k]/tot*100)}%</i>`:'').join('')}</div>`:'')+`<small class="mu">${x.lvs}${x.lvx?` · 학년 표시 없는 과정 ${x.lvx}% 제외`:''}</small><div class="lvp scr" data-id="${E(x.o.id||'')}" data-k="lv">${LVO.map(v=>`<button type="button" data-v="${v}"${x.lvm===v?' class="on"':''}>${v}</button>`).join('')}${x.lvm?'<button type="button" data-v="">자동</button>':''}</div>`};
  const rows=[];const sec=(t,en)=>rows.push(`<tr class="sec"><th colspan="${N+1}">${t} <span class="en">${en}</span></th></tr>`);const row=(lab,f,cls)=>rows.push(`<tr${cls?` class="${cls}"`:''}><th>${lab}</th>${X.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`);
  sec('01 기본','PROFILE');
- row('종류·분야',x=>`${E(x.r.k)} · ${E(x.r.f||'분야 미기재')}`);
+ row('종류·분야',x=>`${E(x.r.k)} · ${E(x.r.f||(x.r.fe?x.r.fe+' (추정)':'분야 미기재'))}`);
  row('주소',x=>`<small>${E(x.r.a)}</small>`);
  row('전화',x=>`<span class="num">${E(x.r.tel||'-')}</span>`);
  sec('02 규모','SCALE');

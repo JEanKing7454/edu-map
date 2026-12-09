@@ -112,11 +112,11 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
  let tchN='';if(kyo){tchN=(o.tc!=null||o.ta)?`${+(o.tc!=null?o.tc+(o.fd||0):o.ta)}명 (교습자 본인)`:''}else if(o.tc!=null&&(nis?o.fd!=null:true)){tchN=`강사 ${+o.tc}명`+(nis&&o.fd?` · 설립자 ${+o.fd}명 ${o.fi?'(설립자 포함)':'(설립자 별도)'}`:'')}else if(o.ta)tchN=`${+o.ta}명 (설립자 포함)`;
  let stH='';if(staff&&staff.length){const g={};staff.forEach(([k,n])=>(g[k]=g[k]||[]).push(n));stH=Object.keys(g).sort((a,b)=>(a==='강사')-(b==='강사')).map(k=>`<div class="sg"><b>${E(k)} ${g[k].length}명</b><div class="nm">${g[k].map(E).join(' · ')}</div>${k==='강사'&&g[k].length>30?'<span class="more">명단 일부 생략 (전체 명단은 앱 정보창에서)</span>':''}</div>`).join('')}else stH=`<p class="note">${stErr||'명단 자료 없음'}</p>`;
  // 주변 비교: 반경 ${RAD}m 안 같은 분야 + 학원가
- const gC=f=>{const c=H.cat?H.cat(f):'';return c==='미기재'?'보습·입시':c},myCat=gC(r.f),dM=(a,b)=>{const R=6371000,t=Math.PI/180,x=(b[1]-a[1])*t*Math.cos((a[0]+b[0])/2*t),y=(b[0]-a[0])*t;return Math.sqrt(x*x+y*y)*R};
+ const gC=x=>{const c=H.catR?H.catR(x):H.cat?H.cat(x.f):'';return c==='미기재'?'보습·입시':c},myCat=gC(r),dM=(a,b)=>{const R=6371000,t=Math.PI/180,x=(b[1]-a[1])*t*Math.cos((a[0]+b[0])/2*t),y=(b[0]-a[0])*t;return Math.sqrt(x*x+y*y)*R};
  const sumOf=x=>{const oo=x.of||{},cc=(oo.c||[]).filter(v=>v&&v[0]!=null),R=repOf({c:cc,id:oo.id}),rp=R.rep;const t=oo.tc!=null?oo.tc+(oo.fd||0):oo.ta;return{rf:rp?(dys(rp[3])<=35?+rp[1]:rp[1]*30/dys(rp[3])):0,rp:rp&&+rp[2]?rp[1]/rp[2]:0,t:t!=null?+t:null}};
  const sumT=x=>{const oo=x.of||{};return +(oo.tc!=null?oo.tc+(oo.fd||0):oo.ta)||0};
  const GI=new Set(grp?grp.mem.map(m=>m.id):[]);
- let all=[];try{if(r.ll&&H.acaAll&&myCat)all=H.acaAll().filter(x=>x!==r&&x.ll&&!(x.of&&(x.of.id===o.id&&o.id||GI.has(x.of.id)))&&gC(x.f)===myCat).map(x=>({x,d:dM(r.ll,x.ll)})).filter(v=>v.d<=300).sort((a,b)=>Math.round(a.d/5)-Math.round(b.d/5)||(sumT(b.x)-sumT(a.x)))}catch(_){}
+ let all=[];try{if(r.ll&&H.acaAll&&myCat)all=H.acaAll().filter(x=>x!==r&&x.ll&&!(x.of&&(x.of.id===o.id&&o.id||GI.has(x.of.id)))&&gC(x)===myCat).map(x=>({x,d:dM(r.ll,x.ll)})).filter(v=>v.d<=300).sort((a,b)=>Math.round(a.d/5)-Math.round(b.d/5)||(sumT(b.x)-sumT(a.x)))}catch(_){}
  const me=sumOf(r),NBM=8;all.forEach(v=>Object.assign(v,sumOf(v.x)));
  // 한 과목 전문 학원(SP)이면 같은 과목 전문끼리 비교: 전문 5곳이 될 때까지 반경 넓힘, 모자라면 그 과목 과정이 있는 단과·종합으로 채움(그 과목 과정 교습비로 비교)
  const SP=spOf(c,r.n);
@@ -167,7 +167,7 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
 </style></head><body><div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
 <div class="pg"><div class="in"><div class="hd">
 <div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
-<div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${SP?` · ${E(SP)} 전문`:''}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
+<div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):r.fe?E(r.fe)+' (추정)':'분야 미기재'}${SP?` · ${E(SP)} 전문`:''}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
 <div><div class="lab en">PRINTED</div><div class="num" style="font-size:12pt;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
 <div class="spec">${spec.map(([a,b],i)=>`<div><span>${a}</span><b>${i===0?b:E(b)}</b></div>`).join('')}</div>
