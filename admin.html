@@ -165,6 +165,9 @@ main.wide{max-width:1180px}
     </div>
     <input id="fDate" type="date" hidden style="margin-top:6px">
     <p class="muted" id="expNow"></p>
+    <label style="margin-top:8px">개인정보·관리자 권한</label>
+    <label class="chk inline"><input type="checkbox" id="fAdm"> <span>내부 정보 보기 (관리자 권한)</span></label>
+    <p class="muted" style="margin:4px 0 0">켜면 이 링크로 강사 명단·설립자·강사 이름 검색·공개 목록에 없는 학원·A4 리포트를 볼 수 있습니다(열어 준 지역 안에서만). 강사 이름은 개인정보이니 믿을 수 있는 분께만 켜 주세요. 링크 관리·위치 고치기 같은 수정 기능은 로그인한 관리자만 씁니다.</p>
     <p class="err" id="eerr"></p>
     <div class="row"><button class="pri" id="bSave">저장</button><button id="bCancel">목록으로</button></div>
   </div>
@@ -280,7 +283,7 @@ function state(l){if(l.revoked)return '<span class="badge off">사용 중지</sp
 function renderList(){
   const q=$('q').value.trim();const L=LINKS.filter(l=>!q||l.label.includes(q));
   $('links').innerHTML=L.length?L.map(l=>`<div class="lrow" data-id="${l.id}"><div class="t">${esc(l.label)}</div><div>${state(l)}</div>
-    <div class="m">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''} · 기기 ${l.devices.length}/${l.max_devices}${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
+    <div class="m">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''}${l.adm?' · <b style="color:#c2410c">관리자 권한</b>':''} · 기기 ${l.devices.length}/${l.max_devices}${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
     :'<p class="muted">아직 만든 링크가 없습니다.</p>';
 }
 $('links').onclick=e=>{const c=e.target.closest('.lrow');if(c)openEdit(LINKS.find(l=>l.id===c.dataset.id))};
@@ -291,6 +294,7 @@ function openEdit(l){
   $('eTitle').textContent=l?'링크 수정':'새 개인 링크';
   $('fLabel').value=l?l.label:'';$('fAll').checked=!!(l&&l.all);
   $('fDev').value=String(l?l.max_devices:2);
+  $('fAdm').checked=!!(l&&l.adm);
   $('fExp').value=l&&l.expires_at?'d':'';$('fDate').hidden=!(l&&l.expires_at);
   $('fDate').value=l&&l.expires_at?new Date(l.expires_at).toISOString().slice(0,10):'';
   $('expNow').textContent='';$('eerr').textContent='';$('shareBox').hidden=true;
@@ -335,6 +339,7 @@ $('bCopy').onclick=copy;
 $('bSave').onclick=async()=>{
   $('eerr').textContent='';$('bSave').disabled=true;
   try{const r=await rpc('admin_save_link',{p_id:CUR?CUR.id:null,p_label:$('fLabel').value,p_regs:[...SEL],p_all:$('fAll').checked,p_max_devices:+$('fDev').value,p_expires_at:expiry(),p_revoked:CUR?CUR.revoked:false,...($('fStart').value?{p_start:$('fStart').value}:{})});
+    const wantAdm=$('fAdm').checked;if(wantAdm!==!!(CUR&&CUR.adm))await rpc('admin_set_link_adm',{p_id:r.id,p_adm:wantAdm});
     LINKS=await rpc('admin_links');const l=LINKS.find(x=>x.id===r.id);
     if(r.token){openEdit(l);showShare(r.token)}else{openEdit(l);$('eerr').textContent='저장했습니다. 받은 사람이 앱을 다시 열면 바로 반영됩니다.'}
   }catch(e){$('eerr').textContent=msg(e)}finally{$('bSave').disabled=false}
