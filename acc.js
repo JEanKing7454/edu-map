@@ -91,6 +91,9 @@ async function search(){
 function filterAreas(A){const ok=new Set(Object.keys(H.regs));
   for(const a of Object.keys(A)){A[a].g=A[a].g.map(([n,ms])=>[n,ms.filter(r=>ok.has(r))]).filter(g=>g[1].length);if(!A[a].g.length)delete A[a]}}
 const pairCode=()=>rpc('edu_pair_create',{p_token:tok,p_device:dev});
+// 내부 정보 보기(관리자 권한) 링크: 읽기 전용 내부 정보를 링크 토큰으로 받음 (서버가 매번 권한·지역 확인, 기기에 저장 안 함)
+const adm=()=>!!(on&&H&&H.adm);
+const view=(fn,args)=>rpc('edu_view',{p_token:tok,p_device:dev,p_fn:fn,p_args:args||{}});
 
-return {ready,on:()=>on,region,zones,search,filterAreas,pairCode,ios,standalone,expires:()=>H&&H.expires_at,start:()=>H&&H.start||null,fix:()=>H&&H.fix||{}};
+return {ready,on:()=>on,adm,view,region,zones,search,filterAreas,pairCode,ios,standalone,expires:()=>H&&H.expires_at,start:()=>H&&H.start||null,fix:()=>H&&H.fix||{}};
 })();
