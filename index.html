@@ -148,6 +148,11 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 .zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
 .zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 .ac.dim,.grp.dim,.sch.dim{opacity:.35}
+.admgo{margin-left:8px;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;text-decoration:none;color:#fff;background:#12263c;border-radius:999px;padding:2px 8px 2px 5px;line-height:1.4}.admgo:hover{background:#e8772e}
+.admbar{display:flex;gap:4px;margin:8px 12px 0}.admbar button{flex:1;font:inherit;font-size:11.5px;font-weight:700;padding:3px 0;border:1px solid #12263c33;border-radius:7px;background:#12263c0d;color:#12263c;cursor:pointer}
+.admbar button[aria-pressed=true]{background:#12263c;color:#fff;border-color:#12263c}
+.admpane{margin:6px 12px 0}.admpane .search{display:block!important;margin:0;padding:0}.admpane .gonebox{display:block!important;margin:0}.admpane #gogo{display:none}
+.panel.min .admpane .search,.panel.min .admpane .gonebox{display:block!important}
 .panel.min .rp,.panel.min .zi,.panel.min .mode{display:none}.panel.min .current{margin-bottom:10px}
 .inst{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;background:#12263c;color:#fff;flex:none;margin-right:6px}
 .inst[hidden]{display:none}
@@ -171,7 +176,9 @@ body{font:14px var(--font);color:var(--ink);background:#eef1ec}
 <div id="map"></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" style="margin-left:6px;font-size:14px;text-decoration:none;color:var(--muted)">⚙</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.17.0</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자" aria-label="관리자" class="admgo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="currentColor" opacity=".25"/><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>관리</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">‹</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg">접기</button><span id="ver" aria-label="앱 버전">v1.18.0</span></div></div></div>
+  <div class="admbar" id="admbar" hidden><button id="admS" type="button" aria-pressed="false">검색 (이름·전화·강사)</button><button id="admG" type="button" aria-pressed="false">공개 목록에 없는 학원</button></div>
+  <div class="admpane" id="admpane" hidden></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
   <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
   <div class="rp" id="rp">
@@ -423,7 +430,14 @@ async function staffSearch(){const sq=document.getElementById('sq'),out=document
  out.innerHTML='<div class="rmh">찾는 중…</div>';let st=[];try{st=await admRpc('admin_staff_search',{p_q:v})||[]}catch(err){out.innerHTML='<div class="rmh">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'찾지 못했습니다')+'</div>';return}
  if(sq.value.trim()!==v)return;out.innerHTML='';const h=document.createElement('div');h.className='rmh';h.textContent=st.length?`설립자·강사 이름 일치 ${st.length}${st.length>=300?'+':''}건`:'일치하는 이름이 없습니다';out.appendChild(h);
  st.slice(0,100).forEach(p=>{const b=document.createElement('button');b.innerHTML=`${esc(p.name)} <small>(${esc(p.role)})</small><br><small>${esc(p.n)} · ${esc(rlabel(p.reg))}</small>`;b.onclick=()=>{if(!p.ll)return;map.setLevel(3);map.setCenter(LL(p.ll));openRemote({n:p.n,ll:p.ll,r:p.reg,t:p.k==='교습소'?2:1});if(innerWidth<=640)panel.classList.add('min')};out.appendChild(b)})}
-setTimeout(()=>{if(!admTok())return;const r=document.getElementById('strow');r.hidden=false;document.getElementById('sqgo').onclick=()=>{staffSearch();document.getElementById('sq').blur()};document.getElementById('gonebox').hidden=false;document.getElementById('gogo').onclick=goneList;document.getElementById('sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();staffSearch();e.target.blur()}})},0);
+function admBar(){const bar=document.getElementById('admbar'),pane=document.getElementById('admpane'),bs=document.getElementById('admS'),bg=document.getElementById('admG'),srch=document.querySelector('.panel .search'),gb=document.getElementById('gonebox'),home=srch.parentNode,anchor=gb.nextSibling;bar.hidden=false;
+ const restore=()=>{home.insertBefore(srch,anchor);home.insertBefore(gb,anchor);gb.hidden=true};
+ const set=w=>{bs.setAttribute('aria-pressed',String(w==='s'));bg.setAttribute('aria-pressed',String(w==='g'));restore();
+  if(w==='s'){pane.appendChild(srch);setTimeout(()=>document.getElementById('q').focus(),0)}
+  else if(w==='g'){pane.appendChild(gb);gb.hidden=false;if(!document.getElementById('gres').childElementCount)goneList()}
+  pane.hidden=!w};
+ let cur=null;bs.onclick=()=>{cur=cur==='s'?null:'s';set(cur)};bg.onclick=()=>{cur=cur==='g'?null:'g';set(cur)};gb.hidden=true}
+setTimeout(()=>{if(!admTok())return;const r=document.getElementById('strow');r.hidden=false;document.getElementById('sqgo').onclick=()=>{staffSearch();document.getElementById('sq').blur()};document.getElementById('gonebox').hidden=false;document.getElementById('gogo').onclick=goneList;admBar();document.getElementById('sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();staffSearch();e.target.blur()}})},0);
 // ---- 내 위치 (학원 투어용): 위치는 이 기기 화면에서만 쓰고 어디에도 저장·전송하지 않음 ----
 const ME={w:null,dot:null,acc:null,follow:false,first:true,ll:null};
 const meBtn=document.getElementById('mebtn');
