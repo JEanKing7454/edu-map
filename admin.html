@@ -207,7 +207,7 @@ let REG=[],BY={},LINKS=[],CUR=null,SEL=new Set(),STAB='sb';
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const fmtD=t=>t?new Date(t).toLocaleDateString('ko-KR'):'';
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
-function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit'].forEach(x=>$(x).hidden=x!==v);$('logout').hidden=v==='vLogin';scrollTo(0,0)}
+function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit','vNat'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==v});$('logout').hidden=v==='vLogin';scrollTo(0,0)}
 
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -221,6 +221,7 @@ async function loadList(){
   LINKS=await rpc('admin_links');renderList();show('vList');
   rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent='?'});
   kpiLinks();kpiNext();loadDash();
+  if(location.hash==='#nat'&&window.natOpen)natOpen();
 }
 function kpiStatus(s){
   const bad=+s.sync_errors>0;$('kSync').textContent=bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className='v '+(bad?'bad':'ok');
@@ -256,7 +257,7 @@ async function loadDash(){
     const sum=r=>Object.entries(r).filter(([k])=>!['date','total'].includes(k)).reduce((a,[,v])=>a+(+v||0),0),mx=Math.max(1,...N.map(sum));
     $('nDate').textContent=L.date;
     $('nBody').innerHTML=`<div class="nums"><div><b>${(+L.total).toLocaleString()}</b><span>전국 공개 목록</span></div>${cnt.map(([k,v])=>`<div><b>${v}</b><span>${esc(NM[k]||k)}</span></div>`).join('')||'<div><b>0</b><span>변동</span></div>'}</div>`
-      +(N.length>1?`<div class="spark" title="회차별 변동 합계">${N.slice(-12).map(r=>`<i style="height:${Math.round(sum(r)/mx*100)}%" title="${esc(r.date)} ${sum(r)}건"></i>`).join('')}</div><p class="muted" style="margin:4px 0 0">최근 ${Math.min(12,N.length)}회 변동 합계</p>`:`<p class="muted" style="margin:0">누적 ${N.length}회째 · 상세 명단은 데이터 저장소(관리자 전용)</p>`);
+      +(N.length>1?`<div class="spark" title="회차별 변동 합계">${N.slice(-12).map(r=>`<i style="height:${Math.round(sum(r)/mx*100)}%" title="${esc(r.date)} ${sum(r)}건"></i>`).join('')}</div><p class="muted" style="margin:4px 0 0">최근 ${Math.min(12,N.length)}회 변동 합계</p>`:`<p class="muted" style="margin:0">누적 ${N.length}회째 · 상세는 '누적 명단 보기'</p>`);
   }
   const f=d.foi;
   if(!f){$('fBody').textContent='아직 집계 전입니다.'}else{
@@ -356,6 +357,7 @@ $('logout').onclick=async()=>{await sb.auth.signOut();show('vLogin')};
 boot().catch(e=>{show('vLogin');$('lerr').textContent=msg(e)});
 </script>
 <script src="cmp.js?v=3"></script>
+<script src="nat.js?v=1"></script>
 
 </body>
 </html>
