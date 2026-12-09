@@ -1,4 +1,4 @@
-// A-Atlas EduMap 관리자용 학원 A4 리포트 (v1.13.0)
+// A-Atlas EduMap 관리자용 학원 A4 리포트 (v1.13.0, 과목 전문 비교 v1.19.0)
 // - 관리자 로그인한 사람에게만 정보창에 "A4 리포트" 버튼이 보임
 // - 새 창에 A4 한 장 크기로 만들고, 인쇄(또는 PDF 저장) 버튼 제공
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
@@ -20,6 +20,17 @@ function thumU(u){return 'https://image.thum.io/get/width/1200/crop/900/noanimat
 function shotU(u){let v=u.replace(/^https?:\/\/blog\.naver\.com\//,'https://m.blog.naver.com/');return 'https://s.wordpress.com/mshots/v1/'+encodeURIComponent(v)+'?w=1200&h=900'}
 const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'카페',insta:'인스타그램',youtube:'유튜브',band:'밴드'};
 const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보다 낮음</span>':v>q3?'<span class="hi">가운데 절반보다 높음</span>':'<span class="mid">가운데 절반 안</span>';
+
+// 한 과목 전문 판정: 정규(25일 이상) 과정 중 한 과목만 든 과정이 80% 이상이면 'OO 전문'
+// (과목을 알 수 없는 '중등A'·'심화' 같은 과정이 섞이면: 과목이 보이는 과정의 80% 이상 + 그런 과정이 절반 이상, 또는 학원 이름에 그 과목이 있고 60% 이상)
+const SJK=[['수학',/수학|연산|산수|미적|기하|확통|확률/],['영어',/영어|파닉스|토익|토플|텝스|회화|영문/],['국어',/국어|독서|논술|문학|글쓰기|화법|언매/],['과학',/과학|물리|화학|생명|생물|지구|과탐/],['사회',/사회|사탐|역사|한국사|지리|윤리/]],SAB={국:'국어',영:'영어',수:'수학',과:'과학',사:'사회'};
+const sjOf=n=>{n=String(n||'').replace(/\s+/g,'');const s=new Set;SJK.forEach(([k,re])=>{if(re.test(n))s.add(k)});if(!/단과/.test(n)){const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>{if(new Set(t).size>=2)[...t].forEach(ch=>s.add(SAB[ch]))})}if(s.size>1&&s.has('국어')&&!/국어|독서|문학|국/.test(n.replace(/[영수과사]/g,'')))s.delete('국어');return s};
+const dys0=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
+function spOf(c,nm){const rg=(c||[]).filter(x=>x&&x[0]!=null&&dys0(x[3])>=25);if(!rg.length)return null;const cnt={};let idn=0;rg.forEach(x=>{const s=sjOf(x[0]);if(s.size)idn++;if(s.size===1){const k=[...s][0];cnt[k]=(cnt[k]||0)+1}});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||['',0];
+ const [k,v]=top,ns=sjOf(String(nm||'').replace(/학원|교습소/g,'')),inN=!!k&&ns.has(k);if(k&&(!ns.size||inN)&&(v/rg.length>=0.8||(v/idn>=0.8&&idn/rg.length>=0.5)||(inN&&v/rg.length>=0.6)))return k;
+ // 과정 이름에 과목이 거의 없으면('고등방학특강반' 등) 학원 이름의 한 과목을 따름: 다른 과목이 든 과정이 20% 이하일 때
+ if(ns.size===1){const N=[...ns][0],oth=rg.filter(x=>{const t=sjOf(x[0]);return t.size&&!(t.size===1&&t.has(N))}).length;if(oth/rg.length<=0.2)return N}
+ return null}
 
 async function openReport(r){
  // 새 창(팝업)은 휴대폰·설치 앱에서 막히거나 안 보여서, 같은 페이지 위 전체 화면으로 띄움
@@ -105,14 +116,18 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
  const GI=new Set(grp?grp.mem.map(m=>m.id):[]);
  let all=[];try{if(r.ll&&H.acaAll&&myCat)all=H.acaAll().filter(x=>x!==r&&x.ll&&!(x.of&&(x.of.id===o.id&&o.id||GI.has(x.of.id)))&&gC(x.f)===myCat).map(x=>({x,d:dM(r.ll,x.ll)})).filter(v=>v.d<=300).sort((a,b)=>Math.round(a.d/5)-Math.round(b.d/5)||(sumT(b.x)-sumT(a.x)))}catch(_){}
  const me=sumOf(r),NBM=8;all.forEach(v=>Object.assign(v,sumOf(v.x)));
- // 반경: 100m에서 비교 대상이 모자라면 200m, 300m로 넓힘 (강사 10명 이상이면 10명 이상 5곳, 아니면 같은 분야 10곳 기준)
- const big0=me.t!=null&&me.t>=10;let RAD=100;for(const R of [100,200,300]){RAD=R;const c=all.filter(v=>v.d<=R&&(!big0||v.t>=10)).length;if(c>=(big0?5:10))break}
+ // 한 과목 전문 학원(SP)이면 같은 과목 전문끼리 비교: 전문 5곳이 될 때까지 반경 넓힘, 모자라면 그 과목 과정이 있는 단과·종합으로 채움(그 과목 과정 교습비로 비교)
+ const SP=spOf(c,r.n);
+ if(SP)all.forEach(v=>{const oc=((v.x.of||{}).c||[]).filter(y=>y&&y[0]!=null);v.sp=spOf(oc,v.x.n)===SP;if(!v.sp){const sc=oc.filter(y=>dys(y[3])>=25&&+y[1]&&(t=>t.size===1&&t.has(SP))(sjOf(y[0])));v.has=sc.length>0;if(v.has){v.rf=med(sc.map(y=>dys(y[3])<=35?+y[1]:y[1]*30/dys(y[3])));v.rp=med(sc.map(y=>+y[2]?y[1]/y[2]:0))}}});
+ // 반경: 100m에서 비교 대상이 모자라면 200m, 300m로 넓힘 (전문 학원은 같은 과목 전문 5곳, 강사 10명 이상이면 10명 이상 5곳, 아니면 같은 분야 10곳 기준)
+ const big0=me.t!=null&&me.t>=10;let RAD=100;for(const R of [100,200,300]){RAD=R;const c=all.filter(v=>v.d<=R&&(SP?v.sp:(!big0||v.t>=10))).length;if(c>=(SP||big0?5:10))break}
  const nb=all.filter(v=>v.d<=RAD),nbS=nb;
- const BIG=10,big=me.t!=null&&me.t>=BIG,shw=big?nbS.filter(v=>v.t>=BIG).sort((a,b)=>b.t-a.t||a.d-b.d):nbS,bgF=med(shw.map(v=>v.rf)),bgP=med(shw.map(v=>v.rp));
- const nbR=(nm,k,v,d,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="cn">${E(nm)}${k==='교습소'?' <span class="md">교습소</span>':''}</td><td class="n">${v.t!=null?v.t+'명':'-'}</td><td class="n">${v.rf?man(v.rf):'-'}</td><td class="n ppm">${v.rp?Math.round(v.rp).toLocaleString()+'원':'-'}</td><td class="n md">${d}</td></tr>`;
+ const BIG=10,big=!SP&&me.t!=null&&me.t>=BIG,byT=(a,b)=>(b.t||0)-(a.t||0)||a.d-b.d,spL=SP?nbS.filter(v=>v.sp).sort(byT):[],fiL=SP?nbS.filter(v=>v.has).sort(byT):[];
+ const shw=SP?spL.concat(fiL.slice(0,Math.max(0,NBM-spL.length))):big?nbS.filter(v=>v.t>=BIG).sort(byT):nbS,bgF=med((SP?spL:shw).map(v=>v.rf)),bgP=med((SP?spL:shw).map(v=>v.rp));
+ const nbR=(nm,k,v,d,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="cn">${E(nm)}${k==='교습소'?' <span class="md">교습소</span>':''}${SP&&v.has?` <span class="md">${E(SP)}반</span>`:''}</td><td class="n">${v.t!=null?v.t+'명':'-'}</td><td class="n">${v.rf?man(v.rf):'-'}</td><td class="n ppm">${v.rp?Math.round(v.rp).toLocaleString()+'원':'-'}</td><td class="n md">${d}</td></tr>`;
  const nmF=med(nbS.map(v=>v.rf)),nmP=med(nbS.map(v=>v.rp)),nmT=med(nbS.map(v=>v.t||0));
- let zH=`<p><b>반경 ${RAD}m · ${E(myCat||'같은 분야')}</b>${RAD>100?' <span class="md">(100m 안 비교 대상이 적어 넓힘)</span>':''} <span class="mu">${nb.length?`${nb.length}곳 (학원 ${nb.filter(v=>v.x.k==='학원').length}·교습소 ${nb.filter(v=>v.x.k!=='학원').length})`:'같은 분야 없음'}${myCat==='보습·입시'?' · 미기재 포함':''}${nb.length?(big?` · <b>강사 ${BIG}명 이상 ${shw.length}곳</b>, 강사 많은 순${GI.size?' · 같은 계열 제외':''}`:' · 가까운 순'):''}</span></p>
-<table class="t nb"><tr><th>이름</th><th class="n">강사</th><th class="n">대표(월)</th><th class="n">분당</th><th class="n">거리</th></tr>${nbR(r.n,r.k,me,'-','me')}${big&&!shw.length?`<tr><td colspan="5" class="md">강사 ${BIG}명 이상인 곳 없음</td></tr>`:''}${shw.slice(0,NBM).map((v,i)=>nbR(v.x.n,v.x.k,v,v.d<5?'같은건물':Math.round(v.d)+'m',i>=3?'nbm':i>=2?'nbx':'')).join('')}${big&&shw.length>1?`<tr class="sm"><td>${BIG}명 이상 ${shw.length}곳 가운데</td><td></td><td class="n">${bgF?man(bgF):'-'}</td><td class="n ppm">${bgP?Math.round(bgP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}${nb.length>1?`<tr class="sm"><td>주변 ${nb.length}곳 가운데</td><td class="n">${nmT?Math.round(nmT)+'명':'-'}</td><td class="n">${nmF?man(nmF):'-'}</td><td class="n ppm">${nmP?Math.round(nmP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}</table>`;
+ let zH=(SP?`<p><b>반경 ${RAD}m · ${E(SP)} 전문끼리</b>${RAD>100?' <span class="md">(100m 안 전문 학원이 적어 넓힘)</span>':''} <span class="mu">${E(SP)} 전문 ${spL.length}곳${spL.length<NBM&&fiL.length?` + ${E(SP)} 과정 있는 단과·종합 ${Math.min(fiL.length,NBM-spL.length)}곳(그 과정 교습비)`:''} · 강사 많은 순</span></p>`:`<p><b>반경 ${RAD}m · ${E(myCat||'같은 분야')}</b>${RAD>100?' <span class="md">(100m 안 비교 대상이 적어 넓힘)</span>':''} <span class="mu">${nb.length?`${nb.length}곳 (학원 ${nb.filter(v=>v.x.k==='학원').length}·교습소 ${nb.filter(v=>v.x.k!=='학원').length})`:'같은 분야 없음'}${myCat==='보습·입시'?' · 미기재 포함':''}${nb.length?(big?` · <b>강사 ${BIG}명 이상 ${shw.length}곳</b>, 강사 많은 순${GI.size?' · 같은 계열 제외':''}`:' · 가까운 순'):''}</span></p>`)+`
+<table class="t nb"><tr><th>이름</th><th class="n">강사</th><th class="n">대표(월)</th><th class="n">분당</th><th class="n">거리</th></tr>${nbR(r.n,r.k,me,'-','me')}${big&&!shw.length?`<tr><td colspan="5" class="md">강사 ${BIG}명 이상인 곳 없음</td></tr>`:''}${SP&&!shw.length?`<tr><td colspan="5" class="md">반경 300m 안에 ${E(SP)} 전문·${E(SP)} 과정 있는 곳 없음</td></tr>`:''}${shw.slice(0,NBM).map((v,i)=>nbR(v.x.n,v.x.k,v,v.d<5?'같은건물':Math.round(v.d)+'m',i>=3?'nbm':i>=2?'nbx':'')).join('')}${SP&&spL.length>1?`<tr class="sm"><td>${E(SP)} 전문 ${spL.length}곳 가운데</td><td class="n">${med(spL.map(v=>v.t||0))?Math.round(med(spL.map(v=>v.t||0)))+'명':'-'}</td><td class="n">${bgF?man(bgF):'-'}</td><td class="n ppm">${bgP?Math.round(bgP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}${big&&shw.length>1?`<tr class="sm"><td>${BIG}명 이상 ${shw.length}곳 가운데</td><td></td><td class="n">${bgF?man(bgF):'-'}</td><td class="n ppm">${bgP?Math.round(bgP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}${nb.length>1?`<tr class="sm"><td>주변 ${nb.length}곳 가운데</td><td class="n">${nmT?Math.round(nmT)+'명':'-'}</td><td class="n">${nmF?man(nmF):'-'}</td><td class="n ppm">${nmP?Math.round(nmP).toLocaleString()+'원':'-'}</td><td></td></tr>`:''}</table>`;
  if(z&&z.st){const s=z.st,f=s.fee||{},sc=z.sch||{};const lvR=R=>sc[R]?['초','중','고'].map(l=>sc[R][l]?`${l} ${sc[R][l][1].toLocaleString()}명`:'').filter(Boolean).join(' · '):'';
   zH=zH.replace('</table>',`<tr class="sm"><td colspan="2">학원가 가운데 <span class="md">보습</span></td><td class="n">${man(f.med_bs)}</td><td class="n ppm">${f.ppm_bs?(+f.ppm_bs).toLocaleString()+'원':'-'}</td><td></td></tr></table>`)+`<p class="mu">학원가: <b>${E(z.name)}</b> · 학원 ${(+s.aca).toLocaleString()} · 교습소 ${(+s.kyo).toLocaleString()}</p>${['1','2','4'].map(R=>lvR(R)?`<p class="mu zst">${R}km 학생: ${lvR(R)}</p>`:'').join('')}`}else zH+='<p class="note">학원가 경계 밖에 있는 곳입니다.</p>';
  // 링크·캡처
@@ -150,13 +165,13 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
 </style></head><body><div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
 <div class="pg"><div class="in"><div class="hd">
 <div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
-<div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
+<div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):'분야 미기재'}${SP?` · ${E(SP)} 전문`:''}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
 <div><div class="lab en">PRINTED</div><div class="num" style="font-size:12pt;font-weight:800;margin-top:2px">${td}</div><div class="lab en" style="margin-top:6px">NEIS ${y?E(y)+"."+(+m):""}</div></div>
 </div>
 <div class="spec">${spec.map(([a,b],i)=>`<div><span>${a}</span><b>${i===0?b:E(b)}</b></div>`).join('')}</div>
 <dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt class="r">지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${areaH}${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
 <div class="bx b1">${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}</div>
-<div class="bx b2 two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03','주변 비교','NEARBY BENCHMARK')}${zH}</div></div>
+<div class="bx b2 two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03',SP?`주변 비교 · ${E(SP)} 전문`:'주변 비교','NEARBY BENCHMARK')}${zH}</div></div>
 <div class="bx b3">${SH('04','홈페이지·블로그','ONLINE PRESENCE')}<div class="lks">${lkH}</div>${rb?`<p class="note rbn">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}</div>
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 주당 시간 = 총 교습시간 ÷ 기간(주), 'N일+'는 하루 최대 6시간(16~22시) 기준 최소 등원 일수. 실면적은 건축물대장 전유부(공용면적 제외). 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
 </div></div></body></html>`}
