@@ -191,7 +191,7 @@ button.rvgo{font-family:inherit;cursor:pointer;color:#2f6fd6;border-color:#9dbbe
 <div id="rvw" aria-label="로드뷰"><div id="rv"></div><div class="rvbar"><span class="rvt" id="rvt">로드뷰</span><button class="rvx" id="rvx" aria-label="로드뷰 닫기" title="로드뷰 닫기">×</button></div></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자 페이지 (Admin)" aria-label="관리자 페이지" class="admgo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="currentColor" opacity=".25"/><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">◀</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg" title="접기" aria-label="접기">▲</button><span id="ver" aria-label="앱 버전">v1.22.0</span></div></div></div>
+  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자 페이지 (Admin)" aria-label="관리자 페이지" class="admgo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="currentColor" opacity=".25"/><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.2 8.8 7.5 10.2 4.3-1.4 7.5-5.6 7.5-10.2V5.4L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A</a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">◀</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg" title="접기" aria-label="접기">▲</button><span id="ver" aria-label="앱 버전">v1.22.1</span></div></div></div>
   <div class="admbar" id="admbar" hidden><button id="admS" type="button" aria-pressed="false">검색 (명칭·전화·강사)</button><button id="admG" type="button" aria-pressed="false">공개 목록에 없는 학원</button></div>
   <div class="admpane" id="admpane" hidden></div>
   <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
@@ -488,7 +488,8 @@ kakao.maps.event.addListener(map,'dragstart',()=>{if(ME.follow){ME.follow=false;
 ['sch','aca','kyo','bnd'].forEach(k=>document.getElementById('L-'+k).addEventListener('change',apply));
 document.querySelectorAll('.basesel button[data-b]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.basesel button[data-b]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));map.setMapTypeId(b.dataset.b==='sky'?kakao.maps.MapTypeId.HYBRID:kakao.maps.MapTypeId.ROADMAP)});
 // 로드뷰 (카카오 Roadview): 사진·좌표는 저장하지 않고 화면에만 띄움
-let RVON=false,rvObj=null,rvCli=null,rvMk=null,rvTgt=null;
+let RVON=false,rvObj=null,rvCli=null,rvMk=null,rvTgt=null,rvReady=false,rvAim=false;
+function rvDoAim(){if(!rvAim||!rvReady)return;rvAim=false;if(rvTgt){const pos=rvObj.getPosition();rvObj.setViewpoint({pan:rvBear(pos,rvTgt),tilt:0,zoom:0})}}
 const rvW=document.getElementById('rvw'),rvB=document.getElementById('rvb');
 function rvMode(on){RVON=on;rvB.setAttribute('aria-pressed',String(on));document.body.classList.toggle('rvmode',on);
  if(on){map.addOverlayMapTypeId(kakao.maps.MapTypeId.ROADVIEW);meToast('파란 길을 누르면 그 자리 로드뷰가 열립니다',3500)}
@@ -506,10 +507,10 @@ function rvOpen(lat,lng,name){if(!rvCli)rvCli=new kakao.maps.RoadviewClient();co
   closePop();rvW.classList.add('on');if(innerWidth<=640){const pn=document.querySelector('.panel');if(pn&&!pn.classList.contains('away')){rvHid=true;document.getElementById('hidep').click()}}document.getElementById('rvt').textContent=name?name+' · 로드뷰':'로드뷰';rvTgt=name?p:null;
   if(!rvObj){rvObj=new kakao.maps.Roadview(document.getElementById('rv'));
    const el=document.createElement('div');el.className='rvmk';el.innerHTML='<b></b><i></i>';rvMk=new kakao.maps.CustomOverlay({content:el,position:p,yAnchor:.5,xAnchor:.5,zIndex:45});
-   kakao.maps.event.addListener(rvObj,'init',()=>{if(rvTgt){const pos=rvObj.getPosition();rvObj.setViewpoint({pan:rvBear(pos,rvTgt),tilt:0,zoom:0})}});
-   kakao.maps.event.addListener(rvObj,'position_changed',()=>{rvMk.setPosition(rvObj.getPosition());rvFollow()});
+   kakao.maps.event.addListener(rvObj,'init',()=>{rvReady=true;rvDoAim()});
+   kakao.maps.event.addListener(rvObj,'position_changed',()=>{rvMk.setPosition(rvObj.getPosition());rvFollow();rvDoAim()});
    kakao.maps.event.addListener(rvObj,'viewpoint_changed',()=>{el.style.transform='rotate('+rvObj.getViewpoint().pan+'deg)'})}
-  rvMk.setMap(map);rvObj.relayout();rvObj.setPanoId(id,p);rvMk.setPosition(p);rvFollow(true)})}
+  rvMk.setMap(map);rvObj.relayout();rvAim=true;if(rvReady&&rvObj.getPanoId()===id)rvDoAim();else rvObj.setPanoId(id,p);rvMk.setPosition(p);rvFollow(true)})}
 document.getElementById('rvx').onclick=rvClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rvW.classList.contains('on'))rvClose()});
 addEventListener('resize',()=>{if(rvObj&&rvW.classList.contains('on'))rvObj.relayout()});
