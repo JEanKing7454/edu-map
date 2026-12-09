@@ -4,10 +4,10 @@
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
-const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const pa=H.getPop();let RREC=null;
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admView||admTok;const pa=H.getPop();let RREC=null;
 const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
- H.setPop(r=>{const h=pa(r);if(!admTok()||!r||!r.n)return h;RREC=r;return h+btn(r)});
- if(H.setDetX)H.setDetX(r=>(!admTok()||!r||!r.n)?'':btn(r));
+ H.setPop(r=>{const h=pa(r);if(!admView()||!r||!r.n)return h;RREC=r;return h+btn(r)});
+ if(H.setDetX)H.setDetX(r=>(!admView()||!r||!r.n)?'':btn(r));
 const st=document.createElement('style');st.textContent='.rptw{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #d6dde5}.pop button.rptgo,.pop .gl button.rptgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#fff;background:#12263c;border:1px solid #12263c;border-radius:999px;padding:3px 12px}.pop button.rptgo:hover,.pop .gl button.rptgo:hover{background:#1f3a58}.pop button.rptgo::before{content:"";width:9px;height:11px;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box}';document.head.appendChild(st);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b)return;const rr=RL[+b.dataset.ri]||RREC;if(!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)},true);
 
@@ -62,7 +62,7 @@ async function openReport(r){
  const D=w.document;fit=()=>{const el=D.querySelector('.in');if(!el)return;el.className='in';const ov=q=>{const x=D.querySelector(q);return x&&x.scrollHeight>x.clientHeight+1};for(const c of ['c5','c7']){if(!ov('.b1'))break;el.classList.add(c)}const ovA=()=>ov('.in')||ov('.b3')||[...D.querySelectorAll('.shots figure')].some(x=>x.scrollHeight>x.clientHeight+1);for(const c of ['c4','c8','t1','t2','t3','t4']){if(!ovA())break;el.classList.add(c);if(c==='t2')el.classList.add('c5','c7')}if(ovA()){el.classList.remove('c4','c5','c7','c8','t1','t2','t3','t4');el.classList.add('p2')}};
  D.getElementById('prt').onclick=()=>{fit();w.print()};try{new w.ResizeObserver(()=>fit()).observe(D.querySelector('.in'))}catch(_){}fit();
  // 대표 과정 직접 고르기: 교습과정 줄을 누르면 대표 과정으로 저장 (관리자 전용 aca_rep)
- D.querySelectorAll('tr[data-key]').forEach(tr=>tr.onclick=async()=>{const k=tr.dataset.key;const nk=k===repSel?'':k;try{await admRpc('admin_rep_set',{p_id:o.id,p_course:nk});repSel=nk||null;if(nk)REPSEL[o.id]=nk;else delete REPSEL[o.id];render()}catch(err){w.alert('저장하지 못했습니다: '+(err.message==='login'?'관리자 다시 로그인 필요':err.message))}});
+ if(admTok())D.querySelectorAll('tr[data-key]').forEach(tr=>tr.onclick=async()=>{const k=tr.dataset.key;const nk=k===repSel?'':k;try{await admRpc('admin_rep_set',{p_id:o.id,p_course:nk});repSel=nk||null;if(nk)REPSEL[o.id]=nk;else delete REPSEL[o.id];render()}catch(err){w.alert('저장하지 못했습니다: '+(err.message==='login'?'관리자 다시 로그인 필요':err.message))}});
  loadNotices(w,r);
  // 캡처 이미지: mShots는 처음에 '만드는 중' 그림(400x300)을 주므로 몇 번 다시 받음
  D.querySelectorAll('img.shot').forEach(img=>{let n=0,alt=0;const src=img.src,fg=img.closest('figure'),u=img.dataset.u;
@@ -79,7 +79,7 @@ async function loadNotices(w,r){const P=picks(r),ix=P.map((l,i)=>NT(l)?i:-1).fil
  const box=i=>w.document.querySelector('figure[data-i="'+i+'"] .ntl');
  try{const t=await admFresh();if(!t)throw new Error('login');const res=await fetch('https://enruijclegpmjamwmqym.supabase.co/functions/v1/notices',{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({urls:ix.map(i=>P[i].u)})}).then(x=>x.json());
   (res.res||[]).forEach((x,k)=>{const b=box(ix[k]);if(!b)return;b.innerHTML=x.items&&x.items.length?x.items.map(it=>`<div><span>${E(it.t)}</span><i>${E(it.d||'')}</i></div>`).join(''):E(x.why||'읽지 못했습니다')})}
- catch(err){ix.forEach(i=>{const b=box(i);if(b)b.textContent=err.message==='login'?'관리자 다시 로그인 필요':'불러오지 못했습니다'})}}
+ catch(err){ix.forEach(i=>{const b=box(i);if(b)b.textContent=err.message==='login'?(admTok()?'관리자 다시 로그인 필요':'로그인 관리자만 볼 수 있습니다'):'불러오지 못했습니다'})}}
 
 function build(r,o,c,staff,stErr,z,grp,area,repSel){
  const ck=x=>[x[0],x[1],x[3]||''].join('|');
