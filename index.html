@@ -424,7 +424,7 @@ kakao.maps.event.addListener(map,'click',ev=>{if(!FXM)return;const s=FXM;FXM=nul
  setTimeout(()=>{if(confirm(s.n+' 위치를 누른 곳으로 옮길까요?'))fxSave(s,ll)},30)});
 
 /* 관리자: 설립자·강사 명단 (나이스 공개 자료, 관리자만 서버에서 받음 · 기기에 저장 안 함) */
-async function admRpc(fn,args){if(!admTok()&&admLink())return ACC.view(fn,args);const t=await admFresh();if(!t)throw new Error('login');const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(m||r.status)}return r.json()}
+async function admRpc(fn,args){if(!admTok()&&admLink())return ACC.view(fn,args);const t=await admFresh();if(!t)throw new Error('login');const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(m||r.status)}const tx=await r.text();return tx?JSON.parse(tx):null}
 const STC={};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.nextElementSibling;if(box.innerHTML){box.innerHTML='';b.textContent='강사명단';return}b.textContent='강사명단 닫기';box.textContent='불러오는 중…';
  try{const rg=b.dataset.r;if(!STC[rg])STC[rg]=await admRpc('admin_staff',{p_reg:rg})||{};const it=STC[rg][b.dataset.id];const l=it&&it.s||[];
@@ -712,7 +712,7 @@ function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.
 }
 })();
 </script>
-<script src="rpt.js?v=10"></script>
+<script src="rpt.js?v=11"></script>
 <script>
 if('serviceWorker' in navigator){
  // 새 버전이 배포되면 앱을 다시 열지 않아도 자동으로 새로고침
