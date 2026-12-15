@@ -232,13 +232,14 @@ h2{font-size:16px;letter-spacing:-.01em}
 
   <div class="card share" id="shareBox" hidden>
     <h2>보낼 링크</h2>
-    <p class="help">이 주소는 지금 한 번만 보입니다. 카카오톡으로 보내 주세요.</p>
+    <p class="help" id="shareHelp">카카오톡으로 보내 주세요. 이 주소는 이 링크 수정 화면에서 언제든 다시 볼 수 있습니다.</p>
     <code id="shareUrl"></code>
     <div class="row"><button class="acc" id="bShare">카카오톡 등으로 보내기</button><button id="bCopy">주소와 안내문 복사</button></div>
   </div>
 
   <div class="card" id="manage" hidden>
     <h2>관리</h2>
+    <p class="help" id="noTok" hidden>이 링크는 주소를 저장하기 전(12/15 이전)에 만들어서 주소를 다시 볼 수 없습니다. 주소가 필요하면 "새 주소로 다시 발급"을 눌러 주세요.</p>
     <div id="devs"></div>
     <div class="mgrid">
       <button id="bReset">연결된 기기 초기화</button>
@@ -363,7 +364,8 @@ function openEdit(l){
   $('fExp').value=l&&l.expires_at?'d':'';$('fDate').hidden=!(l&&l.expires_at);
   $('fDate').value=l&&l.expires_at?new Date(l.expires_at).toISOString().slice(0,10):'';
   $('expNow').textContent='';$('eerr').textContent='';$('shareBox').hidden=true;
-  $('manage').hidden=!l;
+  $('manage').hidden=!l;$('noTok').hidden=!(l&&!l.tok);
+  if(l&&l.tok&&!l.revoked)showShare(l.tok,false);
   if(l){$('bRevoke').textContent=l.revoked?'다시 사용':'사용 중지';
     $('devs').innerHTML=`<div class="muted">연결된 기기 ${l.devices.length}/${l.max_devices}대</div>`+l.devices.map(d=>`<div class="dev"><span>${d.kind==='pwa'?'설치한 앱':'브라우저'} · 처음 ${fmt(d.first_seen)} · 최근 ${fmt(d.last_seen)}</span><button data-d="${d.id}" style="padding:2px 8px">해제</button></div>`).join('')}
   const first=[...SEL][0];if(first){const r=REG.find(x=>x.reg===first);if(r)STAB=r.sido}
@@ -396,7 +398,7 @@ function expiry(){const v=$('fExp').value;if(!v)return null;if(v==='d'){const d=
 
 function shareText(tok){const url=APP_URL+'#k='+tok;return {url,text:`A-Atlas EduMap 전용 링크입니다.\n처음 여신 휴대폰에서만 열립니다. 다른 사람에게 전달하지 말아 주세요.\n열린 뒤 화면 안내에 따라 "홈 화면에 추가"를 해 두시면 앱처럼 쓰실 수 있습니다.\n\n${url}`}}
 let SHARE=null;
-function showShare(tok){SHARE=shareText(tok);$('shareUrl').textContent=SHARE.url;$('shareBox').hidden=false;$('shareBox').scrollIntoView({behavior:'smooth'})}
+function showShare(tok,scroll=true){SHARE=shareText(tok);$('shareUrl').textContent=SHARE.url;$('shareBox').hidden=false;if(scroll)$('shareBox').scrollIntoView({behavior:'smooth'})}
 $('bShare').onclick=async()=>{if(!SHARE)return;if(navigator.share){try{await navigator.share({title:'A-Atlas EduMap',text:SHARE.text});return}catch(e){if(e.name==='AbortError')return}}await copy()};
 async function copy(){try{await navigator.clipboard.writeText(SHARE.text);$('bCopy').textContent='복사했습니다'}catch(_){prompt('아래 내용을 복사해 주세요',SHARE.text)}setTimeout(()=>$('bCopy').textContent='주소와 안내문 복사',2000)}
 $('bCopy').onclick=copy;
