@@ -62,10 +62,10 @@ label.chk.inline{display:inline-flex}
 .pill.on,.pill:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
 .pill.on small,.pill:has(input:checked) small{color:#ffffffbb}
 .pill:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
-.pill.ohd{border-style:dashed;font-weight:600;padding:5px 9px;width:100%;justify-content:center}
-.pill.sall{font-weight:600}
-.pill.sall.part{border-color:var(--navy);background:#12263c14}
-.pill.ohd.part{border-style:solid;border-color:var(--navy);background:#12263c14}
+.pill.ohd,.pill.sall{border-radius:6px;background:#12263c12;border-color:#12263c55;font-weight:700}
+.pill.ohd{width:100%;justify-content:center}
+.pill.ohd.part,.pill.sall.part{border:2px solid var(--navy);background:#12263c22}
+.pill.ohd.on,.pill.sall.on,.pill.sall:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
 .sel{font-size:13px;color:var(--muted);margin-top:8px}
 .share{background:#e8772e14;border:1px solid #e8772e66}
 .share code{display:block;word-break:break-all;font-size:13px;padding:8px;background:var(--card);border-radius:6px;margin:6px 0}
@@ -397,7 +397,7 @@ function renderPicker(){
   const pill=(attr,on,txt,sub,cls='',ttl='')=>`<label class="pill ${cls} ${on?'on':''}"${ttl?` title="${esc(ttl)}"`:''}><input type="checkbox" ${attr} ${on?'checked':''}><span>${esc(txt)}</span>${sub?`<small>${esc(sub)}</small>`:''}</label>`;
   let h=`<div class="pk-all">${pill(`data-grp="${esc(all.join('|'))}"`,allOn,SHORT[STAB]+' 전체',all.length+'곳','sall'+(allSome?' part':''))}</div>`;
   const multi=offs.filter(o=>o[1].length>1),single=offs.filter(o=>o[1].length===1);
-  if(multi.length){h+='<div class="gh2">교육지원청별 (왼쪽 이름을 누르면 그 지원청 전체)</div><div>';
+  if(multi.length){h+='<div class="gh2">교육지원청별 (왼쪽 네모 = 그 지원청 전체, 오른쪽 둥근 버튼 = 구 하나씩)</div><div>';
     for(const [o,rs] of multi){const on=rs.every(r=>SEL.has(r)),some=!on&&rs.some(r=>SEL.has(r));
       h+=`<div class="orow">${pill(`data-grp="${esc(rs.join('|'))}"`,on,o.split(':')[1].replace(/교육지원청$/,''),'','ohd'+(some?' part':''),oname(o)+' 전체')}<div class="pills">${rs.map(r=>pill(`data-r="${esc(r)}"`,SEL.has(r),sh(r))).join('')}</div></div>`}
     h+='</div>'}
