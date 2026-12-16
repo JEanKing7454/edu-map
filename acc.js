@@ -93,9 +93,9 @@ function filterAreas(A){const ok=new Set(Object.keys(H.regs));
 const pairCode=()=>rpc('edu_pair_create',{p_token:tok,p_device:dev});
 // 내부 정보 보기(관리자 권한) 링크: 읽기 전용 내부 정보를 링크 토큰으로 받음 (서버가 매번 권한·지역 확인, 기기에 저장 안 함)
 const adm=()=>!!(on&&H&&H.adm);
-// 항목별 관리자 권한 (admp 없음 = 전부): staff 강사 명단 / search 이름 검색 / gone 공개 목록 밖 / rpt A4 리포트 / fam 계열 추정 / fee 조정기준 초과
+// 항목별 관리자 권한 (admp 없음 = 전부): staff 강사 명단 / search 이름 검색 / gone 공개 목록 밖 / rpt A4 리포트 / rptprint 리포트 인쇄·PDF / fam 계열 추정 / fee 조정기준 초과
 const can=k=>adm()&&(!Array.isArray(H.admp)||H.admp.includes(k));
 const view=(fn,args)=>rpc('edu_view',{p_token:tok,p_device:dev,p_fn:fn,p_args:args||{}});
 
-return {ready,on:()=>on,adm,can,view,region,zones,search,filterAreas,pairCode,ios,standalone,expires:()=>H&&H.expires_at,start:()=>H&&H.start||null,fix:()=>H&&H.fix||{}};
+return {ready,on:()=>on,adm,can,lbl:()=>adm()&&H.lbl||'',view,region,zones,search,filterAreas,pairCode,ios,standalone,expires:()=>H&&H.expires_at,start:()=>H&&H.start||null,fix:()=>H&&H.fix||{}};
 })();
