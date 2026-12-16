@@ -14,10 +14,14 @@ const css=document.createElement('style');css.textContent=`
 #vZl .fg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:0;font-size:13px;margin-top:4px}
 #vZl .fg>span{padding:4px 4px;border-bottom:1px dashed var(--line);min-width:0;overflow-wrap:anywhere}#vZl .fg .h{font-weight:600;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
 #vZl .fg .v.a{font-weight:600}#vZl .fg small{color:var(--muted);font-weight:400}#vZl .empty{color:var(--muted);padding:6px 2px;font-size:14px}
+#vZl .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+#vZl table.zt{border-collapse:collapse;width:100%;min-width:720px;font-size:12.5px}#vZl .zt th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;text-align:left;padding:6px;white-space:nowrap}
+#vZl .zt td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top;line-height:1.5}#vZl .zt .nw{white-space:nowrap}#vZl .zt .an{font-weight:600;min-width:130px}#vZl .zt .an a{text-decoration:none;font-weight:400}
+#vZl .zt .b4{color:var(--muted);min-width:200px}#vZl .zt .af{min-width:200px}#vZl .zt details summary{cursor:pointer;color:var(--muted);font-size:11.5px}#vZl .zt tr.r0 td{border-top:2px solid var(--navy)}
 @media(prefers-color-scheme:dark){#vZl .kb{color:#cfd8e6}}`;document.head.appendChild(css);
 const sec=document.createElement('section');sec.id='vZl';sec.hidden=true;sec.innerHTML=`
 <div class="card"><div class="ch"><button id="zlBack">← 대시보드</button><h2 style="margin-left:6px">은행사거리 변동 누적 명단</h2></div>
-<div class="row" style="align-items:center;gap:8px;margin:0 0 8px"><p class="muted" style="margin:0;flex:1">은행사거리 학원가 경계 안만 · 3일 점검 회차별 들어옴·빠짐·변경 · 강사 이름은 관리자 전용 (전국 목록과 별도)</p><button id="zlX" style="padding:5px 10px;font-size:13px">엑셀 받기</button></div>
+<div class="row" style="align-items:center;gap:8px;margin:0 0 8px"><p class="muted" style="margin:0;flex:1">은행사거리 학원가 경계 안만 · 3일 점검 회차별 들어옴·빠짐·변경 · 강사 이름은 관리자 전용 (전국 목록과 별도)</p><button id="zlX" class="pri" style="padding:5px 10px;font-size:13px">엑셀 다운로드</button></div>
 <div class="bar2"><select id="zlD"></select><input type="text" id="zlQ" placeholder="학원 이름 · 강사 이름 검색" autocomplete="off"></div>
 <div class="tabs" id="zlK"></div><div id="zlList" style="margin-top:4px"><p class="muted">불러오는 중…</p></div></div>`;
 document.querySelector('main').appendChild(sec);
@@ -56,22 +60,22 @@ function body(x){
   if(x.k==='gone')return '<div class="mi">나이스 공개 목록에서 빠짐 (폐원·휴원 가능)</div>';
   if(x.k==='back')return '<div class="pl">공개 목록에 다시 나타남</div>';return ''}
 const hit=(x,q)=>!q||(x.n||'').toLowerCase().includes(q)||[...(x.o||[]),...(x.w||[])].some(p=>Array.isArray(p)?String(p[1]).toLowerCase().includes(q):String(p).toLowerCase().includes(q))||(typeof x.o==='string'&&x.o.toLowerCase().includes(q));
+const txt=x=>{const n=l=>(l||[]).map(([r,m])=>m+(r==='강사'||r==='교습자'?'':`(${r})`)).join(', ');
+  if(x.k==='staff')return [(x.o||[]).length?`빠짐 ${x.o.length}명: ${n(x.o)}`:'-',(x.w||[]).length?`들어옴 ${x.w.length}명: ${n(x.w)}`:'-'];
+  if(x.k==='fee'){const t=r=>`${r[0]} ${man(r[1])} (${r[2]}분${r[3]?' · '+r[3]:''}${r[4]?' · 기타 '+man(r[4]):''})`,O=new Map(),W=new Map();(x.o||[]).forEach(r=>O.set(r[0],r));(x.w||[]).forEach(r=>W.set(r[0],r));
+    const ks=[...new Set([...O.keys(),...W.keys()])].sort((p,q)=>p.localeCompare(q,'ko',{numeric:true})).filter(k=>JSON.stringify(O.get(k))!==JSON.stringify(W.get(k)));return [ks.map(k=>O.get(k)?t(O.get(k)):k+' (새 과정)').join('\n'),ks.map(k=>W.get(k)?t(W.get(k)):k+' (없어짐)').join('\n')]}
+  if(x.k==='gone')return ['공개 목록에 있음','목록에서 빠짐'];if(x.k==='new')return ['-',x.w||''];if(x.k==='back')return ['-','재등록'];return [String(x.o||''),String(x.w||'')]};
+function cell(L,cls){const h=L.map(esc);return `<td class="${cls}">${h.length<=4?h.join('<br>'):h.slice(0,3).join('<br>')+`<details><summary>${h.length-3}줄 더</summary>${h.slice(3).join('<br>')}</details>`}</td>`}
 function render(){
   const R=(st.data&&st.data.rounds)||[],q=st.q.toLowerCase(),RR=R.filter(r=>!st.d||r.d===st.d);
   const c=k=>RR.reduce((a,r)=>a+r.items.filter(x=>(!k||x.k===k)&&hit(x,q)).length,0);
   $('zlK').innerHTML=['',...KO.filter(k=>RR.some(r=>r.items.some(x=>x.k===k)))].map(k=>`<button data-k="${k}" aria-pressed="${st.k===k}">${k?KN[k]:'전체'}<span class="n">${c(k)}</span></button>`).join('');
   $('zlK').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.k=b.dataset.k;render()});
-  $('zlList').innerHTML=RR.map(r=>{const L=r.items.filter(x=>(!st.k||x.k===st.k)&&hit(x,q));
-    const cnt=KO.map(k=>[k,r.items.filter(x=>x.k===k).length]).filter(([,n])=>n).map(([k,n])=>`${KN[k]} ${n}`).join(' · ')||'변동 없음';
-    return `<div class="rd"><h3>${md(r.d)} 점검${r.from?` <small>${md(r.from)} 대비</small>`:''}<small>${cnt}</small></h3>`+
-      (L.length?L.map(x=>`<div class="it"><div class="t">${esc(x.n)}<span class="kb ${x.k}">${KN[x.k]||x.k}</span>${x.k==='gone'?'':`<a href="./#rq=${encodeURIComponent(x.n||'')}" title="지도에서 보기">↗</a>`}</div><div class="b">${body(x)}</div></div>`).join('')
-        :`<div class="empty">${r.items.length?'조건에 맞는 변동 없음':'학원가 안 변동 없음'}</div>`)+'</div>'}).join('')||'<p class="muted">해당 회차가 없습니다.</p>';
+  const sum=RR.map(r=>{const n=KO.map(k=>[k,r.items.filter(x=>x.k===k).length]).filter(([,n])=>n).map(([k,n])=>`${KN[k]} ${n}`).join(' · ')||'학원가 안 변동 없음';return `<li><b>${md(r.d)} 점검</b>${r.from?` <small>(${md(r.from)} 대비)</small>`:''} · ${n}</li>`}).join('');
+  const rows=[];RR.forEach(r=>{r.items.filter(x=>(!st.k||x.k===st.k)&&hit(x,q)).forEach((x,i)=>rows.push([r,x,i===0]))});
+  $('zlList').innerHTML=`<ul class="feed" style="margin:4px 0 6px;font-size:13px">${sum}</ul><p class="muted" style="margin:0">${rows.length}건 · 표가 넓으면 옆으로 밀어 보세요</p>`+(rows.length?`<div class="tw"><table class="zt"><thead><tr><th>점검일</th><th>학원</th><th>종류</th><th>전</th><th>후</th></tr></thead><tbody>${rows.map(([r,x,f])=>{const [B,A]=txt(x);
+    return `<tr class="${f?'r0':''}"><td class="nw">${md(r.d)}${r.from?`<br><small class="muted">${md(r.from)} 대비</small>`:''}</td><td class="an">${esc(x.n)}${x.k==='gone'?'':` <a href="./#rq=${encodeURIComponent(x.n||'')}" title="지도에서 보기">↗</a>`}</td><td class="nw"><span class="kb ${x.k}">${KN[x.k]||x.k}</span></td>${cell(B.split('\n'),'b4')}${cell(A.split('\n'),'af')}</tr>`}).join('')}</tbody></table></div>`:'<p class="muted">조건에 맞는 변동이 없습니다.</p>');
 }
-const txt=x=>{const n=l=>(l||[]).map(([r,m])=>m+(r==='강사'||r==='교습자'?'':`(${r})`)).join(', ');
-  if(x.k==='staff')return [(x.o||[]).length?`빠짐 ${x.o.length}명: ${n(x.o)}`:'-',(x.w||[]).length?`들어옴 ${x.w.length}명: ${n(x.w)}`:'-'];
-  if(x.k==='fee'){const t=r=>`${r[0]} ${man(r[1])} (${r[2]}분${r[3]?' · '+r[3]:''}${r[4]?' · 기타 '+man(r[4]):''})`,O=new Map(),W=new Map();(x.o||[]).forEach(r=>O.set(r[0],r));(x.w||[]).forEach(r=>W.set(r[0],r));
-    const ks=[...new Set([...O.keys(),...W.keys()])].sort();return [ks.map(k=>O.get(k)?t(O.get(k)):k+' (새 과정)').join('\n'),ks.map(k=>W.get(k)?t(W.get(k)):k+' (없어짐)').join('\n')]}
-  if(x.k==='gone')return ['공개 목록에 있음','목록에서 빠짐'];if(x.k==='new')return ['-',x.w||''];if(x.k==='back')return ['-','재등록'];return [String(x.o||''),String(x.w||'')]};
 let XL=null;$('zlX').onclick=async()=>{try{
   if(!XL)XL=await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>no(new Error('엑셀 도구를 불러오지 못했습니다'));document.head.appendChild(sc)});
   const q=st.q.toLowerCase(),aoa=[['점검일','비교 기준','학원','종류','전','후','나이스 번호']];
