@@ -116,6 +116,7 @@ h2{font-size:16px;letter-spacing:-.01em}
 .lrow .av{grid-row:1/3;width:36px;height:36px;border-radius:50%;background:#12263c14;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:15px}
 .lrow .m{grid-column:2/-1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}
 .lrow.off .t,.lrow.off .av{opacity:.55}
+.lrow.cr{grid-template-columns:minmax(0,1fr) auto}.lrow.cr .t{white-space:normal;overflow-wrap:anywhere}.lrow.cr .m{grid-column:1/-1}
 .badge{font-weight:600;margin-left:0;white-space:nowrap}
 .adm{color:#c2410c;font-weight:700}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lrow .av{background:#ffffff1a;color:#e6eaf0}:root:not([data-theme="light"]) .adm{color:#f59e5b}}
