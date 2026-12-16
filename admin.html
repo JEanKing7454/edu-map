@@ -140,6 +140,12 @@ h2{font-size:16px;letter-spacing:-.01em}
 .help{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.55}
 .warnbox{border:1px solid #e8772e66;background:#e8772e12;border-radius:10px;padding:10px 12px}
 .warnbox .chk{background:var(--card)}
+.admtop span{font-weight:700}.admtop small{color:#b35514;font-size:12px;font-weight:700}.admtop input,.admsub input{accent-color:#e8772e}
+.admall{display:flex;gap:6px;margin:8px 0 0 14px}.admall button{font:inherit;font-size:12.5px;border:1px solid #e8772e88;color:#b35514;border-radius:16px;padding:5px 11px;background:var(--card);cursor:pointer;min-height:32px}
+.admsub{margin:6px 0 0 14px;border-left:3px solid #e8772e;padding:2px 0 2px 8px;background:#e8772e0d;border-radius:0 10px 10px 0}
+.admsub label{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px solid #e8772e33;cursor:pointer}.admsub label:last-child{border:0}
+.admsub input{margin:2px 0 0;width:18px;height:18px;flex:none}.admsub b{font-size:14px;display:block}.admsub small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:2px}.admsub .dep{color:#b35514}
+.admsub label.off b{color:var(--muted)}
 .sel{background:var(--bg);border-radius:8px;padding:8px 10px}
 .og{background:var(--card)}
 .chk{min-height:44px}
@@ -241,8 +247,10 @@ h2{font-size:16px;letter-spacing:-.01em}
     <input id="fDate" type="date" hidden style="margin-top:6px">
     <p class="muted" id="expNow"></p>
     <div class="step"><i>5</i>개인정보·관리자 권한</div>
-    <div class="warnbox"><label class="chk inline"><input type="checkbox" id="fAdm"> <span>내부 정보 보기 (관리자 권한)</span></label>
-    <p class="help">켜면 이 링크로 강사 명단·설립자·강사 이름 검색·공개 목록에 없는 학원·A4 리포트를 볼 수 있습니다(열어 준 지역 안에서만). 강사 이름은 개인정보이니 믿을 수 있는 분께만 켜 주세요. 링크 관리·위치 고치기 같은 수정 기능은 로그인한 관리자만 씁니다.</p></div>
+    <div class="warnbox"><label class="chk admtop"><input type="checkbox" id="fAdm"> <span>내부 정보 보기 (관리자 권한)</span><small id="admCnt"></small></label>
+    <div class="admall"><button type="button" id="admOn">모두 켜기</button><button type="button" id="admOff">모두 끄기</button></div>
+    <div class="admsub" id="admSub"></div>
+    <p class="help">칸을 끄면 그 기능이 받은 사람 화면에서 사라집니다. 강사 이름이 들어가는 ①②④는 서버에서도 막습니다(열어 준 지역 안에서만). 강사 이름은 개인정보이니 믿을 수 있는 분께만 켜 주세요. 바꾸면 받은 사람이 앱을 다시 열 때 바로 적용됩니다. 링크 관리·위치 고치기 같은 수정 기능은 로그인한 관리자만 씁니다.</p></div>
     <p class="err" id="eerr"></p>
     <div class="actbar"><button id="bCancel">목록으로</button><button class="pri" id="bSave">저장</button></div>
   </div>
@@ -281,6 +289,19 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const sh=r=>r.replace(/^(대구|부산|인천|광주|대전|울산|강원|경남) /,'');
 const oname=o=>{const n=o.split(':')[1];return /교육청$/.test(n)?n:n+'교육지원청'};
 const ERR={start_not_allowed:'시작 지역은 열어 줄 지역 중에서 골라 주세요.',unknown_start:'시작 지역을 찾지 못했습니다.','p_start':'시작 지역 저장 기능이 아직 서버에 준비되지 않았습니다(SQL 실행 필요).',not_admin:'관리자 권한이 없습니다.',label_required:'받는 사람을 적어 주세요.',no_region:'지역을 하나 이상 고르거나 전국을 선택해 주세요.',not_found:'링크를 찾을 수 없습니다.'};
+// 관리자 권한 항목 (서버 edu_view·앱 admCan과 같은 키). admp 없음(null) = 전부
+const ADMP=[['staff','① 강사 명단 보기',"정보창 '강사명단' 버튼 — 그 학원 설립자·강사 이름"],
+ ['search','② 설립자·강사 이름 검색','이름으로 어느 학원에 있는지 찾기 (열어 준 지역 안)'],
+ ['gone','③ 공개 목록에 없는 학원','나이스 공개 목록에서 빠진 곳(폐원·말소 등) 목록'],
+ ['rpt','④ A4 학원 리포트','면적·메모·대표 과정·정원 포함 리포트','강사 이름은 ①이 켜져 있을 때만 들어감'],
+ ['fam','⑤ 계열 추정',"정보창 '계열 추정' 표시·근거, 메뉴 위 '계열 추정' 목록",'근거의 사람 이름은 ①이 켜져 있을 때만'],
+ ['fee','⑥ 교습비 조정기준 초과 표시','교육지원청 기준 분당 단가를 넘는 과정 빨간 바탕']];
+const admBoxes=()=>[...document.querySelectorAll('#admSub input')];
+const admPicked=()=>admBoxes().filter(x=>x.checked).map(x=>x.value);
+function admSync(){const b=admBoxes(),n=b.filter(x=>x.checked).length;$('fAdm').checked=n>0;$('fAdm').indeterminate=n>0&&n<b.length;$('admCnt').textContent=n?(n===b.length?'전체 켜짐':n+'/'+b.length+' 켜짐'):'꺼짐';b.forEach(x=>x.closest('label').classList.toggle('off',!x.checked))}
+function admFill(l){if(!$('admSub').childElementCount){$('admSub').innerHTML=ADMP.map(([k,t,d,w])=>`<label><input type="checkbox" value="${k}"><span><b>${t}</b><small>${d}${w?`<br><span class="dep">${w}</span>`:''}</small></span></label>`).join('');
+  $('admSub').onchange=admSync;const all=v=>{admBoxes().forEach(x=>x.checked=v);admSync()};$('fAdm').onchange=()=>all($('fAdm').checked);$('admOn').onclick=()=>all(true);$('admOff').onclick=()=>all(false)}
+ const on=!!(l&&l.adm),ps=l&&Array.isArray(l.admp)?l.admp:null;admBoxes().forEach(x=>x.checked=on&&(!ps||ps.includes(x.value)));admSync()}
 const msg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Invalid login/i.test(m))return '이메일 또는 비밀번호가 맞지 않습니다.';return m};
 let REG=[],BY={},LINKS=[],CUR=null,SEL=new Set(),STAB='sb';
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -365,7 +386,7 @@ function renderList(){
   const ok=l=>{const k=lst(l);return LF==='all'||(LF==='live'&&(k==='live'||k==='soon'))||(LF==='soon'&&k==='soon')||(LF==='off'&&(k==='off'||k==='exp'))};
   const L=LINKS.filter(l=>(!q||l.label.includes(q))&&ok(l));
   $('links').innerHTML=L.length?L.map(l=>`<div class="lrow${lst(l)==='off'||lst(l)==='exp'?' off':''}" data-id="${l.id}" role="button" tabindex="0"><div class="av" aria-hidden="true">${esc([...String(l.label).replace(/^[\s(]+/,'')][0]||'?')}</div><div class="t">${esc(l.label)}</div><div>${state(l)}</div>
-    <div class="m">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''}${l.adm?' · <span class="adm">관리자 권한</span>':''} · 기기 ${l.devices.length}/${l.max_devices}${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
+    <div class="m">${esc(regSummary(l))}${l.start?' · 시작 '+esc(sh(l.start)):''}${l.adm?' · <span class="adm">관리자 권한 '+(Array.isArray(l.admp)&&l.admp.length<ADMP.length?l.admp.length+'/'+ADMP.length:'전체')+'</span>':''} · 기기 ${l.devices.length}/${l.max_devices}${l.expires_at?' · '+fmtD(l.expires_at)+'까지':''}${l.last_used_at?' · 최근 '+fmt(l.last_used_at):' · 아직 안 열림'}</div></div>`).join('')
     :`<p class="muted">${LINKS.length?'조건에 맞는 링크가 없습니다.':'아직 만든 링크가 없습니다.'}</p>`;
 }
 $('lf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){LF=b.dataset.f;renderList()}};
@@ -378,7 +399,7 @@ function openEdit(l){
   $('eTitle').textContent=l?'링크 수정':'새 개인 링크';
   $('fLabel').value=l?l.label:'';$('fAll').checked=!!(l&&l.all);
   $('fDev').value=String(l?l.max_devices:2);
-  $('fAdm').checked=!!(l&&l.adm);
+  admFill(l);
   $('fExp').value=l&&l.expires_at?'d':'';$('fDate').hidden=!(l&&l.expires_at);
   $('fDate').value=l&&l.expires_at?new Date(l.expires_at).toISOString().slice(0,10):'';
   $('expNow').textContent='';$('eerr').textContent='';$('shareBox').hidden=true;
@@ -424,7 +445,10 @@ $('bCopy').onclick=copy;
 $('bSave').onclick=async()=>{
   $('eerr').textContent='';$('bSave').disabled=true;
   try{const r=await rpc('admin_save_link',{p_id:CUR?CUR.id:null,p_label:$('fLabel').value,p_regs:[...SEL],p_all:$('fAll').checked,p_max_devices:+$('fDev').value,p_expires_at:expiry(),p_revoked:CUR?CUR.revoked:false,...($('fStart').value?{p_start:$('fStart').value}:{})});
-    const wantAdm=$('fAdm').checked;if(wantAdm!==!!(CUR&&CUR.adm))await rpc('admin_set_link_adm',{p_id:r.id,p_adm:wantAdm});
+    const pp=admPicked(),wantAdm=pp.length>0,allOn=pp.length===ADMP.length,prev=CUR&&CUR.adm?(Array.isArray(CUR.admp)?[...CUR.admp].sort().join():'*'):'';
+    if((wantAdm?(allOn?'*':[...pp].sort().join()):'')!==prev){
+      try{await rpc('admin_set_link_adm',{p_id:r.id,p_adm:wantAdm,p_perms:pp})}
+      catch(e){if(!/admin_set_link_adm/.test((e&&e.message)||'')||(wantAdm&&!allOn))throw new Error('항목별 권한 저장은 서버 준비 전입니다 (SQL 한 번 실행 필요).');await rpc('admin_set_link_adm',{p_id:r.id,p_adm:wantAdm})}}
     LINKS=await rpc('admin_links');const l=LINKS.find(x=>x.id===r.id);
     if(r.token){openEdit(l);showShare(r.token)}else{openEdit(l);$('eerr').textContent='저장했습니다. 받은 사람이 앱을 다시 열면 바로 반영됩니다.'}
   }catch(e){$('eerr').textContent=msg(e)}finally{$('bSave').disabled=false}
