@@ -270,7 +270,7 @@ let REG=[],BY={},LINKS=[],CUR=null,SEL=new Set(),STAB='sb';
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const fmtD=t=>t?new Date(t).toLocaleDateString('ko-KR'):'';
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
-function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit','vNat'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==v});$('logout').hidden=v==='vLogin';scrollTo(0,0)}
+function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit','vNat','vZl'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==v});$('logout').hidden=v==='vLogin';scrollTo(0,0)}
 
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -285,6 +285,7 @@ async function loadList(){
   rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent='?'});
   kpiLinks();kpiNext();loadDash();
   if(location.hash==='#nat'&&window.natOpen)natOpen();
+  if(location.hash==='#zl'&&window.zlOpen)zlOpen('');
 }
 function kpiStatus(s){
   const bad=+s.sync_errors>0;$('kSync').textContent=bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className='v '+(bad?'bad':'ok');$('kSync').closest('.kpi').classList.add(bad?'k-bad':'k-ok');
@@ -435,6 +436,7 @@ boot().catch(e=>{show('vLogin');$('lerr').textContent=msg(e)});
 </script>
 <script src="cmp.js?v=3"></script>
 <script src="nat.js?v=2"></script>
+<script src="zl.js?v=1"></script>
 
 </body>
 </html>
