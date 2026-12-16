@@ -4,7 +4,7 @@
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
-const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admView||admTok;const pa=H.getPop();let RREC=null;
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const pa=H.getPop();let RREC=null;
 const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
  H.setPop(r=>{const h=pa(r);if(!admView()||!r||!r.n)return h;RREC=r;return h+btn(r)});
  if(H.setDetX)H.setDetX(r=>(!admView()||!r||!r.n)?'':btn(r));
@@ -43,7 +43,8 @@ async function openReport(r){
  const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
  // 강사 명단 (관리자 전용)
  let staff=null,stErr='';
- if(o.id&&r.__r){try{if(STC){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
+ if(o.id&&r.__r&&!canSt())stErr='이 링크는 강사 명단 권한이 없어 이름은 빼고 보여 줍니다';
+ else if(o.id&&r.__r){try{if(STC){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
  const z=zoneOf(r);
  // 같은 강사 명단이 여러 지점에 등록된 계열 찾기 (같은 지역 안, 이름 10명 이상·작은 쪽 명단의 절반 이상 겹침)
  let grp=null,area={};
