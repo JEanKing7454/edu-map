@@ -53,6 +53,19 @@ button:disabled{opacity:.5}
 .chk.part input{opacity:.6}
 label.chk.inline{display:inline-flex}
 .gh2{font-size:12px;color:var(--muted);margin:12px 0 6px}
+.orow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px;align-items:start;padding:7px 0;border-top:1px solid var(--line)}
+.orow:first-of-type{border-top:none}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;font-size:13px;line-height:1.3;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;user-select:none;white-space:nowrap}
+.pill input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.pill small{font-size:10.5px;color:var(--muted)}
+.pill.on,.pill:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.pill.on small,.pill:has(input:checked) small{color:#ffffffbb}
+.pill:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.pill.ohd{border-style:dashed;font-weight:600;padding:5px 9px;width:100%;justify-content:center}
+.pill.sall{font-weight:600}
+.pill.sall.part{border-color:var(--navy);background:#12263c14}
+.pill.ohd.part{border-style:solid;border-color:var(--navy);background:#12263c14}
 .sel{font-size:13px;color:var(--muted);margin-top:8px}
 .share{background:#e8772e14;border:1px solid #e8772e66}
 .share code{display:block;word-break:break-all;font-size:13px;padding:8px;background:var(--card);border-radius:6px;margin:6px 0}
@@ -130,6 +143,9 @@ h2{font-size:16px;letter-spacing:-.01em}
 .sel{background:var(--bg);border-radius:8px;padding:8px 10px}
 .og{background:var(--card)}
 .chk{min-height:44px}
+.tabs button,.pill{min-height:36px;font-size:14px;padding:6px 13px}
+.pill.ohd{padding:6px 8px}
+.pill small{font-size:11px}
 .actbar{position:sticky;bottom:0;z-index:5;background:var(--card);margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0 0 14px 14px;display:flex;gap:8px}
 .actbar .pri{flex:1}
 .dev{align-items:center}.dev span{min-width:0}.dev button{flex:none;white-space:nowrap}
@@ -205,7 +221,7 @@ h2{font-size:16px;letter-spacing:-.01em}
     <label for="fLabel" style="margin-top:0">메모 (본인만 봄)</label>
     <input id="fLabel" type="text" placeholder="예: 홍길동 원장 (노원)">
     <div class="step"><i>2</i>열어 줄 지역</div>
-    <label class="chk inline"><input type="checkbox" id="fAll"> <span>전국 전체</span></label>
+    <label class="pill sall"><input type="checkbox" id="fAll"><span>전국 전체</span></label>
     <div id="picker">
       <div class="tabs" id="sTabs"></div>
       <div id="offs"></div>
@@ -378,14 +394,14 @@ function renderPicker(){
   $('sTabs').innerHTML=ORDER.filter(s=>BY[s]).map(s=>{const n=Object.values(BY[s]).flat().filter(r=>SEL.has(r)).length;return `<button data-s="${s}" aria-pressed="${s===STAB}">${SHORT[s]}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
   const offs=Object.entries(BY[STAB]||{});const all=offs.flatMap(o=>o[1]);
   const allOn=all.every(r=>SEL.has(r)),allSome=!allOn&&all.some(r=>SEL.has(r));
-  const box=(attr,on,txt,sub,cls='')=>`<label class="chk ${cls} ${on?'on':''}"><input type="checkbox" ${attr} ${on?'checked':''}><span>${esc(txt)}</span>${sub?`<small>${esc(sub)}</small>`:''}</label>`;
-  let h=`<div class="pk-all">${box(`data-grp="${esc(all.join('|'))}"`,allOn,SHORT[STAB]+' 전체',all.length+'곳','inline'+(allSome?' part':''))}</div>`;
+  const pill=(attr,on,txt,sub,cls='',ttl='')=>`<label class="pill ${cls} ${on?'on':''}"${ttl?` title="${esc(ttl)}"`:''}><input type="checkbox" ${attr} ${on?'checked':''}><span>${esc(txt)}</span>${sub?`<small>${esc(sub)}</small>`:''}</label>`;
+  let h=`<div class="pk-all">${pill(`data-grp="${esc(all.join('|'))}"`,allOn,SHORT[STAB]+' 전체',all.length+'곳','sall'+(allSome?' part':''))}</div>`;
   const multi=offs.filter(o=>o[1].length>1),single=offs.filter(o=>o[1].length===1);
-  if(multi.length){h+='<div class="gh2">여러 시군구를 맡는 교육지원청</div><div class="grid">';
+  if(multi.length){h+='<div class="gh2">교육지원청별 (왼쪽 이름을 누르면 그 지원청 전체)</div><div>';
     for(const [o,rs] of multi){const on=rs.every(r=>SEL.has(r)),some=!on&&rs.some(r=>SEL.has(r));
-      h+=`<div class="og">${box(`data-grp="${esc(rs.join('|'))}"`,on,oname(o),'전체','grp'+(some?' part':''))}<div class="sub">${rs.map(r=>box(`data-r="${esc(r)}"`,SEL.has(r),sh(r))).join('')}</div></div>`}
+      h+=`<div class="orow">${pill(`data-grp="${esc(rs.join('|'))}"`,on,o.split(':')[1].replace(/교육지원청$/,''),'','ohd'+(some?' part':''),oname(o)+' 전체')}<div class="pills">${rs.map(r=>pill(`data-r="${esc(r)}"`,SEL.has(r),sh(r))).join('')}</div></div>`}
     h+='</div>'}
-  if(single.length){h+=`<div class="gh2">${multi.length?'시군구 하나를 맡는 교육지원청':'시군구'}</div><div class="grid">`+single.map(([o,rs])=>box(`data-r="${esc(rs[0])}"`,SEL.has(rs[0]),sh(rs[0]),rs.length&&sh(rs[0]).replace(/[시군구]$/,'')===o.split(':')[1]?'':oname(o))).join('')+'</div>'}
+  if(single.length){h+=`<div class="gh2">${multi.length?'시군구 하나를 맡는 교육지원청':'시군구'}</div><div class="pills">`+single.map(([o,rs])=>pill(`data-r="${esc(rs[0])}"`,SEL.has(rs[0]),sh(rs[0]),'','',sh(rs[0]).replace(/[시군구]$/,'')===o.split(':')[1]?'':oname(o))).join('')+'</div>'}
   $('offs').innerHTML=h;
   {const fs=$('fStart'),keep=fs.value||(CUR&&CUR.start)||'';const pool=$('fAll').checked?REG.map(r=>r.reg):[...SEL];
    let h='<option value="">자동 (휴대폰 현재 위치)</option>';for(const sd of ORDER){if(!BY[sd])continue;const rs=Object.values(BY[sd]).flat().filter(r=>pool.includes(r));if(rs.length)h+=`<optgroup label="${esc(SHORT[sd])}">`+rs.map(r=>`<option value="${esc(r)}">${esc(SHORT[sd]+' '+sh(r))}</option>`).join('')+'</optgroup>'}
