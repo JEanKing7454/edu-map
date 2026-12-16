@@ -1,10 +1,11 @@
 // A-Atlas EduMap 관리자용 학원 A4 리포트 (v1.13.0, 과목 전문 비교 v1.19.0)
 // - 관리자 로그인한 사람에게만 정보창에 "A4 리포트" 버튼이 보임
 // - 새 창에 A4 한 장 크기로 만들고, 인쇄(또는 PDF 저장) 버튼 제공
+// - 관리자 권한 링크에서 '리포트 인쇄·PDF 저장'(rptprint)이 꺼져 있으면: 버튼 숨김, 인쇄하면 안내만 있는 빈 쪽, 설립자·강사 칸에 '링크 이름 · 연 날짜·시각' 워터마크 (v1.38.0)
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
-const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const pa=H.getPop();let RREC=null;
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const canPr=()=>!H.admCan||H.admCan('rptprint');const pa=H.getPop();let RREC=null;
 const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
  H.setPop(r=>{const h=pa(r);if(!admView()||!r||!r.n)return h;RREC=r;return h+btn(r)});
  if(H.setDetX)H.setDetX(r=>(!admView()||!r||!r.n)?'':btn(r));
@@ -41,7 +42,8 @@ async function openReport(r){
  const old=document.getElementById('rptov');if(old)old.remove();
  const ov=document.createElement('div');ov.id='rptov';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#1e2a3a;display:flex;flex-direction:column;overflow:hidden';
  ov.innerHTML='<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#12263c;color:#fff;font:700 14px sans-serif"><span>A4 리포트</span><button type="button" id="rptx" style="all:unset;cursor:pointer;padding:6px 14px;border:1px solid #fff;border-radius:999px;font-size:13px">닫기 ✕</button></div><iframe title="A4 리포트" style="flex:1;border:0;width:1px;min-width:100%;background:#fff"></iframe>';
- document.body.appendChild(ov);const fr=ov.querySelector('iframe');const close=()=>{ov.remove();removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc);ov.querySelector('#rptx').onclick=close;
+ const np=!canPr();document.documentElement.classList.toggle('rptnp',np);
+ document.body.appendChild(ov);const fr=ov.querySelector('iframe');const close=()=>{ov.remove();document.documentElement.classList.remove('rptnp');removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc);ov.querySelector('#rptx').onclick=close;
  const w=fr.contentWindow;
  w.document.write('<meta charset="utf-8"><title>리포트 준비 중</title><p style="font-family:sans-serif;padding:20px">리포트를 만드는 중…</p>');
  const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
@@ -65,7 +67,7 @@ async function openReport(r){
  const render=()=>{
  w.document.open();w.document.write(build(r,o,c,staff,stErr,z,grp,area,repSel));w.document.close();
  const D=w.document;fit=()=>{const el=D.querySelector('.in');if(!el)return;el.className='in';const ov=q=>{const x=D.querySelector(q);return x&&x.scrollHeight>x.clientHeight+1};for(const c of ['c5','c7']){if(!ov('.b1'))break;el.classList.add(c)}const ovA=()=>ov('.in')||ov('.b3')||[...D.querySelectorAll('.shots figure')].some(x=>x.scrollHeight>x.clientHeight+1);for(const c of ['c4','c8','t1','t2','t3','t4']){if(!ovA())break;el.classList.add(c);if(c==='t2')el.classList.add('c5','c7')}if(ovA()){el.classList.remove('c4','c5','c7','c8','t1','t2','t3','t4');el.classList.add('p2')}};
- D.getElementById('prt').onclick=()=>{fit();w.print()};try{new w.ResizeObserver(()=>fit()).observe(D.querySelector('.in'))}catch(_){}fit();
+ const pb=D.getElementById('prt');if(pb)pb.onclick=()=>{fit();w.print()};try{new w.ResizeObserver(()=>fit()).observe(D.querySelector('.in'))}catch(_){}fit();
  // 휴대폰 등 좁은 화면: A4 쪽을 화면 폭에 맞게 줄여 보여 줌(인쇄에는 영향 없음)
  const sc=()=>{const pg=D.querySelector('.pg');if(!pg)return;const vw=Math.min(D.documentElement.clientWidth,window.innerWidth),pw=pg.offsetWidth+24;D.documentElement.style.setProperty('--fz',vw<pw?(vw/pw).toFixed(3):'1')};sc();w.addEventListener('resize',sc);window.addEventListener('resize',sc);
  // 대표 과정 직접 고르기: 교습과정 줄을 누르면 대표 과정으로 저장 (관리자 전용 aca_rep)
@@ -91,6 +93,10 @@ async function loadNotices(w,r){const P=picks(r),ix=P.map((l,i)=>NT(l)?i:-1).fil
  catch(err){ix.forEach(i=>{const b=box(i);if(b)b.textContent=err.message==='login'?(admTok()?'관리자 다시 로그인 필요':'로그인 관리자만 볼 수 있습니다'):'불러오지 못했습니다'})}}
 
 function build(r,o,c,staff,stErr,z,grp,area,repSel){
+ // 인쇄 권한 없는 링크: 설립자·강사 칸에 '링크 이름 · 연 날짜·시각' 워터마크 (캡처가 돌면 어느 링크인지 드러나게)
+ const NP=!canPr();let WM='';if(NP){const d=new Date(),p2=x=>String(x).padStart(2,'0'),lb=((window.ACC&&ACC.lbl&&ACC.lbl())||'관리자 권한 링크').slice(0,40);
+  const t=E(lb)+' · '+d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+  WM='<div class="wm" aria-hidden="true"><div>'+Array.from({length:18},(_,k)=>'<span'+(k%2?' class="o"':'')+'>'+Array(6).fill('<i>'+t+'</i>').join('')+'</span>').join('')+'</div></div>'}
  const ck=x=>[x[0],x[1],x[3]||''].join('|');
  // 주당 수업시간 = 총 교습시간 ÷ (기간 일수/7). 중고생 등원 16~22시, 하루 최대 6시간 → 주당 6시간 넘으면 최소 등원 일수 표시
  const wk=(mi,p)=>{const d=dys(p)||30;const h=mi/60/(d/7);return h};const wkS=(mi,p)=>{if(!mi)return '-';const h=wk(mi,p);const r=Math.round(h*10)/10;return `주 ${r}h`};const minD=(mi,p)=>{const h=wk(mi,p);return h>6?Math.ceil(h/6-1e-9):0};const estD=h=>h>6?Math.ceil(h/6-1e-9):Math.max(1,Math.round(h/2));
@@ -170,8 +176,8 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}figure{margin:0;border:1px solid #D8DCE2;border-top:3px solid ${INK};overflow:hidden;position:relative}figure:nth-child(2){border-top-color:${AC}}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;background:#F8FAFC}figcaption{font-size:9pt;font-weight:700;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #E2E8F0}.fl{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;color:#64748B;background:#F8FAFC}figure.fail .fl{display:flex}figure.fail img.shot,figure.wait img.shot,figure.pend img.shot{display:none!important}.shots figure .fl,.shots figure .wt{position:static;aspect-ratio:auto;flex:1;min-height:20mm}.in.t3 .shots figure .fl,.in.t3 .shots figure .wt{min-height:13mm}.gy{display:none}.in.t3 .rbn{display:none}.in.t4 .lks .lk{display:inline;margin-right:10px}.in.t4 .shots{min-height:15mm}.in.t4 .shots figure .fl,.in.t4 .shots figure .wt,.in.t4 .shots figure img{min-height:10mm}.in.t3 .lk.via{display:none}.in.t4 .gx{display:none}.in.t4 .gy{display:inline}.in.t4 .nm{line-height:1.3}.in.t4 .grp{padding:2px 6px;margin:2px 0 3px}.in.t1 .ft{font-size:8pt;padding:3px 8px;line-height:1.35;margin-top:5px}.in.t2 .b1{height:auto}.in.t3 .nt{display:none}.in.t3 .shots{min-height:18mm}.in.t3 .shots figure img{min-height:13mm}.in.t3 .b3{min-height:34mm}.wt{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:2/1;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#334155;background:#F8FAFC;font-size:9pt;font-weight:700}.wt span{font-weight:500;font-size:8pt;color:#64748B}.shots.one{grid-template-columns:1fr}figure.noimg img.shot,figure.noimg .fl,figure.noimg .wt{display:none!important}figure.noimg .nt{position:static}.b3.nos{flex:none;min-height:0}figure.wait .wt,figure.pend .wt{display:flex}
 .nt{padding:3px 6px 4px;border-top:1px solid #E2E8F0}.nt b{font-size:9pt;color:${AC}}.ntl{font-size:9pt}.ntl div{display:flex;gap:6px;border-bottom:1px solid #E2E8F0;padding:1.5px 0;color:#171A1F}.ntl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntl i{font-style:normal;color:#64748B;font-family:Montserrat,sans-serif;white-space:nowrap}
 .ft{margin-top:9px;background:${INK};color:#E2E8F0;font-size:9pt;padding:6px 10px;line-height:1.5}
-@media screen{.pg{zoom:var(--fz,1)}.bar{flex-wrap:wrap}}@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:190mm;min-height:0;padding:0}}
-</style></head><body><div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>
+.stc{display:flex;flex-direction:column}.stw{position:relative;flex:1;min-height:24mm}.wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none}.wm>div{position:absolute;left:-60%;top:-120%;width:220%;height:340%;transform:rotate(-30deg);display:flex;flex-direction:column;justify-content:space-around}.wm span{white-space:nowrap;font-size:7pt;font-weight:700;color:rgba(15,23,42,.13)}.wm span.o{margin-left:22mm}.wm i{font-style:normal;margin:0 5mm}.npm{display:none}@media print{body.np>*{display:none!important}body.np>.npm{display:flex!important;height:250mm;align-items:center;justify-content:center;text-align:center;color:#64748B;font-size:14pt;line-height:1.7}}@media screen{.pg{zoom:var(--fz,1)}.bar{flex-wrap:wrap}}@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.pg{margin:0;box-shadow:none;width:190mm;min-height:0;padding:0}}
+</style></head><body${NP?' class="np"':''}>${NP?'<div class="bar"><small>A4 한 장 · 보기 전용 (인쇄·PDF 저장이 허용되지 않은 링크) · 강사 이름 포함, 외부 공유 금지</small></div><div class="npm">이 리포트는 인쇄·PDF 저장이 허용되지 않은 링크로 열었습니다.<br>화면에서만 볼 수 있습니다.</div>':'<div class="bar"><button type="button" id="prt">인쇄 / PDF 저장</button><small>A4 한 장 · 관리자 전용 (강사 이름 포함, 외부 공유 금지)</small></div>'}
 <div class="pg"><div class="in"><div class="hd">
 <div><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" fill="${INK}"/><rect x="18" y="1" width="13" height="13" fill="${AC}"/><rect x="1" y="18" width="13" height="13" fill="#CBD5E1"/><rect x="18" y="18" width="13" height="13" fill="${INK}"/></svg><div><b>A-Atlas EduMap</b><small class="en">ACADEMY REPORT</small></div></div><div class="lab en${kyo?' k':''}">${kyo?'TUTORING CENTER':'ACADEMY'} · <span class="adm">ADMIN ONLY</span></div></div>
 <div><div class="eyb">${E(r.k)} · ${r.f?E(r.f):r.fe?E(r.fe)+' (추정)':'분야 미기재'}${SP?` · ${E(SP)} 전문`:''}${z?` · ${E(z.name)}`:''}</div><h1>${E(r.n)}</h1>${r.al?`<div class="al">간판명 ${E(r.al)}</div>`:''}</div>
@@ -180,7 +186,7 @@ function build(r,o,c,staff,stErr,z,grp,area,repSel){
 <div class="spec">${spec.map(([a,b],i)=>`<div><span>${a}</span><b>${i===0?b:E(b)}</b></div>`).join('')}</div>
 <dl class="kv"><dt>주소</dt><dd style="grid-column:span 3">${E(r.a)}</dd><dt>전화</dt><dd class="num">${E(r.tel||'-')}</dd><dt class="r">지정번호</dt><dd class="num">${E(o.id?String(o.id).split(':').pop():'-')}</dd><dt>자료 기준</dt><dd style="grid-column:span 3">${y?`${E(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'}</dd>${areaH}${r.gone?'<dt>상태</dt><dd style="grid-column:span 3;color:#B00020">현재 나이스 공개 목록에 없음</dd>':''}</dl>
 <div class="bx b1">${SH('01','교습과정별 교습비','TUITION BY COURSE')}${feeT}</div>
-<div class="bx b2 two"><div>${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p>${grpH}${stH}</div><div>${SH('03',SP?`주변 비교 · ${E(SP)} 전문`:'주변 비교','NEARBY BENCHMARK')}${zH}</div></div>
+<div class="bx b2 two"><div class="stc">${SH('02','설립자·강사','FOUNDER &amp; STAFF')}<p><b>${E(tchN||'-')}</b> <span class="mu">교육지원청 등록</span></p><div class="stw">${grpH}${stH}${NP?WM:''}</div></div><div>${SH('03',SP?`주변 비교 · ${E(SP)} 전문`:'주변 비교','NEARBY BENCHMARK')}${zH}</div></div>
 <div class="bx b3${pickS.length?'':' nos'}">${SH('04','홈페이지·블로그','ONLINE PRESENCE')}<div class="lks">${lkH}</div>${rb?`<p class="note rbn">관련 블로그 글 ${rb}건 (다른 사람·업체 글 포함 가능)</p>`:''}${shH}</div>
 <div class="ft">출처: 나이스 학원·교습소정보조회(교습비·설립자·강사), 학교알리미 2026(학생 수), 학원가 통계는 A-Atlas 자체 집계. 분당 단가 = 교습비 ÷ 총 교습분. 주당 시간 = 총 교습시간 ÷ 기간(주), 'N일+'는 하루 최대 6시간(16~22시) 기준 최소 등원 일수. 실면적은 건축물대장 전유부(공용면적 제외). 화면 캡처는 출력 시점의 모습(워드프레스 mShots). 강사 이름이 들어 있으니 외부에 공유하지 마세요.</div>
 </div></div></body></html>`}

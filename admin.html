@@ -310,7 +310,8 @@ const ADMP=[['staff','① 강사 명단 보기',"정보창 '강사명단' 버튼
  ['gone','③ 공개 목록에 없는 학원','나이스 공개 목록에서 빠진 곳(폐원·말소 등) 목록'],
  ['rpt','④ A4 학원 리포트','면적·메모·대표 과정·정원 포함 리포트','강사 이름은 ①이 켜져 있을 때만 들어감'],
  ['fam','⑤ 계열 추정',"정보창 '계열 추정' 표시·근거, 메뉴 위 '계열 추정' 목록",'근거의 사람 이름은 ①이 켜져 있을 때만'],
- ['fee','⑥ 교습비 조정기준 초과 표시','교육지원청 기준 분당 단가를 넘는 과정 빨간 바탕']];
+ ['fee','⑥ 교습비 조정기준 초과 표시','교육지원청 기준 분당 단가를 넘는 과정 빨간 바탕'],
+ ['rptprint','⑦ 리포트 인쇄·PDF 저장','④ 리포트의 인쇄·PDF 버튼','끄면 화면으로만 보고, 강사 칸에 링크 이름·연 시각 워터마크']];
 const admBoxes=()=>[...document.querySelectorAll('#admSub input')];
 const admPicked=()=>admBoxes().filter(x=>x.checked).map(x=>x.value);
 function admSync(){const b=admBoxes(),n=b.filter(x=>x.checked).length;$('fAdm').checked=n>0;$('fAdm').indeterminate=n>0&&n<b.length;$('admCnt').textContent=n?(n===b.length?'전체 켜짐':n+'/'+b.length+' 켜짐'):'꺼짐';}
