@@ -39,6 +39,15 @@ button:disabled{opacity:.5}
 .tabs button{padding:5px 10px;font-size:13px;border-radius:99px}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tabs button .n{font-size:11px;opacity:.8;margin-left:3px}
+.tabs button.has{border:2px solid var(--navy)}
+.tabs button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:5px;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;opacity:1;text-align:center}
+.selbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#e8772e12;border:1px solid #e8772e55;border-radius:10px;padding:8px 10px;margin:0 0 10px}
+.selbox .k{font-size:12px;font-weight:700;color:var(--accent);margin-right:2px}
+.selbox .none{font-size:13px;color:var(--muted)}
+.selbox .it{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap;text-align:left;font-size:13px;padding:5px 10px;min-height:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:normal}
+.selbox .it small{color:var(--muted);font-size:12px}
+.selbox .it.cur{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.selbox .it.all{font-weight:700}
 .pk-all{margin:4px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .og{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
@@ -231,12 +240,12 @@ input.tg:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
     <label for="fLabel" style="margin-top:0">메모 (본인만 봄)</label>
     <input id="fLabel" type="text" placeholder="예: 홍길동 원장 (노원)">
     <div class="step"><i>2</i>열어 줄 지역</div>
+    <div class="selbox" id="selSum"></div>
     <label class="pill sall"><input type="checkbox" id="fAll"><span>전국 전체</span></label>
     <div id="picker">
       <div class="tabs" id="sTabs"></div>
       <div id="offs"></div>
     </div>
-    <div class="sel" id="selSum"></div>
     <div class="step"><i>3</i>처음 보여 줄 지역</div>
     <label for="fStart" style="margin-top:0">시작 지역</label>
     <select id="fStart"></select>
@@ -415,7 +424,7 @@ function openEdit(l){
 }
 function renderPicker(){
   $('picker').hidden=$('fAll').checked;
-  $('sTabs').innerHTML=ORDER.filter(s=>BY[s]).map(s=>{const n=Object.values(BY[s]).flat().filter(r=>SEL.has(r)).length;return `<button data-s="${s}" aria-pressed="${s===STAB}">${SHORT[s]}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+  $('sTabs').innerHTML=ORDER.filter(s=>BY[s]).map(s=>{const rs=Object.values(BY[s]).flat(),n=rs.filter(r=>SEL.has(r)).length,full=n&&n===rs.length;return `<button data-s="${s}" aria-pressed="${s===STAB}" class="${n?(full?'has full':'has part'):''}">${SHORT[s]}${n?`<span class="n">${full?'전체':n}</span>`:''}</button>`}).join('');
   const offs=Object.entries(BY[STAB]||{});const all=offs.flatMap(o=>o[1]);
   const allOn=all.every(r=>SEL.has(r)),allSome=!allOn&&all.some(r=>SEL.has(r));
   const pill=(attr,on,txt,sub,cls='',ttl='')=>`<label class="pill ${cls} ${on?'on':''}"${ttl?` title="${esc(ttl)}"`:''}><input type="checkbox" ${attr} ${on?'checked':''}><span>${esc(txt)}</span>${sub?`<small>${esc(sub)}</small>`:''}</label>`;
@@ -430,8 +439,17 @@ function renderPicker(){
   {const fs=$('fStart'),keep=fs.value||(CUR&&CUR.start)||'';const pool=$('fAll').checked?REG.map(r=>r.reg):[...SEL];
    let h='<option value="">자동 (휴대폰 현재 위치)</option>';for(const sd of ORDER){if(!BY[sd])continue;const rs=Object.values(BY[sd]).flat().filter(r=>pool.includes(r));if(rs.length)h+=`<optgroup label="${esc(SHORT[sd])}">`+rs.map(r=>`<option value="${esc(r)}">${esc(SHORT[sd]+' '+sh(r))}</option>`).join('')+'</optgroup>'}
    fs.innerHTML=h;fs.value=pool.includes(keep)?keep:''}
-  $('selSum').textContent=$('fAll').checked?'전국 전체가 열립니다.':(SEL.size?'선택: '+regSummary({regs:[...SEL]}):'아직 고른 지역이 없습니다.');
+  {let h='<span class="k">열어 준 지역</span>';
+   if($('fAll').checked)h+='<span class="it all">전국 전체</span>';
+   else if(!SEL.size)h+='<span class="none">아직 고른 지역이 없습니다.</span>';
+   else for(const sd of ORDER){if(!BY[sd])continue;const offs=Object.entries(BY[sd]),rs=offs.flatMap(o=>o[1]),on=rs.filter(r=>SEL.has(r));if(!on.length)continue;
+     let t;if(on.length===rs.length)t=`<b>${esc(SHORT[sd])} 전체</b> <small>${rs.length}곳</small>`;
+     else{const names=[];for(const [o,os] of offs){if(os.length>1&&os.every(r=>SEL.has(r)))names.push(o.split(':')[1].replace(/교육지원청$/,'')+' 전체');else os.filter(r=>SEL.has(r)).forEach(r=>names.push(sh(r)))}
+       t=`<b>${esc(SHORT[sd])} ${on.length}곳</b> <small>${esc(names.join(', '))}</small>`}
+     h+=`<button type="button" class="it${sd===STAB?' cur':''}" data-s="${sd}">${t}</button>`}
+   $('selSum').innerHTML=h}
 }
+$('selSum').onclick=e=>{const b=e.target.closest('button[data-s]');if(b){STAB=b.dataset.s;renderPicker();$('sTabs').scrollIntoView({block:'nearest',behavior:'smooth'})}};
 $('sTabs').onclick=e=>{const b=e.target.closest('button');if(b){STAB=b.dataset.s;renderPicker()}};
 $('offs').onchange=e=>{const t=e.target;if(t.dataset.r){t.checked?SEL.add(t.dataset.r):SEL.delete(t.dataset.r)}else if(t.dataset.grp){t.dataset.grp.split('|').forEach(r=>t.checked?SEL.add(r):SEL.delete(r))}renderPicker()};
 $('fAll').onchange=renderPicker;
