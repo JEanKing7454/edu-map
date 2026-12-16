@@ -23,13 +23,17 @@ const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보�
 
 // 한 과목 전문 판정: 정규(25일 이상) 과정 중 한 과목만 든 과정이 80% 이상이면 'OO 전문'
 // (과목을 알 수 없는 '중등A'·'심화' 같은 과정이 섞이면: 과목이 보이는 과정의 80% 이상 + 그런 과정이 절반 이상, 또는 학원 이름에 그 과목이 있고 60% 이상)
+// '(국,영,수)'처럼 쉼표·점으로 나열한 과목도 여러 과목으로 읽음 (12/16)
 const SJK=[['수학',/수학|연산|산수|미적|기하|확통|확률/],['영어',/영어|파닉스|토익|토플|텝스|회화|영문/],['국어',/국어|독서|논술|문학|글쓰기|화법|언매/],['과학',/과학|물리|화학|생명|생물|지구|과탐/],['사회',/사회|사탐|역사|한국사|지리|윤리/]],SAB={국:'국어',영:'영어',수:'수학',과:'과학',사:'사회'};
-const sjOf=n=>{n=String(n||'').replace(/\s+/g,'');const s=new Set;SJK.forEach(([k,re])=>{if(re.test(n))s.add(k)});if(!/단과/.test(n)){const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>{if(new Set(t).size>=2)[...t].forEach(ch=>s.add(SAB[ch]))})}if(s.size>1&&s.has('국어')&&!/국어|독서|문학|국/.test(n.replace(/[영수과사]/g,'')))s.delete('국어');return s};
+const sjOf=n=>{n=String(n||'').replace(/\s+/g,'').replace(/([국영수과사])[,.·\/]+(?=[국영수과사])/g,'$1');const s=new Set;SJK.forEach(([k,re])=>{if(re.test(n))s.add(k)});if(!/단과/.test(n)){const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>{if(new Set(t).size>=2)[...t].forEach(ch=>s.add(SAB[ch]))})}if(s.size>1&&s.has('국어')&&!/국어|독서|문학|국/.test(n.replace(/[영수과사]/g,'')))s.delete('국어');return s};
 const dys0=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
 function spOf(c,nm){const rg=(c||[]).filter(x=>x&&x[0]!=null&&dys0(x[3])>=25);if(!rg.length)return null;const cnt={};let idn=0;rg.forEach(x=>{const s=sjOf(x[0]);if(s.size)idn++;if(s.size===1){const k=[...s][0];cnt[k]=(cnt[k]||0)+1}});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||['',0];
  const [k,v]=top,ns=sjOf(String(nm||'').replace(/학원|교습소/g,'')),inN=!!k&&ns.has(k);if(k&&(!ns.size||inN)&&(v/rg.length>=0.8||(v/idn>=0.8&&idn/rg.length>=0.5)||(inN&&v/rg.length>=0.6)))return k;
  // 과정 이름에 과목이 거의 없으면('고등방학특강반' 등) 학원 이름의 한 과목을 따름: 다른 과목이 든 과정이 20% 이하일 때
  if(ns.size===1){const N=[...ns][0],oth=rg.filter(x=>{const t=sjOf(x[0]);return t.size&&!(t.size===1&&t.has(N))}).length;if(oth/rg.length<=0.2)return N}
+ // 학원 이름과 상관없이, 과목이 적힌 과정이 모두 같은 한 과목뿐이면(학년만 적힌 과정은 같은 과목 반으로 봄) 그 과목 전문 (사용자 12/16, 예: 팀로지컬)
+ // 조건: 그 과목 과정 2개 이상·정규 과정의 3분의 1 이상, 여러 과목이 든 과정·종합·연합·전과목 과정 없음, 학원 이름에 다른 과목 없음
+ if(k&&v===idn&&v>=2&&v/rg.length>=1/3&&ns.size<=1&&(!ns.size||inN)&&!rg.some(x=>/종합|전과목|연합|전과/.test(String(x[0]))))return k;
  return null}
 
 async function openReport(r){
