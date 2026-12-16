@@ -4,11 +4,11 @@
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
-const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admView||admTok;const pa=H.getPop();let RREC=null;
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const pa=H.getPop();let RREC=null;
 const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
  H.setPop(r=>{const h=pa(r);if(!admView()||!r||!r.n)return h;RREC=r;return h+btn(r)});
  if(H.setDetX)H.setDetX(r=>(!admView()||!r||!r.n)?'':btn(r));
-const st=document.createElement('style');st.textContent='.rptw{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #d6dde5}.pop button.rptgo,.pop .gl button.rptgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#fff;background:#12263c;border:1px solid #12263c;border-radius:999px;padding:3px 12px}.pop button.rptgo:hover,.pop .gl button.rptgo:hover{background:#1f3a58}.pop button.rptgo::before{content:"";width:9px;height:11px;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='.rptw{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #f2b48a}.pop button.rptgo,.pop .gl button.rptgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#fff;background:#e8772e;border:1px solid #e8772e;border-radius:999px;padding:3px 12px}.pop button.rptgo:hover,.pop .gl button.rptgo:hover{background:#c95f1c}.pop button.rptgo::before{content:"";width:9px;height:11px;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box}';document.head.appendChild(st);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b)return;const rr=RL[+b.dataset.ri]||RREC;if(!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)},true);
 
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,13 +23,17 @@ const pos=(v,q1,q3)=>!v||!q1||!q3?'':v<q1?'<span class="lo">가운데 절반보�
 
 // 한 과목 전문 판정: 정규(25일 이상) 과정 중 한 과목만 든 과정이 80% 이상이면 'OO 전문'
 // (과목을 알 수 없는 '중등A'·'심화' 같은 과정이 섞이면: 과목이 보이는 과정의 80% 이상 + 그런 과정이 절반 이상, 또는 학원 이름에 그 과목이 있고 60% 이상)
+// '(국,영,수)'처럼 쉼표·점으로 나열한 과목도 여러 과목으로 읽음 (12/16)
 const SJK=[['수학',/수학|연산|산수|미적|기하|확통|확률/],['영어',/영어|파닉스|토익|토플|텝스|회화|영문/],['국어',/국어|독서|논술|문학|글쓰기|화법|언매/],['과학',/과학|물리|화학|생명|생물|지구|과탐/],['사회',/사회|사탐|역사|한국사|지리|윤리/]],SAB={국:'국어',영:'영어',수:'수학',과:'과학',사:'사회'};
-const sjOf=n=>{n=String(n||'').replace(/\s+/g,'');const s=new Set;SJK.forEach(([k,re])=>{if(re.test(n))s.add(k)});if(!/단과/.test(n)){const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>{if(new Set(t).size>=2)[...t].forEach(ch=>s.add(SAB[ch]))})}if(s.size>1&&s.has('국어')&&!/국어|독서|문학|국/.test(n.replace(/[영수과사]/g,'')))s.delete('국어');return s};
+const sjOf=n=>{n=String(n||'').replace(/\s+/g,'').replace(/([국영수과사])[,.·\/]+(?=[국영수과사])/g,'$1');const s=new Set;SJK.forEach(([k,re])=>{if(re.test(n))s.add(k)});if(!/단과/.test(n)){const m=n.match(/[국영수과사]{2,5}/g);if(m)m.forEach(t=>{if(new Set(t).size>=2)[...t].forEach(ch=>s.add(SAB[ch]))})}if(s.size>1&&s.has('국어')&&!/국어|독서|문학|국/.test(n.replace(/[영수과사]/g,'')))s.delete('국어');return s};
 const dys0=p=>{if(!p)return 30;const m=String(p).match(/^(?:(\d+)개월)?(?:(\d+)일)?$/);return m&&(m[1]||m[2])?(+(m[1]||0))*30+(+(m[2]||0)):0};
 function spOf(c,nm){const rg=(c||[]).filter(x=>x&&x[0]!=null&&dys0(x[3])>=25);if(!rg.length)return null;const cnt={};let idn=0;rg.forEach(x=>{const s=sjOf(x[0]);if(s.size)idn++;if(s.size===1){const k=[...s][0];cnt[k]=(cnt[k]||0)+1}});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||['',0];
  const [k,v]=top,ns=sjOf(String(nm||'').replace(/학원|교습소/g,'')),inN=!!k&&ns.has(k);if(k&&(!ns.size||inN)&&(v/rg.length>=0.8||(v/idn>=0.8&&idn/rg.length>=0.5)||(inN&&v/rg.length>=0.6)))return k;
  // 과정 이름에 과목이 거의 없으면('고등방학특강반' 등) 학원 이름의 한 과목을 따름: 다른 과목이 든 과정이 20% 이하일 때
  if(ns.size===1){const N=[...ns][0],oth=rg.filter(x=>{const t=sjOf(x[0]);return t.size&&!(t.size===1&&t.has(N))}).length;if(oth/rg.length<=0.2)return N}
+ // 학원 이름과 상관없이, 과목이 적힌 과정이 모두 같은 한 과목뿐이면(학년만 적힌 과정은 같은 과목 반으로 봄) 그 과목 전문 (사용자 12/16, 예: 팀로지컬)
+ // 조건: 그 과목 과정 2개 이상·정규 과정의 3분의 1 이상, 여러 과목이 든 과정·종합·연합·전과목 과정 없음, 학원 이름에 다른 과목 없음
+ if(k&&v===idn&&v>=2&&v/rg.length>=1/3&&ns.size<=1&&(!ns.size||inN)&&!rg.some(x=>/종합|전과목|연합|전과/.test(String(x[0]))))return k;
  return null}
 
 async function openReport(r){
@@ -43,7 +47,8 @@ async function openReport(r){
  const o=r.of||{},c=(o.c||[]).filter(x=>x&&x[0]!=null);
  // 강사 명단 (관리자 전용)
  let staff=null,stErr='';
- if(o.id&&r.__r){try{if(STC){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
+ if(o.id&&r.__r&&!canSt())stErr='이 링크는 강사 명단 권한이 없어 이름은 빼고 보여 줍니다';
+ else if(o.id&&r.__r){try{if(STC){if(!STC[r.__r])STC[r.__r]=await admRpc('admin_staff',{p_reg:r.__r})||{};const it=STC[r.__r][o.id];staff=it&&it.s||[]}}catch(err){stErr=err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':'명단을 불러오지 못했습니다'}}
  const z=zoneOf(r);
  // 같은 강사 명단이 여러 지점에 등록된 계열 찾기 (같은 지역 안, 이름 10명 이상·작은 쪽 명단의 절반 이상 겹침)
  let grp=null,area={};
