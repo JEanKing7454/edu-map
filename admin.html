@@ -144,6 +144,14 @@ h2{font-size:16px;letter-spacing:-.01em}
 .lrow.cr{grid-template-columns:minmax(0,1fr) auto}.lrow.cr .t{white-space:normal;overflow-wrap:anywhere}.lrow.cr .m{grid-column:1/-1}
 .badge{font-weight:600;margin-left:0;white-space:nowrap}
 .adm{color:#c2410c;font-weight:700}
+.use{margin:10px 0 12px;border:1px solid #e8772e55;background:#e8772e0d;border-radius:10px;padding:10px 12px}
+.use h3{margin:0 0 8px;font-size:14px;color:#c2410c}.use h3 small{display:block;margin-top:2px;font-weight:400;color:var(--muted);font-size:12px}
+.use .ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.use .ks div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.use .ks b{display:block;font-size:15px}.use .ks span{font-size:11px;color:var(--muted)}
+.use .ch{display:flex;align-items:flex-end;gap:3px;height:56px;margin:4px 0 2px}.use .ch i{flex:1;background:#e8772e;border-radius:3px 3px 0 0;min-height:2px}.use .ch i.z{background:var(--line)}
+.use .cx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px}
+.use .day{border-top:1px dashed var(--line);padding:6px 0;font-size:13px}.use .day>b{display:flex;justify-content:space-between}.use .day ul{margin:3px 0 0;padding:0;list-style:none;color:var(--muted);font-size:12px}
+.use .more{margin-top:6px;width:100%}
+@media (max-width:560px){.use .ks{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lrow .av{background:#ffffff1a;color:#e6eaf0}:root:not([data-theme="light"]) .adm{color:#f59e5b}}
 /* 링크 편집 */
 .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -281,6 +289,7 @@ input.tg:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
     <h2>관리</h2>
     <p class="help" id="noTok" hidden>이 링크는 주소를 저장하기 전(12/15 이전)에 만들어서 주소를 다시 볼 수 없습니다. 주소가 필요하면 "새 주소로 다시 발급"을 눌러 주세요.</p>
     <div id="devs"></div>
+    <div id="usage"></div>
     <div class="mgrid">
       <button id="bReset">연결된 기기 초기화</button>
       <button id="bRotate">새 주소로 다시 발급</button>
@@ -422,9 +431,41 @@ function openEdit(l){
   $('manage').hidden=!l;$('noTok').hidden=!(l&&!l.tok);
   if(l&&l.tok&&!l.revoked)showShare(l.tok,false);
   if(l){$('bRevoke').textContent=l.revoked?'다시 사용':'사용 중지';
-    $('devs').innerHTML=`<div class="muted">연결된 기기 ${l.devices.length}/${l.max_devices}대</div>`+l.devices.map(d=>`<div class="dev"><span>${d.kind==='pwa'?'설치한 앱':'브라우저'} · 처음 ${fmt(d.first_seen)} · 최근 ${fmt(d.last_seen)}</span><button data-d="${d.id}" style="padding:2px 8px">해제</button></div>`).join('')}
+    $('devs').innerHTML=`<div class="muted">연결된 기기 ${l.devices.length}/${l.max_devices}대</div>`+l.devices.map((d,i)=>`<div class="dev"><span>기기 ${i+1} · ${d.kind==='pwa'?'설치한 앱':'브라우저'} · 처음 ${fmt(d.first_seen)} · 최근 ${fmt(d.last_seen)}<span class="adm" data-tot="${d.id}"></span></span><button data-d="${d.id}" style="padding:2px 8px">해제</button></div>`).join('')}
+  if(l)loadUsage(l);else $('usage').innerHTML='';
   const first=[...SEL][0];if(first){const r=REG.find(x=>x.reg===first);if(r)STAB=r.sido}
   renderPicker();show('vEdit');
+}
+// ---- 사용 기록 (관리자): 앱이 화면에 떠 있는 동안 2분마다 받은 신호로 사용 시간 추정 ----
+const dur=m=>{m=Math.round(m);return m<1?'1분 미만':m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')};
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+let USE_ALL=false;
+async function loadUsage(l){const box=$('usage');box.innerHTML='<div class="use"><span class="muted">사용 기록 불러오는 중…</span></div>';
+  let S;try{S=await rpc('admin_link_usage',{p_id:l.id})}catch(e){box.innerHTML='';return}
+  if(CUR!==l)return;USE_ALL=false;renderUsage(l,S||[])}
+function renderUsage(l,S){const box=$('usage');
+  const di={};l.devices.forEach((d,i)=>di[d.id]=i+1);
+  const devName=x=>di[x.dev]?'기기 '+di[x.dev]:'해제된 기기',kindName=x=>x.kind==='pwa'?'앱':'브라우저';
+  // 한 번 사용 = 첫 신호~마지막 신호 + 1분(마지막 신호 뒤 평균 남은 시간)
+  const mins=x=>(new Date(x.e)-new Date(x.s))/6e4+1;
+  const now=Date.now(),day=864e5,sum=f=>S.filter(f).reduce((a,x)=>a+mins(x),0);
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const tot={};S.forEach(x=>tot[x.dev]=(tot[x.dev]||0)+mins(x));
+  document.querySelectorAll('[data-tot]').forEach(e=>{const v=tot[e.dataset.tot];e.textContent=v?' · 총 사용 '+dur(v):''});
+  if(!S.length){box.innerHTML='<div class="use"><h3>사용 기록 <small>관리자만 보임</small></h3><span class="muted">아직 기록이 없습니다. 이 기능을 넣은 뒤(12/17) 지도를 연 것부터 쌓입니다.</span></div>';return}
+  const byDay={};S.forEach(x=>(byDay[dkey(x.s)]=byDay[dkey(x.s)]||[]).push(x));
+  const bars=[];for(let i=13;i>=0;i--){const d=new Date(t0-i*day+day/2),k=dkey(d);bars.push([k,(byDay[k]||[]).reduce((a,x)=>a+mins(x),0)])}
+  const mx=Math.max(...bars.map(b=>b[1]),1);
+  const days=Object.keys(byDay).sort().reverse(),show=USE_ALL?days:days.slice(0,7);
+  const wd=k=>{const d=new Date(k+'T00:00');return (d.getMonth()+1)+'. '+d.getDate()+'.('+'일월화수목금토'[d.getDay()]+')'};
+  box.innerHTML=`<div class="use"><h3>사용 기록 <small>관리자만 보임 · 지도를 화면에 띄워 둔 시간(2분 간격 추정) · 180일 보관</small></h3>
+  <div class="ks"><div><b>${dur(sum(x=>new Date(x.s)>=t0))}</b><span>오늘</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<7*day))}</b><span>최근 7일</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<30*day))}</b><span>최근 30일</span></div><div><b>${dur(sum(()=>true))}</b><span>전체 (${S.length}번)</span></div></div>
+  <div class="ch" aria-label="최근 14일 날짜별 사용 시간">${bars.map(([k,v])=>`<i class="${v?'':'z'}" style="height:${v?Math.max(6,Math.round(v/mx*100)):3}%" title="${wd(k)} ${v?dur(v):'안 씀'}"></i>`).join('')}</div>
+  <div class="cx"><span>${wd(bars[0][0])}</span><span>최근 14일</span><span>오늘</span></div>
+  ${show.map(k=>{const L=byDay[k].slice().sort((a,b)=>new Date(a.s)-new Date(b.s));return `<div class="day"><b><span>${wd(k)}</span><span>${dur(L.reduce((a,x)=>a+mins(x),0))} · ${L.length}번</span></b><ul>${L.map(x=>`<li>${hm(x.s)} ~ ${hm(x.e)} · ${dur(mins(x))} · ${devName(x)}(${kindName(x)})</li>`).join('')}</ul></div>`}).join('')}
+  ${days.length>7&&!USE_ALL?`<button class="sm more" id="useMore">이전 날짜 더 보기 (${days.length-7}일)</button>`:''}</div>`;
+  const b=$('useMore');if(b)b.onclick=()=>{USE_ALL=true;renderUsage(l,S)};
 }
 function renderPicker(){
   $('picker').hidden=$('fAll').checked;
