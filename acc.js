@@ -74,6 +74,12 @@ const ready=(async()=>{
     if((t==='reg'&&!(r in H.regs))||(t==='search'&&!(r in H.search)))await idel(k)}
 })();
 
+// ---- 사용 기록: 화면에 떠 있는 동안 2분마다 신호 (관리자 화면의 사용 시간) ----
+ready.then(()=>{if(!on)return;let sid=null,busy=false;
+  const beat=async()=>{if(busy||document.visibilityState!=='visible')return;busy=true;
+    try{sid=await rpc('edu_beat',{p_token:tok,p_device:dev,p_sid:sid,p_kind:standalone?'pwa':'browser'})}catch(_){}busy=false};
+  beat();setInterval(beat,120000);document.addEventListener('visibilitychange',beat)});
+
 async function region(r){
   const c=await iget('reg:'+r);if(c&&c.ver===H.regs[r])return c;
   try{const x=await rpc('edu_region',{p_token:tok,p_device:dev,p_reg:r});if(x)iset('reg:'+r,structuredClone(x));return x}
