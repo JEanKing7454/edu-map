@@ -95,6 +95,22 @@ main.wide{max-width:1180px}
 @media (min-width:900px){.dash{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 .dash .col>.card:last-child{margin-bottom:0}
 .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ch h2{margin:0;flex:1}
+/* 돌아가는 수집기 (v1.41.0) */
+.cstrip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.cs-h{display:flex;align-items:center;gap:8px}.cs-h .nm{font-weight:700;font-size:15px;flex:1;min-width:0}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px 2px 6px;border-radius:99px;white-space:nowrap}
+.st.run{background:#1f7a4d1a;color:var(--ok)}.st.stop{background:#b423181a;color:var(--bad)}.st.wait{background:#e8772e1a;color:#b35514}.st.lost{background:#64707f22;color:var(--muted)}.st.done{background:#12263c14;color:var(--navy)}
+.spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.st .sq{width:10px;height:10px;border-radius:2px;background:currentColor;display:inline-block}
+.st .pz{display:inline-flex;gap:2px}.st .pz i{width:3px;height:11px;background:currentColor;display:block}
+.st .dt{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.cs-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 4px}.cs-main .pct{font-size:26px;font-weight:800;letter-spacing:-.5px}.cs-main .of{font-size:13px;color:var(--muted)}.cs-main .of b{color:var(--ink)}
+.bigbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#2c5a86);border-radius:6px}
+.cstrip.idle .bigbar i,.cstrip.idle .cs-sub .bar i{background:#8a95a3}
+.cs-sub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13px;margin-top:9px}.cs-sub .lab{color:var(--muted)}.cs-sub .bar{margin:0;height:6px;grid-column:1/-1}.cs-sub .bar i{background:#2c5a86}
+.cs-ft{font-size:12px;color:var(--muted);margin-top:7px}
 .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer}
 .lrow:hover{background:#12263c0a}
 .lrow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -211,6 +227,7 @@ input.tg:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
     <div class="kpi"><div class="k">DB 사용량 (무료 500MB)</div><div class="v" id="kDb">…</div><div class="bar"><i id="kDbBar" style="width:0"></i></div></div>
     <div class="kpi"><div class="k">다음 자동 점검</div><div class="v" id="kNext">…</div><div class="s" id="kNextS"></div></div>
   </div>
+  <div class="cstrip" id="coll" hidden aria-live="polite"></div>
   <div class="dash">
     <div class="col">
       <div class="card" id="cmpCard">
@@ -345,7 +362,7 @@ async function boot(){
 async function loadList(){
   LINKS=await rpc('admin_links');renderList();show('vList');
   rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent='?'});
-  kpiLinks();kpiNext();loadDash();
+  kpiLinks();kpiNext();loadDash();loadColl();
   if(location.hash==='#nat'&&window.natOpen)natOpen();
   if(location.hash==='#zl'&&window.zlOpen)zlOpen('');
 }
@@ -367,6 +384,54 @@ function kpiNext(){
   const md=d=>`${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   $('kNext').textContent=md(w);$('kNextS').textContent=`은행사거리 3일마다 · 전국 주간 ${md(n)}`;
 }
+
+// 돌아가는 수집기 (v1.41.0): PC 수집기가 10분마다 올리는 heartbeat → 서버가 5분마다 가져옴 → admin_collector()
+const CS_W=0.4; // 전화번호 검색(s2)은 보통 학원 수의 약 40% → 지역 하나의 일 = 이름 검색 1 + 전화 검색 0.4
+function zFrac(p,C){
+  let m;p=String(p||'');
+  if(m=p.match(/^s1 (\d+) \/ (\d+)/))return Math.min(1,+m[1]/Math.max(1,+m[2]))/(1+CS_W);
+  if(m=p.match(/^phone stage (\d+)/))return C/(C+ +m[1]||1);
+  if(m=p.match(/^s2 (\d+) \/ (\d+)/))return (C+Math.min(+m[1],+m[2]))/(C+ +m[2]||1);
+  if(/^done /.test(p))return 1;
+  return 0;
+}
+function zDone(Z,zone,p){const i=Z.findIndex(z=>z[0]===zone);if(i<0)return null;let s=0;for(let k=0;k<i;k++)s+=Z[k][1];return {i,before:s,f:zFrac(p,Z[i][1]),C:Z[i][1]}}
+let collT=null;
+async function loadColl(){
+  clearTimeout(collT);collT=setTimeout(loadColl,5*60e3);
+  let d;try{d=await rpc('admin_collector')}catch(_){return}
+  const box=$('coll'),hb=d&&d.hb,plan=d&&d.plan;if(!hb||!plan||!plan.zones){box.hidden=true;return}
+  const Z=plan.zones,TOT=Z.reduce((a,z)=>a+z[1],0),now=Date.now()/1e3,age=(now-hb.updated_epoch)/60,last=String(hb.last_line||'');
+  const at=zDone(Z,hb.zone,hb.progress);
+  let st,cls;
+  if(/^(CHAIN_EXIT 0|WATCHDOG_END)/.test(last)){st='<span class="st done">✓ 모두 끝남</span>';cls='idle'}
+  else if(age>30){st='<span class="st lost"><span class="dt"></span>PC 연락 없음</span>';cls='idle'}
+  else if(!hb.chain_alive&&/^STOPPED_BLOCK/.test(last)){st='<span class="st wait"><span class="pz"><i></i><i></i></span>네이버 차단 · 60분 쉬는 중</span>';cls='idle'}
+  else if(!hb.chain_alive||hb.log_age_min>=45){st='<span class="st stop"><span class="sq"></span>멈춤</span>';cls='idle'}
+  else{st='<span class="st run"><span class="spin" aria-hidden="true"></span>돌아가는 중</span>';cls=''}
+  const nf=n=>Math.round(n).toLocaleString('ko-KR'),zn=z=>esc(String(z).replace(/ 학원가 밖$/,''));
+  let main='',sub='',eta='';
+  if(at){
+    const done=/^(CHAIN_EXIT 0|WATCHDOG_END)/.test(last)?TOT:at.before+at.f*at.C,pc=done/TOT*100;
+    main=`<div class="cs-main"><span class="pct">${pc.toFixed(1)}%</span><span class="of">학원 <b>${nf(done)}</b> / ${nf(TOT)}곳 · 지역 ${at.i} / ${Z.length}</span></div><div class="bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc.toFixed(1)}"><i style="width:${pc.toFixed(1)}%"></i></div>`;
+    let m,what='준비';const p=String(hb.progress||'');
+    if(m=p.match(/^s1 (\d+) \/ (\d+)/))what=`이름 검색 ${nf(+m[1])} / ${nf(+m[2])}곳`;
+    else if(m=p.match(/^s2 (\d+) \/ (\d+)/))what=`전화번호 검색 ${nf(+m[1])} / ${nf(+m[2])}곳`;
+    else if(/^phone stage/.test(p))what='전화번호 검색 준비';else if(/^done /.test(p))what='마무리 중';
+    const zp=Math.round(at.f*100);
+    sub=`<div class="cs-sub"><span class="lab">지금</span><span><b>${zn(hb.zone)}</b> (학원가 밖) ${what}</span><b>${zp}%</b><div class="bar"><i style="width:${zp}%"></i></div></div>`;
+    // 끝나는 때 예상: 최근 48시간 기록의 진행 속도
+    const H=(d.hist||[]).filter(x=>x.e>=hb.updated_epoch-48*3600),h0=H[0];
+    if(h0&&hb.updated_epoch-h0.e>=3*3600){const a0=zDone(Z,h0.z,h0.p);if(a0){const d0=a0.before+a0.f*a0.C,rate=(done-d0)/((hb.updated_epoch-h0.e)/86400);
+      if(rate>0&&done<TOT){const end=new Date((hb.updated_epoch+(TOT-done)/rate*86400)*1e3);eta=` · 최근 하루 약 ${nf(Math.round(rate/100)*100)}곳 → 끝나는 때 약 ${end.getMonth()+1}/${end.getDate()}`}}}
+    const nx=Z.slice(at.i+1,at.i+3).map(z=>zn(z[0]));if(nx.length)eta=` · 다음 지역 ${nx.join(' → ')}`+eta;
+  }else main=`<div class="cs-main"><span class="of">${esc(hb.zone||'')} · ${esc(hb.progress||'')}</span></div>`;
+  const ut=new Date(hb.updated_epoch*1e3),hm=`${String(ut.getHours()).padStart(2,'0')}:${String(ut.getMinutes()).padStart(2,'0')}`,ag=age<1?'방금':age<90?Math.round(age)+'분 전':Math.round(age/60)+'시간 전';
+  box.className='cstrip'+(cls?' '+cls:'');
+  box.innerHTML=`<div class="cs-h"><span class="nm">${esc(plan.name||'수집기')}</span>${st}</div>${main}${sub}<div class="cs-ft">마지막 확인 ${hm} (${ag})${eta}</div>`;
+  box.hidden=false;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('coll').hidden)loadColl()});
 const NM={new:'신규',gone:'목록에서 빠짐',rename:'이름 변경',move:'이전',tel:'전화',fee:'교습비',staff:'강사 명단',back:'재등록',new_nogeo:'신규(좌표 없음)'};
 async function loadDash(){
   let d;try{d=await rpc('admin_dash')}catch(e){const t='서버 준비 전입니다 (SQL 한 번 실행 필요).';['wBody','nBody','fBody'].forEach(i=>$(i).textContent=t);return}
