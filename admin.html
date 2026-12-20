@@ -263,6 +263,10 @@ input.tg.s{width:50px;height:26px;border-radius:13px}input.tg.s::before{width:20
 .pill.on::before,.pill:has(input:checked)::before{background-color:var(--navy);border-color:var(--navy);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .pill.on small,.pill:has(input:checked) small{color:var(--muted)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .pill:has(input:checked){background:#ffffff14;border-color:#e6eaf0;color:#fff}}
+#scBody .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#scBody .tiles div{background:var(--bg,#f6f8fb);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--muted)}#scBody .tiles b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+#scBody table{width:100%;border-collapse:collapse;font-size:13px}#scBody th,#scBody td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}#scBody th{font-size:12px;color:var(--muted);font-weight:600}#scBody td.n,#scBody th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scBody tr.r{cursor:pointer}#scBody tr.r.op td{background:#fafbfd}#scBody .nm{font-size:12px;padding:2px 4px 8px 16px;color:var(--ink)}#scBody .in{color:#1f7a4d;font-weight:700}#scBody .out{color:#b42318;font-weight:700}
+@media (max-width:560px){#scBody .tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -309,6 +313,13 @@ input.tg.s{width:50px;height:26px;border-radius:13px}input.tg.s::before{width:20
       </div>
     </div>
     <div class="col">
+      <div class="card" id="scCard">
+        <div class="ch"><h2>강사 변동 (월간)</h2><span class="muted">관리자 전용</span></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><select id="scReg" aria-label="지역" style="flex:1;min-width:140px"></select><select id="scYm" aria-label="달"></select></div>
+        <input type="text" id="scQ" placeholder="학원명 검색" aria-label="학원명 검색" style="margin:6px 0" autocomplete="off">
+        <div id="scBody" class="muted">불러오는 중…</div>
+        <p class="muted" style="font-size:11.5px;margin:8px 0 0">변동 많은 순 · 줄을 누르면 이름이 펼쳐집니다 · 학원 간 이동은 자동으로 연결하지 않습니다 · 이름 변동은 최근 3개월만 보관 · (퇴사?)는 등록 누락일 수도 있습니다</p>
+      </div>
       <div class="card">
         <div class="ch"><h2>은행사거리 3일 점검</h2><span class="muted" id="wDate"></span></div>
         <div id="wBody" class="muted">불러오는 중…</div>
@@ -425,8 +436,31 @@ async function boot(){
   REG=await rpc('admin_regions');BY={};for(const r of REG)(BY[r.sido]??={})[r.office]=(BY[r.sido][r.office]||[]).concat(r.reg);
   await loadList();
 }
+
+/* 강사 월간 변동: admin_staff(지역) 의 각 학원 c=[[월,전월,이번,입사,퇴사?,크게변동]] (diff_staff.py) */
+const SCC={};let SCOPEN=new Set;
+function scInit(){const sel=$('scReg');if(!sel||sel.options.length)return;
+  sel.innerHTML=REG.map(r=>`<option value="${esc(r.reg)}">${esc(r.sido)} · ${esc(r.reg)}</option>`).join('');
+  let last='';try{last=localStorage.getItem('scReg')||''}catch(_){}
+  sel.value=REG.some(r=>r.reg===last)?last:(REG.some(r=>r.reg==='노원구')?'노원구':REG[0].reg);
+  sel.onchange=()=>{try{localStorage.setItem('scReg',sel.value)}catch(_){}SCOPEN=new Set;scLoad()};$('scYm').onchange=scRender;$('scQ').oninput=scRender;scLoad()}
+async function scLoad(){const g=$('scReg').value;$('scBody').textContent='불러오는 중…';
+  try{if(!SCC[g])SCC[g]=await rpc('admin_staff',{p_reg:g})||{}}catch(e){$('scBody').textContent='불러오지 못했습니다';return}
+  const ms=[...new Set(Object.values(SCC[g]).flatMap(e=>(e.c||[]).map(x=>x[0])))].sort().reverse();
+  $('scYm').innerHTML=ms.length?ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}">${y}년 ${+mm}월 갱신분${m==='2026-12'?' (12/4 첫 수집 대비)':' (전월 대비)'}</option>`}).join(''):'<option value="">기록 없음</option>';scRender()}
+function scRender(){const g=$('scReg').value,ym=$('scYm').value,q=$('scQ').value.trim(),D=SCC[g]||{};const box=$('scBody');
+  if(!ym){box.innerHTML='<span class="muted">이 지역은 아직 변동 기록이 없습니다.</span>';return}
+  let tot=0,pin=0,pout=0;const rows=[];
+  for(const [id,e] of Object.entries(D)){tot+=(e.s||[]).length;const x=(e.c||[]).find(v=>v[0]===ym);if(!x)continue;
+    const ni=Array.isArray(x[3])?x[3].length:x[3],no=Array.isArray(x[4])?x[4].length:x[4];pin+=ni;pout+=no;rows.push({id,e,x,ni,no})}
+  rows.sort((a,b)=>b.x[5]-a.x[5]||(b.ni+b.no)-(a.ni+a.no)||a.e.n.localeCompare(b.e.n));
+  const prev=tot-pin+pout,F=q?rows.filter(r=>r.e.n.includes(q)):rows,L=F.slice(0,300);
+  const nm=l=>l.map(([k,n])=>esc(n)+(k==='강사'?'':` <small>(${esc(k)})</small>`)).join(', ');
+  box.innerHTML=`<div class="tiles"><div>강사 합계<b>${prev.toLocaleString()} → ${tot.toLocaleString()}</b></div><div>입사<b class="in">${pin.toLocaleString()}명</b></div><div>퇴사?<b class="out">${pout.toLocaleString()}명</b></div><div>변동 있는 학원<b>${rows.length.toLocaleString()}곳</b></div></div>`+
+  (L.length?`<table><tr><th>학원</th><th>구분</th><th class="n">강사(전월→이번)</th><th class="n">입사</th><th class="n">퇴사?</th><th class="n">변동률</th></tr>${L.map(r=>{const op=SCOPEN.has(r.id);return `<tr class="r${op?' op':''}" data-id="${esc(r.id)}"><td>${op?'▾':'▸'} ${esc(r.e.n)}</td><td>${esc(r.e.k||'')}</td><td class="n">${r.x[1]} → ${r.x[2]}</td><td class="n in">${r.ni}</td><td class="n out">${r.no}</td><td class="n">${r.x[5]?'명단 크게 변동':Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100)+'%'}</td></tr>`+(op?`<tr><td colspan="6" class="nm">${r.x[5]?'절반 이상 바뀌어 이름은 따로 남기지 않았습니다. 지도 정보창의 강사명단에서 지금 명단을 볼 수 있습니다.':[r.ni?`<span class="in">(입사)</span> ${nm(r.x[3])}`:'',r.no?`<span class="out">(퇴사?)</span> ${nm(r.x[4])}`:''].filter(Boolean).join(' &nbsp; ')}</td></tr>`:'')}).join('')}</table>${F.length>L.length?`<p class="muted" style="font-size:12px">위 ${L.length}곳만 보입니다 (전체 ${F.length}곳). 학원명으로 찾아 주세요.</p>`:''}`:'<span class="muted">맞는 학원이 없습니다.</span>');
+  box.querySelectorAll('tr.r').forEach(tr=>tr.onclick=()=>{const id=tr.dataset.id;SCOPEN.has(id)?SCOPEN.delete(id):SCOPEN.add(id);scRender()})}
 async function loadList(){
-  LINKS=await rpc('admin_links');renderList();show('vList');
+  LINKS=await rpc('admin_links');renderList();show('vList');scInit();
   rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent='?'});
   kpiLinks();kpiNext();loadDash();loadColl();
   if(location.hash==='#nat'&&window.natOpen)natOpen();
