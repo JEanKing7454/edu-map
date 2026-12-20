@@ -199,6 +199,70 @@ input.tg:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
 .danger-zone{margin-top:14px;padding-top:12px;border-top:1px dashed #b4231855;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (max-width:480px){.kpi .v{font-size:19px}.card{padding:14px}.actbar{margin:14px -14px -14px;padding-left:14px;padding-right:14px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* v1.42.0 관리 칸·지역 선택·스위치 다듬기 (A안, ui-ux-pro-max) */
+/* 스위치: 켜짐 = 주황 바탕·손잡이 오른쪽·왼쪽에 흰 ON / 꺼짐 = 회색 바탕·손잡이 왼쪽·오른쪽에 OFF / 일부 = 옅은 주황 테두리·"일부" */
+input.tg,.act .sw{appearance:none;-webkit-appearance:none;margin:0;padding:0;border:0;min-height:0!important;max-height:none;box-sizing:border-box;flex:none;width:56px;height:28px;border-radius:14px;background:#dde2e8;position:relative;cursor:pointer;box-shadow:inset 0 0 0 1px #12263c14;transition:background .2s,box-shadow .2s;display:inline-block}
+input.tg::before,.act .sw::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003,0 2px 6px #12263c1a;transition:left .2s cubic-bezier(.3,.7,.4,1)}
+input.tg::after,.act .sw::after{content:'OFF';position:absolute;top:50%;transform:translateY(-50%);right:7px;left:auto;font:800 10px/1 var(--font);letter-spacing:.02em;color:#5b6673}
+input.tg:checked,.act.on .sw{background:var(--accent);box-shadow:none}
+input.tg:checked::before,.act.on .sw::before{left:31px}
+input.tg:checked::after,.act.on .sw::after{content:'ON';left:9px;right:auto;color:#fff}
+input.tg:indeterminate{background:#fde9da;box-shadow:inset 0 0 0 1.5px var(--accent)}
+input.tg:indeterminate::before{left:31px;box-shadow:0 0 0 1.5px var(--accent)}
+input.tg:indeterminate::after{content:'일부';left:6px;right:auto;color:#b35514}
+input.tg.s{width:50px;height:26px;border-radius:13px}input.tg.s::before{width:20px;height:20px}input.tg.s:checked::before,input.tg.s:indeterminate::before{left:27px}input.tg.s::after{right:6px}input.tg.s:checked::after{left:8px}input.tg.s:indeterminate::after{left:5px;font-size:9.5px}
+@media (prefers-reduced-motion:reduce){input.tg,input.tg::before,.act .sw,.act .sw::before{transition:none}}
+/* 관리 칸 */
+.mhd{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mhd h2{margin:0;flex:1}
+.mnote{display:flex;gap:8px;font-size:13px;color:var(--muted);background:var(--bg);border-radius:12px;padding:9px 11px;margin:0 0 4px;line-height:1.55}.mnote svg{flex:none;margin-top:3px}.mnote b{color:var(--ink)}
+.msh{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 2px 8px}
+.slots{display:inline-flex;align-items:center;gap:4px}.slots i{width:16px;height:6px;border-radius:3px;background:var(--line)}.slots i.on{background:var(--navy)}.slots em{font-style:normal;margin-left:4px;font-variant-numeric:tabular-nums}
+#devs .dev{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px;margin-bottom:6px;font-size:14px}
+#devs .dev .ic{width:38px;height:38px;border-radius:11px;background:#12263c0f;color:var(--navy);display:grid;place-items:center;flex:none}
+#devs .dev .tx{flex:1;min-width:0}#devs .dev b{display:block;font-size:14.5px}#devs .dev small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#devs .tot{font-size:12px;font-weight:700;color:#b35514;background:#e8772e17;border-radius:99px;padding:3px 9px;white-space:nowrap}
+#devs .dev button{height:36px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+#devs .dev.empty{border-style:dashed;justify-content:center;color:var(--muted);font-size:13px;padding:9px}
+.use{margin:16px 0 0;border:1px solid #e8772e40;background:linear-gradient(180deg,#e8772e0d,transparent 70%);border-radius:16px;padding:14px}
+.use .t{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;color:#c2410c}.use .t .tag{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px}
+.use .sub{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.use .hero{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.use .hero .big b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.use .hero .big span{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.use .hero .sm{display:flex;flex:1;justify-content:flex-end}.use .hero .sm div{padding:0 12px;border-left:1px solid #e8772e33;text-align:right}.use .hero .sm div:last-child{padding-right:0}.use .hero .sm b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.use .hero .sm span{font-size:11.5px;color:var(--muted)}
+.use .chart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:64px;border-bottom:1px solid #e8772e33;padding-bottom:2px}
+.use .chart i{display:block;border-radius:5px 5px 2px 2px;background:var(--accent);min-height:4px}.use .chart i.z{height:4px;width:4px;border-radius:50%;background:var(--line);justify-self:center}
+.use .chart i.today{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--accent)}
+.use .cx{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;font-size:10.5px;color:var(--muted);text-align:center;margin:4px 0 0;justify-content:initial}.use .cx .we{color:#c2410caa}.use .cx .td{color:#c2410c;font-weight:800;white-space:nowrap}
+.use .day{margin-top:12px;padding:12px 0 0;border-top:1px solid #e8772e26}
+.use .day .h{display:flex;justify-content:space-between;font-weight:700;font-size:14px}.use .day .h span:last-child{color:#c2410c;font-variant-numeric:tabular-nums}
+.use .strip{position:relative;height:10px;border-radius:5px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);margin:8px 0 3px;overflow:hidden}.use .strip i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--accent);min-width:5px}
+.use .sx{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.use .ses{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.use .ses span{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}.use .ses em{font-style:normal;color:var(--muted)}.use .ses .dv{border-style:dashed}
+.acts{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:62px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink)}.act:first-child{border-top:0}
+.act .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#12263c0f;color:var(--navy)}
+.act .tx{flex:1;min-width:0}.act b{display:block;font-size:14.5px}.act small{display:block;font-size:12px;color:var(--muted);line-height:1.45;font-weight:400}
+.act .chev{color:var(--muted);flex:none;opacity:.7}
+.act.arm .ic{background:#ffffff33;color:#fff}.act.arm small,.act.arm .chev{color:#fff}
+.danger-zone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px 10px 14px;border:0;border-radius:14px;background:#b423180a;font-size:12px;color:var(--muted)}
+.danger-zone button{font-weight:700;border-radius:10px;background:var(--card)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .act .ic,:root:not([data-theme="light"]) #devs .dev .ic{background:#ffffff14;color:#e6eaf0}:root:not([data-theme="light"]) .slots i.on{background:#e6eaf0}:root:not([data-theme="light"]) input.tg:not(:checked):not(:indeterminate),:root:not([data-theme="light"]) .act:not(.on) .sw{background:#3a4656}:root:not([data-theme="light"]) input.tg:not(:checked):not(:indeterminate)::after,:root:not([data-theme="light"]) .act:not(.on) .sw::after{color:#c4ccd6}}
+/* 지역 선택 */
+.tabs button.has:not([aria-pressed=true]){border:1px solid #12263c80;color:var(--navy);font-weight:700}
+.tabs button[aria-pressed=true]{font-weight:700;box-shadow:0 4px 12px -6px #12263c99}
+.allrow{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#12263c08;cursor:pointer;color:var(--ink);font-size:14px}
+.allrow .tx{flex:1;min-width:0}.allrow b{font-size:15px}.allrow small{color:var(--muted);font-size:12px;margin-left:6px}
+.offl{display:flex;flex-direction:column;gap:8px}
+.offc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}.offc.has{border-color:#12263c55}
+.offc .top{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:var(--ink);cursor:pointer;font-size:14px}.offc .top b{flex:1;font-size:14.5px}.offc .top small{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.pills{gap:6px}
+.pill{border-radius:10px;padding:6px 12px 6px 9px;gap:7px;color:var(--ink);min-height:36px}
+.pill::before{content:'';flex:none;width:16px;height:16px;box-sizing:border-box;border-radius:5px;border:1.5px solid #b9c1cb;background:var(--card) center/10px no-repeat}
+.pill.on,.pill:has(input:checked){background:#12263c0d;border-color:var(--navy);color:var(--navy);font-weight:700}
+.pill.on::before,.pill:has(input:checked)::before{background-color:var(--navy);border-color:var(--navy);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pill.on small,.pill:has(input:checked) small{color:var(--muted)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .pill:has(input:checked){background:#ffffff14;border-color:#e6eaf0;color:#fff}}
 </style>
 </head>
 <body>
@@ -303,17 +367,17 @@ input.tg:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
   </div>
 
   <div class="card" id="manage" hidden>
-    <h2>관리</h2>
-    <p class="help" id="noTok" hidden>이 링크는 주소를 저장하기 전(12/15 이전)에 만들어서 주소를 다시 볼 수 없습니다. 주소가 필요하면 "새 주소로 다시 발급"을 눌러 주세요.</p>
+    <div class="mhd"><h2>관리</h2><span id="mState"></span></div>
+    <p class="mnote" id="noTok" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg><span>12/15 이전에 만든 링크라 주소를 다시 볼 수 없습니다. 주소가 필요하면 아래 <b>새 주소로 다시 발급</b>을 눌러 주세요.</span></p>
     <div id="devs"></div>
     <div id="usage"></div>
-    <div class="mgrid">
-      <button id="bReset">연결된 기기 초기화</button>
-      <button id="bRotate">새 주소로 다시 발급</button>
-      <button id="bRevoke">사용 중지</button>
+    <div class="msh"><span>링크 조치</span></div>
+    <div class="acts">
+      <button class="act" id="bRevoke" role="switch" aria-checked="true"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><span class="tx"><b data-lbl>이 링크 사용</b><small id="revSub">끄면 바로 막히고, 다시 켜면 그대로 쓸 수 있습니다</small></span><span class="sw" aria-hidden="true"></span></button>
+      <button class="act" id="bReset"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><span class="tx"><b data-lbl>연결된 기기 초기화</b><small>모든 기기를 풀어 줍니다. 새 기기에서 다시 열면 연결됩니다</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="act" id="bRotate"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="tx"><b data-lbl>새 주소로 다시 발급</b><small>예전 주소는 바로 못 쓰고, 연결된 기기도 초기화됩니다</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-    <p class="help">새 주소로 다시 발급하면 예전 주소는 바로 못 쓰고, 연결된 기기도 초기화됩니다.</p>
-    <div class="danger-zone"><span class="help" style="margin:0">삭제하면 되돌릴 수 없습니다.</span><button class="danger" id="bDelete">링크 삭제</button></div>
+    <div class="danger-zone"><span>삭제하면 되돌릴 수 없습니다</span><button class="danger" id="bDelete">링크 삭제</button></div>
   </div>
 </section>
 </main>
@@ -347,6 +411,8 @@ function admFill(l){if(!$('admSub').childElementCount){$('admSub').innerHTML=ADM
 const msg=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Invalid login/i.test(m))return '이메일 또는 비밀번호가 맞지 않습니다.';return m};
 let REG=[],BY={},LINKS=[],CUR=null,SEL=new Set(),STAB='sb';
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+// 짧은 날짜: 12.16(수) 05:56 (올해가 아니면 앞에 연도)
+const sfmt=t=>{if(!t)return '';const d=new Date(t),p=x=>String(x).padStart(2,'0');return (d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'.':'')+(d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+') '+p(d.getHours())+':'+p(d.getMinutes())};
 const fmtD=t=>t?new Date(t).toLocaleDateString('ko-KR'):'';
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
 function show(v){document.querySelector('main').classList.toggle('wide',v==='vList');['vLogin','vWait','vList','vEdit','vNat','vZl'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==v});$('logout').hidden=v==='vLogin';scrollTo(0,0)}
@@ -495,8 +561,13 @@ function openEdit(l){
   $('expNow').textContent='';$('eerr').textContent='';$('shareBox').hidden=true;
   $('manage').hidden=!l;$('noTok').hidden=!(l&&!l.tok);
   if(l&&l.tok&&!l.revoked)showShare(l.tok,false);
-  if(l){$('bRevoke').textContent=l.revoked?'다시 사용':'사용 중지';
-    $('devs').innerHTML=`<div class="muted">연결된 기기 ${l.devices.length}/${l.max_devices}대</div>`+l.devices.map((d,i)=>`<div class="dev"><span>기기 ${i+1} · ${d.kind==='pwa'?'설치한 앱':'브라우저'} · 처음 ${fmt(d.first_seen)} · 최근 ${fmt(d.last_seen)}<span class="adm" data-tot="${d.id}"></span></span><button data-d="${d.id}" style="padding:2px 8px">해제</button></div>`).join('')}
+  if(l){const rb=$('bRevoke');rb.setAttribute('aria-checked',String(!l.revoked));rb.classList.toggle('on',!l.revoked);
+    $('revSub').textContent=l.revoked?'지금 꺼져 있습니다. 켜면 예전 주소 그대로 다시 쓸 수 있습니다':'끄면 바로 막히고, 다시 켜면 그대로 쓸 수 있습니다';
+    $('mState').innerHTML=state(l);
+    const n=l.devices.length,mx=l.max_devices,PH='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg>',PC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+    $('devs').innerHTML=`<div class="msh"><span>연결된 기기</span><span class="slots" aria-label="연결된 기기 ${n}대, 최대 ${mx}대">${Array.from({length:Math.min(mx,10)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<em>${n} / ${mx}대</em></span></div>`
+      +l.devices.map((d,i)=>`<div class="dev"><span class="ic">${d.kind==='pwa'?PH:PC}</span><span class="tx"><b>기기 ${i+1} · ${d.kind==='pwa'?'설치한 앱':'브라우저'}</b><small>처음 ${sfmt(d.first_seen)} · 최근 ${sfmt(d.last_seen)}</small></span><span class="tot" data-tot="${d.id}" hidden></span><button class="sm" data-d="${d.id}">해제</button></div>`).join('')
+      +(n<mx?`<div class="dev empty">빈 자리 ${mx-n}대 · 이 링크를 처음 여는 기기가 자동으로 연결됩니다</div>`:'')}
   if(l)loadUsage(l);else $('usage').innerHTML='';
   const first=[...SEL][0];if(first){const r=REG.find(x=>x.reg===first);if(r)STAB=r.sido}
   renderPicker();show('vEdit');
@@ -506,7 +577,7 @@ const dur=m=>{m=Math.round(m);return m<1?'1분 미만':m<60?m+'분':Math.floor(m
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
 let USE_ALL=false;
-async function loadUsage(l){const box=$('usage');box.innerHTML='<div class="use"><span class="muted">사용 기록 불러오는 중…</span></div>';
+async function loadUsage(l){const box=$('usage');box.innerHTML='<div class="use"><div class="t">사용 기록 <span class="tag">관리자</span></div><span class="muted">불러오는 중…</span></div>';
   let S;try{S=await rpc('admin_link_usage',{p_id:l.id})}catch(e){box.innerHTML='';return}
   if(CUR!==l)return;USE_ALL=false;renderUsage(l,S||[])}
 function renderUsage(l,S){const box=$('usage');
@@ -517,18 +588,26 @@ function renderUsage(l,S){const box=$('usage');
   const now=Date.now(),day=864e5,sum=f=>S.filter(f).reduce((a,x)=>a+mins(x),0);
   const t0=new Date();t0.setHours(0,0,0,0);
   const tot={};S.forEach(x=>tot[x.dev]=(tot[x.dev]||0)+mins(x));
-  document.querySelectorAll('[data-tot]').forEach(e=>{const v=tot[e.dataset.tot];e.textContent=v?' · 총 사용 '+dur(v):''});
-  if(!S.length){box.innerHTML='<div class="use"><h3>사용 기록 <small>관리자만 보임</small></h3><span class="muted">아직 기록이 없습니다. 이 기능을 넣은 뒤(12/17) 지도를 연 것부터 쌓입니다.</span></div>';return}
+  document.querySelectorAll('[data-tot]').forEach(e=>{const v=tot[e.dataset.tot];e.textContent=v?'총 '+dur(v):'';e.hidden=!v});
+  const HEAD=`<div class="t">사용 기록 <span class="tag">관리자</span></div><div class="sub">지도를 화면에 띄워 둔 시간 · 2분 간격 추정 · 180일 보관</div>`;
+  if(!S.length){box.innerHTML=`<div class="use">${HEAD}<span class="muted">아직 기록이 없습니다. 이 기능을 넣은 뒤(12/17) 지도를 연 것부터 쌓입니다.</span></div>`;return}
   const byDay={};S.forEach(x=>(byDay[dkey(x.s)]=byDay[dkey(x.s)]||[]).push(x));
-  const bars=[];for(let i=13;i>=0;i--){const d=new Date(t0-i*day+day/2),k=dkey(d);bars.push([k,(byDay[k]||[]).reduce((a,x)=>a+mins(x),0)])}
+  const bars=[];for(let i=13;i>=0;i--){const d=new Date(t0-i*day+day/2),k=dkey(d);bars.push([k,(byDay[k]||[]).reduce((a,x)=>a+mins(x),0),d])}
   const mx=Math.max(...bars.map(b=>b[1]),1);
   const days=Object.keys(byDay).sort().reverse(),show=USE_ALL?days:days.slice(0,7);
-  const wd=k=>{const d=new Date(k+'T00:00');return (d.getMonth()+1)+'. '+d.getDate()+'.('+'일월화수목금토'[d.getDay()]+')'};
-  box.innerHTML=`<div class="use"><h3>사용 기록 <small>관리자만 보임 · 지도를 화면에 띄워 둔 시간(2분 간격 추정) · 180일 보관</small></h3>
-  <div class="ks"><div><b>${dur(sum(x=>new Date(x.s)>=t0))}</b><span>오늘</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<7*day))}</b><span>최근 7일</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<30*day))}</b><span>최근 30일</span></div><div><b>${dur(sum(()=>true))}</b><span>전체 (${S.length}번)</span></div></div>
-  <div class="ch" aria-label="최근 14일 날짜별 사용 시간">${bars.map(([k,v])=>`<i class="${v?'':'z'}" style="height:${v?Math.max(6,Math.round(v/mx*100)):3}%" title="${wd(k)} ${v?dur(v):'안 씀'}"></i>`).join('')}</div>
-  <div class="cx"><span>${wd(bars[0][0])}</span><span>최근 14일</span><span>오늘</span></div>
-  ${show.map(k=>{const L=byDay[k].slice().sort((a,b)=>new Date(a.s)-new Date(b.s));return `<div class="day"><b><span>${wd(k)}</span><span>${dur(L.reduce((a,x)=>a+mins(x),0))} · ${L.length}번</span></b><ul>${L.map(x=>`<li>${hm(x.s)} ~ ${hm(x.e)} · ${dur(mins(x))} · ${devName(x)}(${kindName(x)})</li>`).join('')}</ul></div>`}).join('')}
+  const wd=k=>{const d=new Date(k+'T00:00');return (d.getMonth()+1)+'. '+d.getDate()+'. ('+'일월화수목금토'[d.getDay()]+')'};
+  const p2=x=>String(x).padStart(2,'0'),hh=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+  const mod=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+  const dayHtml=k=>{const L=byDay[k].slice().sort((a,b)=>new Date(a.s)-new Date(b.s));const devs=[...new Set(L.map(x=>devName(x)+'('+kindName(x)+')'))],one=devs.length===1;
+    return `<div class="day"><div class="h"><span>${wd(k)}</span><span>${dur(L.reduce((a,x)=>a+mins(x),0))} · ${L.length}번</span></div>
+    <div class="strip" aria-hidden="true">${L.map(x=>{const st=mod(x.s),ln=Math.max(mins(x),1);return `<i style="left:${(st/1440*100).toFixed(2)}%;width:${Math.min(ln/1440*100,100-st/1440*100).toFixed(2)}%"></i>`}).join('')}</div>
+    <div class="sx" aria-hidden="true"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+    <div class="ses">${L.map(x=>`<span title="${hm(x.s)} ~ ${hm(x.e)}">${hh(x.s)}${hh(x.e)!==hh(x.s)?'–'+hh(x.e):''} <em>· ${dur(mins(x))}${one?'':' · '+devName(x)+'('+kindName(x)+')'}</em></span>`).join('')}${one?`<span class="dv"><em>모두 ${devs[0]}</em></span>`:''}</div></div>`};
+  box.innerHTML=`<div class="use">${HEAD}
+  <div class="hero"><div class="big"><b>${dur(sum(()=>true))}</b><span>전체 · ${S.length}번 사용</span></div><div class="sm"><div><b>${dur(sum(x=>new Date(x.s)>=t0))}</b><span>오늘</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<7*day))}</b><span>7일</span></div><div><b>${dur(sum(x=>now-new Date(x.s)<30*day))}</b><span>30일</span></div></div></div>
+  <div class="chart" role="img" aria-label="최근 14일 날짜별 사용 시간">${bars.map(([k,v],i)=>`<i class="${v?'':'z'}${i===13?' today':''}" style="${v?`height:${Math.max(8,Math.round(v/mx*100))}%`:''}" title="${wd(k)} ${v?dur(v):'안 씀'}"></i>`).join('')}</div>
+  <div class="cx" aria-hidden="true">${bars.map(([k,v,d],i)=>`<span class="${i===13?'td':(d.getDay()%6===0?'we':'')}">${i===13?'오늘':d.getDate()}</span>`).join('')}</div>
+  ${show.map(dayHtml).join('')}
   ${days.length>7&&!USE_ALL?`<button class="sm more" id="useMore">이전 날짜 더 보기 (${days.length-7}일)</button>`:''}</div>`;
   const b=$('useMore');if(b)b.onclick=()=>{USE_ALL=true;renderUsage(l,S)};
 }
@@ -538,14 +617,16 @@ function renderPicker(){
   const offs=Object.entries(BY[STAB]||{});const all=offs.flatMap(o=>o[1]);
   const allOn=all.every(r=>SEL.has(r)),allSome=!allOn&&all.some(r=>SEL.has(r));
   const pill=(attr,on,txt,sub,cls='',ttl='')=>`<label class="pill ${cls} ${on?'on':''}"${ttl?` title="${esc(ttl)}"`:''}><input type="checkbox" ${attr} ${on?'checked':''}><span>${esc(txt)}</span>${sub?`<small>${esc(sub)}</small>`:''}</label>`;
-  let h=`<div class="pk-all">${pill(`data-grp="${esc(all.join('|'))}"`,allOn,SHORT[STAB]+' 전체',all.length+'곳','sall'+(allSome?' part':''))}</div>`;
+  const nOn=all.filter(r=>SEL.has(r)).length;
+  const sw=(attr,on,some,lab,cls='')=>`<input type="checkbox" class="tg${cls}" ${attr} ${on?'checked':''} ${some?'data-part="1"':''} aria-label="${esc(lab)}">`;
+  let h=`<label class="allrow"><span class="tx"><b>${esc(SHORT[STAB])} 전체</b><small>${all.length}곳${nOn?` 중 ${nOn}곳 선택`:''}</small></span>${sw(`data-grp="${esc(all.join('|'))}"`,allOn,allSome,SHORT[STAB]+' 전체 켜고 끄기')}</label>`;
   const multi=offs.filter(o=>o[1].length>1),single=offs.filter(o=>o[1].length===1);
-  if(multi.length){h+='<div class="gh2">교육지원청별 (왼쪽 네모 = 그 지원청 전체, 오른쪽 둥근 버튼 = 구 하나씩)</div><div>';
-    for(const [o,rs] of multi){const on=rs.every(r=>SEL.has(r)),some=!on&&rs.some(r=>SEL.has(r));
-      h+=`<div class="orow">${pill(`data-grp="${esc(rs.join('|'))}"`,on,o.split(':')[1].replace(/교육지원청$/,''),'','ohd'+(some?' part':''),oname(o)+' 전체')}<div class="pills">${rs.map(r=>pill(`data-r="${esc(r)}"`,SEL.has(r),sh(r))).join('')}</div></div>`}
+  if(multi.length){h+='<div class="gh2">교육지원청별 · 스위치 = 그 지원청 전체, 칩 = 구 하나씩</div><div class="offl">';
+    for(const [o,rs] of multi){const k=rs.filter(r=>SEL.has(r)).length,on=k===rs.length,some=k&&!on,nm=o.split(':')[1].replace(/교육지원청$/,'');
+      h+=`<div class="offc${k?' has':''}"><label class="top" title="${esc(oname(o))} 전체"><b>${esc(nm)}<small>${k}/${rs.length}</small></b>${sw(`data-grp="${esc(rs.join('|'))}"`,on,some,oname(o)+' 전체 켜고 끄기',' s')}</label><div class="pills">${rs.map(r=>pill(`data-r="${esc(r)}"`,SEL.has(r),sh(r))).join('')}</div></div>`}
     h+='</div>'}
   if(single.length){h+=`<div class="gh2">${multi.length?'시군구 하나를 맡는 교육지원청':'시군구'}</div><div class="pills">`+single.map(([o,rs])=>pill(`data-r="${esc(rs[0])}"`,SEL.has(rs[0]),sh(rs[0]),'','',sh(rs[0]).replace(/[시군구]$/,'')===o.split(':')[1]?'':oname(o))).join('')+'</div>'}
-  $('offs').innerHTML=h;
+  $('offs').innerHTML=h;$('offs').querySelectorAll('[data-part]').forEach(i=>i.indeterminate=true);
   {const fs=$('fStart'),keep=fs.value||(CUR&&CUR.start)||'';const pool=$('fAll').checked?REG.map(r=>r.reg):[...SEL];
    let h='<option value="">자동 (휴대폰 현재 위치)</option>';for(const sd of ORDER){if(!BY[sd])continue;const rs=Object.values(BY[sd]).flat().filter(r=>pool.includes(r));if(rs.length)h+=`<optgroup label="${esc(SHORT[sd])}">`+rs.map(r=>`<option value="${esc(r)}">${esc(SHORT[sd]+' '+sh(r))}</option>`).join('')+'</optgroup>'}
    fs.innerHTML=h;fs.value=pool.includes(keep)?keep:''}
@@ -588,9 +669,9 @@ $('bCancel').onclick=()=>loadList().catch(e=>alert(msg(e)));
 $('bNew').onclick=()=>openEdit(null);
 async function act(fn,args,okMsg){try{const r=await rpc(fn,args);LINKS=await rpc('admin_links');const l=LINKS.find(x=>x.id===CUR.id);if(l){openEdit(l);if(r&&r.token)showShare(r.token);else if(okMsg)$('eerr').textContent=okMsg}else loadList()}catch(e){$('eerr').textContent=msg(e);$('eerr').scrollIntoView({behavior:'smooth',block:'center'})}}
 // 앱 안 브라우저에서 confirm 창이 안 뜨고 바로 '취소'되는 경우가 있어, 같은 버튼을 4초 안에 한 번 더 누르면 실행
-function twice(b,fn){if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;b.textContent=b.dataset.t;b.classList.remove('arm');fn();return}
-  b.dataset.t=b.textContent;b.textContent='한 번 더 누르면 실행';b.classList.add('arm');
-  b.dataset.arm=setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.t;b.classList.remove('arm')},4000)}
+function twice(b,fn){const L=b.querySelector('[data-lbl]')||b;if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;L.textContent=b.dataset.t;b.classList.remove('arm');fn();return}
+  b.dataset.t=L.textContent;L.textContent='한 번 더 누르면 실행';b.classList.add('arm');
+  b.dataset.arm=setTimeout(()=>{delete b.dataset.arm;L.textContent=b.dataset.t;b.classList.remove('arm')},4000)}
 $('bReset').onclick=e=>twice(e.currentTarget,()=>act('admin_reset_devices',{p_id:CUR.id},'기기를 초기화했습니다.'));
 $('devs').onclick=e=>{const b=e.target.closest('button[data-d]');if(b)twice(b,()=>act('admin_reset_devices',{p_id:CUR.id,p_device:b.dataset.d},'해제했습니다.'))};
 $('bRotate').onclick=e=>twice(e.currentTarget,()=>act('admin_rotate_token',{p_id:CUR.id}));
