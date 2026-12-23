@@ -1,4 +1,4 @@
-// 관리자 '은행사거리 3일 점검 세부 보기' (v1.30.0, 12/16). 대시보드 3일 점검 박스를 누르면 열림.
+// 관리자 '은행사거리 자동 점검 세부 보기' (v1.30.0, 12/16). 대시보드 자동 점검 박스를 누르면 열림.
 // 데이터: Supabase sync_state k='zonelog' ← edu-map-data admin/zonelog.json (watch.py → zonelog.py). 강사 이름 포함 → 관리자 RPC admin_zonelog()로만 읽음.
 (function(){
 const KN={staff:'강사 명단',fee:'교습비',rename:'이름 변경',new:'신규',gone:'목록에서 빠짐',back:'재등록',move:'이전',tel:'전화'};
@@ -21,7 +21,7 @@ const css=document.createElement('style');css.textContent=`
 @media(prefers-color-scheme:dark){#vZl .kb{color:#cfd8e6}}`;document.head.appendChild(css);
 const sec=document.createElement('section');sec.id='vZl';sec.hidden=true;sec.innerHTML=`
 <div class="card"><div class="ch"><button id="zlBack">← 대시보드</button><h2 style="margin-left:6px">은행사거리 변동 누적 명단</h2></div>
-<div class="row" style="align-items:center;gap:8px;margin:0 0 8px"><p class="muted" style="margin:0;flex:1">은행사거리 학원가 경계 안만 · 3일 점검 회차별 들어옴·빠짐·변경 · 강사 이름은 관리자 전용 (전국 목록과 별도)</p><button id="zlX" class="pri" style="padding:5px 10px;font-size:15.5px">엑셀 다운로드</button></div>
+<div class="row" style="align-items:center;gap:8px;margin:0 0 8px"><p class="muted" style="margin:0;flex:1">은행사거리 학원가 경계 안만 · 자동 점검 회차별 들어옴·빠짐·변경 · 강사 이름은 관리자 전용 (전국 목록과 별도)</p><button id="zlX" class="pri" style="padding:5px 10px;font-size:15.5px">엑셀 다운로드</button></div>
 <div class="bar2"><select id="zlD"></select><input type="text" id="zlQ" placeholder="학원 이름 · 강사 이름 검색" autocomplete="off"></div>
 <div class="tabs" id="zlK"></div><div id="zlList" style="margin-top:4px"><p class="muted">불러오는 중…</p></div></div>`;
 document.querySelector('main').appendChild(sec);
