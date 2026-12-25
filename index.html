@@ -14,11 +14,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ui.css?v=200">
-<link rel="stylesheet" href="map.css?v=200">
-<script src="ui.js?v=200"></script>
+<link rel="stylesheet" href="ui.css?v=201">
+<link rel="stylesheet" href="map.css?v=201">
+<script src="ui.js?v=201"></script>
 </head>
 <body>
+<script>UI.splash()</script>
 <nav class="rail" id="rail" aria-label="메뉴">
   <button class="logo ttl" aria-label="A-Atlas EduMap" title="A-Atlas EduMap · 누르면 최신 버전으로 새로고침"></button>
   <!-- 메뉴 단추는 ui.js 의 MAP 목록에서 그림 -->
@@ -52,7 +53,7 @@
 
   <div class="seg zseg" id="fseg" role="group" aria-label="찾기 종류" hidden></div>
   <div class="pv" id="fp" hidden>
-    <div class="sec" data-f="name"><div class="line"><input class="in" id="q" type="search" enterkeyhint="search" placeholder="학원·학교 이름, 전화 끝 4자리" aria-label="이름 또는 전화번호" autocomplete="off"><button class="btn" id="qgo">찾기</button></div><div id="qact" style="margin-top:8px" hidden><button class="btn wide" id="qshow"></button></div><div id="results" class="res" style="margin-top:8px"></div></div>
+    <div class="sec" data-f="name"><div class="line"><input class="in" id="q" type="search" enterkeyhint="search" placeholder="이름, 전화 끝 4자리" aria-label="이름 또는 전화번호" autocomplete="off"><button class="btn" id="qgo">찾기</button></div><div id="qact" style="margin-top:8px" hidden><button class="btn wide" id="qshow"></button></div><div id="results" class="res" style="margin-top:8px"></div></div>
     <div class="sec" data-f="staff" hidden><div class="line"><input class="in" id="sq" type="search" enterkeyhint="search" placeholder="강사 이름 (예: 홍길동, 국어)" aria-label="강사 이름과 과목" autocomplete="off"><button class="btn" id="sqgo">찾기</button></div><div id="sres" class="res" style="margin-top:8px"></div></div>
     <div class="sec" data-f="gone" hidden><div id="gres" class="res"></div></div>
     <div class="sec" data-f="fam" hidden><div id="fres" class="res"></div></div>
@@ -78,7 +79,7 @@
 <script>
 (function(){
 const err=document.getElementById('err');
-if(!window.kakao||!kakao.maps){err.style.display='grid';err.textContent='카카오 지도를 불러오지 못했습니다. 이 주소가 카카오 앱의 사이트 도메인에 등록되어 있는지 확인해 주세요.';return}
+if(!window.kakao||!kakao.maps){UI.open();err.style.display='grid';err.textContent='카카오 지도를 불러오지 못했습니다. 이 주소가 카카오 앱의 사이트 도메인에 등록되어 있는지 확인해 주세요.';return}
 kakao.maps.load(()=>ACC.ready.then(init));
 function init(){
 const map=new kakao.maps.Map(document.getElementById('map'),{center:new kakao.maps.LatLng(36.82,128.62),level:6});
@@ -232,7 +233,7 @@ function fmList(){const out=document.getElementById('fres');out.innerHTML='';
 // 관리자 단추: rpt.js(A4 리포트)가 OWN에 끼워 넣음
 const OWN=[];
 function acaFoot(r){const o=r.of,nis=o&&o.src==='나이스',[y,m]=String(o&&o.d||'').split('.');
- const st=nis&&o.id&&r.__r&&admCan('staff')?`<button type="button" class="btn own stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">강사 명단</button>`:'',b=st+OWN.map(f=>f(r)).join(''),s=o&&o.c&&o.c.length&&y?`<small>${nis?'나이스':'교육지원청'} ${esc(y)}년 ${+m}월</small>`:'';
+ const st=nis&&o.id&&r.__r&&admCan('staff')?`<button type="button" class="btn own stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">${UI.ic('admin',16)}강사 명단</button>`:'',b=st+OWN.map(f=>f(r)).join(''),s=o&&o.c&&o.c.length&&y?`<small>${nis?'나이스':'교육지원청'} ${esc(y)}년 ${+m}월</small>`:'';
  return b||s?`<div class="pf">${b}${s}</div><div class="stl"></div>`:''}
 function acaDetail(r,sub){return `${r.gone?`<p class="tag r" style="margin-bottom:8px">폐업 추정 · ${goneD(r.gone)} 나이스 목록에서 빠짐</p>`:''}<dl class="kv"><dt>주소</dt><dd>${adr(r.a)}</dd><dt>분야</dt><dd>${fTxt(r)}</dd>${telRow(r.tel)}${tchRow(r)}${lkHtml(r)}${fmHtml(r)}</dl>${feeBlock(r)}${acaFoot(r)}`}
 function popAca(r){return head(KP2[r.k]||'a',esc(r.k)+(fShort(r)?' · '+esc(fShort(r)):''),esc(r.n),r.fm&&r.fm.length&&admCan('fam')?'<span class="tag o">같은 계열</span>':'')+navLink(r)+acaDetail(r)+goLink(r)}
@@ -389,11 +390,11 @@ kakao.maps.event.addListener(map,'click',ev=>{if(!FXM)return;const s=FXM;FXM=nul
 /* 관리자: 설립자·강사 명단 (나이스 공개 자료, 관리자만 서버에서 받음 · 기기에 저장 안 함) */
 async function admRpc(fn,args){if(!admTok()&&admLink())return ACC.view(fn,args);const t=await admFresh();if(!t)throw new Error('login');const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(m||r.status)}const tx=await r.text();return tx?JSON.parse(tx):null}
 const STC={};
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('.pf').nextElementSibling;if(box.innerHTML){box.innerHTML='';b.textContent='강사 명단';return}b.textContent='명단 닫기';box.textContent='불러오는 중…';
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('.pf').nextElementSibling;if(box.innerHTML){box.innerHTML='';b.lastChild.data='강사 명단';return}b.lastChild.data='명단 닫기';box.textContent='불러오는 중…';
  try{const rg=b.dataset.r;if(!STC[rg])STC[rg]=await admRpc('admin_staff',{p_reg:rg})||{};const it=STC[rg][b.dataset.id];const l=it&&it.s||[];
   const grp={};l.forEach(([k,n])=>(grp[k]=grp[k]||[]).push(n));const ks=Object.keys(grp).sort((x,y)=>(x==='강사')-(y==='강사'));
   box.innerHTML=l.length?ks.map(k=>`<small>${esc(k)} ${grp[k].length}명</small><div class="g">${grp[k].map(n=>`<span title="${esc(n)}">${esc(n)}</span>`).join('')}</div>`).join('')+stChg(it):'<small>명단이 아직 없습니다.</small>'}
- catch(err){box.innerHTML='<span class="err">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요.':err.message==='not_admin'?'관리자 계정이 아닙니다.':'명단을 불러오지 못했습니다. 단추를 다시 눌러 주세요.')+'</span>';b.textContent='강사 명단'}
+ catch(err){box.innerHTML='<span class="err">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요.':err.message==='not_admin'?'관리자 계정이 아닙니다.':'명단을 불러오지 못했습니다. 단추를 다시 눌러 주세요.')+'</span>';b.lastChild.data='강사 명단'}
  box.scrollIntoView({block:'nearest'})},true);
 function goneD(v){const m=typeof v==='string'&&v.match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:'2026년 12월'}
 function goneList(){const out=document.getElementById('gres');out.innerHTML='';const rs=new Set([...layers.aca,...layers.kyo,...layers.sch].map(o=>o.rec.__r));const L=[...rs].flatMap(r=>DATA[r]&&DATA[r].gone||[]).filter(r=>r.ll).sort((a,b)=>(a.__r||'').localeCompare(b.__r||'','ko')||a.n.localeCompare(b.n,'ko'));const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역에서 나이스 공개 목록에서 빠진 곳 ${L.length}곳 (${goneD(L.map(x=>x.gone).filter(v=>typeof v==='string').sort().pop()||1)} 확인). 휴원일 수도 있습니다.`:'지금 지역에는 공개 목록에서 빠진 곳이 없습니다.';out.appendChild(h);
@@ -408,9 +409,9 @@ async function staffSearch(){const sq=document.getElementById('sq'),out=document
  st.slice(0,100).forEach(p=>{const b=itBtn(p.k==='교습소'?'k':'a',p.name,[p.role+' · '+p.n,rlabel(p.reg),p.c&&p.c.length?`신고 과정: ${p.c.slice(0,3).join(', ')}${p.c.length>3?` 외 ${p.c.length-3}개`:''}`:'']);b.onclick=()=>{if(!p.ll)return;map.setLevel(3);map.setCenter(LL(p.ll));openRemote({n:p.n,ll:p.ll,r:p.reg,t:p.k==='교습소'?2:1});mobClose()};out.appendChild(b)})}
 // ---- 찾기: 학원·전화는 누구나, 나머지는 권한이 있는 사람만 ----
 const FT=[['name','학원·전화'],['staff','강사·과목','search'],['gone','폐업 추정','gone'],['fam','같은 계열','fam']];
-let FTAB='name';
+let FTAB='name';const FI={name:'aca',staff:'teach',gone:'gone',fam:'fam'}; // 찾기 단추 아이콘
 function itBtn(p,n,subs){const b=document.createElement('button');b.className='it';b.dataset.n=n;b.innerHTML=`<i class="p ${p}"></i><span>${esc(n)}${subs.filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}</span>`;return b}
-function findTab(k){const L=FT.filter(f=>!f[2]||admCan(f[2]));if(!L.some(f=>f[0]===k))k='name';FTAB=k;const s=document.getElementById('fseg');s.innerHTML=L.map(f=>`<button data-k="${f[0]}" class="${f[2]?'own':''}" aria-pressed="${f[0]===k}">${f[1]}</button>`).join('');s.dataset.n=L.length;
+function findTab(k){const L=FT.filter(f=>!f[2]||admCan(f[2]));if(!L.some(f=>f[0]===k))k='name';FTAB=k;const s=document.getElementById('fseg');s.innerHTML=L.map(f=>`<button data-k="${f[0]}" class="${f[2]?'own':''}" aria-pressed="${f[0]===k}">${UI.ic(FI[f[0]],22)}${f[1]}</button>`).join('');s.dataset.n=L.length;
  document.querySelectorAll('#fp [data-f]').forEach(x=>x.hidden=x.dataset.f!==k);if(k==='gone')goneList();if(k==='fam')fmList();view()}
 document.getElementById('fseg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;findTab(b.dataset.k);try{sessionStorage.setItem('eduFt',FTAB)}catch(_){}const i={name:'q',staff:'sq'}[FTAB];if(i&&!mob())document.getElementById(i).focus()};
 function findName(n){show('find');findTab('name');const q=document.getElementById('q');q.value=n;qInput();document.getElementById('qgo').click()}
@@ -599,7 +600,7 @@ function zBld(z){const s=z.st,Y=[];for(let y=2010;y<=2026;y++)Y.push([y,s.yr[y]|
 <div class="sec"><div class="sh"><h2>개원 연도</h2><small>지금 운영 중인 ${s.yr_n.toLocaleString()}곳</small></div><div class="yrs">${Y.map(([y,n])=>`<i style="height:${n/mx*100}%" title="${y}년 ${n}곳"></i>`).join('')}</div><div class="yax"><span>2010</span><span>2018</span><span>2026</span></div><p class="src">가장 많은 해 ${Y.filter(x=>x[1]===mx).map(x=>x[0]).join('·')}년 ${mx}곳 · 2009년 이전 ${pre.toLocaleString()}곳. 폐원한 곳은 나이스 공개 자료에 없어 빠져 있습니다.</p></div>
 <div class="sec">${UI.why('학원가 경계를 정한 방법','보습·입시 학원·교습소와 독서실(분야 미기재 포함)이 모인 정도로 자동 계산한 초안입니다. 반경 150m 안에 25곳 이상 모인 덩어리 가운데 100곳 이상인 곳이고, 광역시·경기 밖에서 학원가가 없던 시군은 200m·20곳·60곳 이상으로 낮췄습니다. 지도의 옅은 점선은 경계에서 4km 범위이고, 경계 밖 학원은 흐리게 보입니다.').replace('class="why"','class="why" style="margin:0"')}</div>`}
 function showZone(z){CZ=z;const T=ZT.find(t=>t[0]===ZTV)||ZT[0],top=zi.dataset.k===z.name+T[0]?zi.scrollTop:0;
- $i('zseg').innerHTML=ZT.map(t=>`<button data-k="${t[0]}" aria-pressed="${t===T}">${t[1]}</button>`).join('');
+ $i('zseg').innerHTML=ZT.map(t=>`<button data-k="${t[0]}" aria-pressed="${t===T}">${UI.ic({sum:'sum',stu:'cap',tch:'teach',bld:'bld'}[t[0]],22)}${t[1]}</button>`).join('');
  zi.innerHTML=T[2](z);zi.dataset.k=z.name+T[0];view();zi.scrollTop=top;
  zi.querySelectorAll('#zr button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});
  zi.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
@@ -709,7 +710,7 @@ const start=(RQ?'':decodeURIComponent(location.hash.slice(1)))||LASTV||ADMST||DE
 const AUTOLOC=!RQ&&!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
 if(RQ)setTimeout(async()=>{show('find');findTab('name');q.value=RQ;try{await loadIdx()}catch(_){}qInput();const ex=[...res.querySelectorAll('button')].filter(b=>b.dataset.n===RQ);if(ex.length)ex[0].click();else document.getElementById('qgo').click()},1200); // 관리자 페이지에서 넘어옴: 이름이 똑같은 학원을 바로 열고 깜빡임 표시(없으면 검색 버튼과 같이 결과 보기) // 관리자 페이지 '학원 리포트' 검색에서 넘어옴
 (ACC.on()?ACC.zones():fetch('zones.json?v=20261129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
- if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(!TABV)TABV=sr.startsWith('학원가:')?'zone':'reg';if(sr.startsWith('학원가:'))setMode('zone');pick(sr);view();if(AUTOLOC)startByLoc(sr)});
+ if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(!TABV)TABV=sr.startsWith('학원가:')?'zone':'reg';if(sr.startsWith('학원가:'))setMode('zone');pick(sr);PL.catch(()=>{}).finally(UI.open);view();if(AUTOLOC)startByLoc(sr)});
 function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(async p=>{const ll=[p.coords.latitude,p.coords.longitude];const idx=await loadIdx();if(!idx)return;
   let best=null,bd=25e6;const k=Math.cos(ll[0]*Math.PI/180);for(const w of idx.rows){const dy=(w[3]/1e4-ll[0])*111000,dx=(w[4]/1e4-ll[1])*111000*k,d=dx*dx+dy*dy;if(d<bd){bd=d;best=w}}
   if(best){const r=idx.regs[best[2]];if(r&&CUR===sr0&&r!==CUR&&(R2A[r]||GRPS[r]))pick(r)}},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}

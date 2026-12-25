@@ -3,10 +3,12 @@
 --ink:#15233a;--ink2:#4d5d73;--ink3:#66758a;
 --bg:#f5f7fa;--side:#fafbfd;--line:#e4e9f0;--line2:#eef2f6;--edge:#d6dee8;--hover:#f0f4f9;
 --blue:#2456ab;--blue-bg:#edf3fc;--red:#b8323f;--red-bg:#fcf0f1;--amber:#8f5a00;--amber-bg:#fdf6e6;--green:#0f7a63;--green-bg:#eaf7f3;
---owner:#c9580c;
+--owner:#c9580c;--brand:#ed701c; /* 관리자 전용 / 로고 주황 */
 --aca:#c2410c;--kyo:#6d28d9;--sch:#1f6f5c;--bnd:#e6007e; /* 지도 점 색 */
 --h:32px;--r:6px;--rail:72px;
 --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* 화면 아래 여백. 설치한 앱은 폴드처럼 아래쪽 막대에 가려도 값을 0으로 주는 기기가 있어 적어도 16px */
+:root{--sab:env(safe-area-inset-bottom,0px)}@media (display-mode:standalone) and (pointer:coarse){:root{--sab:max(16px,env(safe-area-inset-bottom,0px))}}
 @media (max-width:639px){:root{--rail:62px}}
 @media (max-width:559px){:root{--rail:0px}}
 @media (pointer:coarse){:root{--h:36px}}
@@ -70,12 +72,19 @@ input.ck{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16p
 .err{color:var(--red);font-size:13px}
 
 /* 메뉴 틀: 왼쪽 아이콘 메뉴 / 접은 화면은 아래쪽 */
-.rail{position:fixed;z-index:25;left:0;top:0;bottom:0;width:calc(var(--rail) + env(safe-area-inset-left,0px));padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(8px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--side);border-right:1px solid var(--line)}
+.rail{position:fixed;z-index:25;left:0;top:0;bottom:0;width:calc(var(--rail) + env(safe-area-inset-left,0px));padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(8px + var(--sab)) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--side);border-right:1px solid var(--line)}
 .rail .m{all:unset;box-sizing:border-box;width:calc(100% - 12px);height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font-size:12px;font-weight:550;line-height:15px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .rail .m:hover{background:var(--hover)}.rail .m[aria-current=page]{background:var(--blue-bg);color:var(--blue);font-weight:650}.rail .m.own{color:var(--owner)}.rail .m:focus-visible{outline:2px solid var(--blue)}
 .rail .sp{flex:1}.rail .ver{font-size:12px;line-height:16px;color:var(--ink3);user-select:none}
 .logo{all:unset;flex:none;width:32px;height:32px;border-radius:8px;background:url(icons/icon-192.png) center/cover;cursor:pointer;-webkit-touch-callout:none;touch-action:manipulation}.logo:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.rail .logo{margin-bottom:8px}
 @media (max-width:559px){
-.rail{top:auto;right:0;width:auto;height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);flex-direction:row;gap:0;border-right:0;border-top:1px solid var(--line);background:#fff}
+.rail{top:auto;right:0;width:auto;height:calc(54px + var(--sab));padding:0 0 var(--sab);flex-direction:row;gap:0;border-right:0;border-top:1px solid var(--line);background:#fff}
 .rail .m{flex:1;width:auto;height:54px;border-radius:0}.rail .m[aria-current=page]{background:none}.rail .sp,.rail .ver,.rail .logo{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 돌아가는 표시와 시작 화면 */
+.spin{display:inline-block;flex:none;width:14px;height:14px;border:2px solid #b9cdec;border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
+.splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:#fff;transition:opacity .15s}.splash.off{opacity:0;pointer-events:none}
+.splash .card{width:272px;max-width:100%;padding:26px 16px 20px;border-radius:14px;text-align:center}.splash img{display:block;margin:0 auto 14px;border-radius:11px}.splash h1 b{font-weight:inherit;color:var(--brand)}
+.splash p{display:flex;align-items:center;justify-content:center;gap:2px;min-height:22px;margin:14px 0 12px;font-size:13px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
