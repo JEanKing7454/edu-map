@@ -53,7 +53,7 @@
 
   <div class="seg zseg" id="fseg" role="group" aria-label="찾기 종류" hidden></div>
   <div class="pv" id="fp" hidden>
-    <div class="sec" data-f="name"><div class="line"><input class="in" id="q" type="search" enterkeyhint="search" placeholder="학원·학교 이름, 전화 끝 4자리" aria-label="이름 또는 전화번호" autocomplete="off"><button class="btn" id="qgo">찾기</button></div><div id="qact" style="margin-top:8px" hidden><button class="btn wide" id="qshow"></button></div><div id="results" class="res" style="margin-top:8px"></div></div>
+    <div class="sec" data-f="name"><div class="line"><input class="in" id="q" type="search" enterkeyhint="search" placeholder="이름, 전화 끝 4자리" aria-label="이름 또는 전화번호" autocomplete="off"><button class="btn" id="qgo">찾기</button></div><div id="qact" style="margin-top:8px" hidden><button class="btn wide" id="qshow"></button></div><div id="results" class="res" style="margin-top:8px"></div></div>
     <div class="sec" data-f="staff" hidden><div class="line"><input class="in" id="sq" type="search" enterkeyhint="search" placeholder="강사 이름 (예: 홍길동, 국어)" aria-label="강사 이름과 과목" autocomplete="off"><button class="btn" id="sqgo">찾기</button></div><div id="sres" class="res" style="margin-top:8px"></div></div>
     <div class="sec" data-f="gone" hidden><div id="gres" class="res"></div></div>
     <div class="sec" data-f="fam" hidden><div id="fres" class="res"></div></div>
@@ -409,9 +409,9 @@ async function staffSearch(){const sq=document.getElementById('sq'),out=document
  st.slice(0,100).forEach(p=>{const b=itBtn(p.k==='교습소'?'k':'a',p.name,[p.role+' · '+p.n,rlabel(p.reg),p.c&&p.c.length?`신고 과정: ${p.c.slice(0,3).join(', ')}${p.c.length>3?` 외 ${p.c.length-3}개`:''}`:'']);b.onclick=()=>{if(!p.ll)return;map.setLevel(3);map.setCenter(LL(p.ll));openRemote({n:p.n,ll:p.ll,r:p.reg,t:p.k==='교습소'?2:1});mobClose()};out.appendChild(b)})}
 // ---- 찾기: 학원·전화는 누구나, 나머지는 권한이 있는 사람만 ----
 const FT=[['name','학원·전화'],['staff','강사·과목','search'],['gone','폐업 추정','gone'],['fam','같은 계열','fam']];
-let FTAB='name';
+let FTAB='name';const FI={name:'aca',staff:'teach',gone:'gone',fam:'fam'}; // 찾기 단추 아이콘
 function itBtn(p,n,subs){const b=document.createElement('button');b.className='it';b.dataset.n=n;b.innerHTML=`<i class="p ${p}"></i><span>${esc(n)}${subs.filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}</span>`;return b}
-function findTab(k){const L=FT.filter(f=>!f[2]||admCan(f[2]));if(!L.some(f=>f[0]===k))k='name';FTAB=k;const s=document.getElementById('fseg');s.innerHTML=L.map(f=>`<button data-k="${f[0]}" class="${f[2]?'own':''}" aria-pressed="${f[0]===k}">${f[1]}</button>`).join('');s.dataset.n=L.length;
+function findTab(k){const L=FT.filter(f=>!f[2]||admCan(f[2]));if(!L.some(f=>f[0]===k))k='name';FTAB=k;const s=document.getElementById('fseg');s.innerHTML=L.map(f=>`<button data-k="${f[0]}" class="${f[2]?'own':''}" aria-pressed="${f[0]===k}">${UI.ic(FI[f[0]],22)}${f[1]}</button>`).join('');s.dataset.n=L.length;
  document.querySelectorAll('#fp [data-f]').forEach(x=>x.hidden=x.dataset.f!==k);if(k==='gone')goneList();if(k==='fam')fmList();view()}
 document.getElementById('fseg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;findTab(b.dataset.k);try{sessionStorage.setItem('eduFt',FTAB)}catch(_){}const i={name:'q',staff:'sq'}[FTAB];if(i&&!mob())document.getElementById(i).focus()};
 function findName(n){show('find');findTab('name');const q=document.getElementById('q');q.value=n;qInput();document.getElementById('qgo').click()}
@@ -600,7 +600,7 @@ function zBld(z){const s=z.st,Y=[];for(let y=2010;y<=2026;y++)Y.push([y,s.yr[y]|
 <div class="sec"><div class="sh"><h2>개원 연도</h2><small>지금 운영 중인 ${s.yr_n.toLocaleString()}곳</small></div><div class="yrs">${Y.map(([y,n])=>`<i style="height:${n/mx*100}%" title="${y}년 ${n}곳"></i>`).join('')}</div><div class="yax"><span>2010</span><span>2018</span><span>2026</span></div><p class="src">가장 많은 해 ${Y.filter(x=>x[1]===mx).map(x=>x[0]).join('·')}년 ${mx}곳 · 2009년 이전 ${pre.toLocaleString()}곳. 폐원한 곳은 나이스 공개 자료에 없어 빠져 있습니다.</p></div>
 <div class="sec">${UI.why('학원가 경계를 정한 방법','보습·입시 학원·교습소와 독서실(분야 미기재 포함)이 모인 정도로 자동 계산한 초안입니다. 반경 150m 안에 25곳 이상 모인 덩어리 가운데 100곳 이상인 곳이고, 광역시·경기 밖에서 학원가가 없던 시군은 200m·20곳·60곳 이상으로 낮췄습니다. 지도의 옅은 점선은 경계에서 4km 범위이고, 경계 밖 학원은 흐리게 보입니다.').replace('class="why"','class="why" style="margin:0"')}</div>`}
 function showZone(z){CZ=z;const T=ZT.find(t=>t[0]===ZTV)||ZT[0],top=zi.dataset.k===z.name+T[0]?zi.scrollTop:0;
- $i('zseg').innerHTML=ZT.map(t=>`<button data-k="${t[0]}" aria-pressed="${t===T}">${t[1]}</button>`).join('');
+ $i('zseg').innerHTML=ZT.map(t=>`<button data-k="${t[0]}" aria-pressed="${t===T}">${UI.ic({sum:'sum',stu:'cap',tch:'teach',bld:'bld'}[t[0]],22)}${t[1]}</button>`).join('');
  zi.innerHTML=T[2](z);zi.dataset.k=z.name+T[0];view();zi.scrollTop=top;
  zi.querySelectorAll('#zr button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});
  zi.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
