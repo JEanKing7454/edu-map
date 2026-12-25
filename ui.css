@@ -76,6 +76,8 @@ input.ck{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16p
 .rail{position:fixed;z-index:25;left:0;top:0;bottom:0;width:calc(var(--rail) + env(safe-area-inset-left,0px));padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(8px + var(--sab)) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--side);border-right:1px solid var(--line)}
 .rail .m{all:unset;box-sizing:border-box;width:calc(100% - 12px);height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font-size:12px;font-weight:550;line-height:15px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .rail .m:hover{background:var(--hover)}.rail .m[aria-current=page]{background:var(--blue-bg);color:var(--blue);font-weight:650}.rail .m.own{color:var(--owner)}.rail .m:focus-visible{outline:2px solid var(--blue)}
+/* 손가락: 메뉴 칸 56px, 사이 12px. 가로로 눕혀 높이가 낮으면 사이만 줄임 */
+@media (pointer:coarse) and (min-width:560px){.rail{gap:12px}.rail .m{height:56px}}@media (pointer:coarse) and (min-width:560px) and (max-height:679px){.rail{gap:4px}.rail .m{height:52px}}
 .rail .sp{flex:1}.rail .ver{font-size:12px;line-height:16px;color:var(--ink3);user-select:none}
 .logo{all:unset;flex:none;width:32px;height:32px;border-radius:8px;background:url(icons/icon-192.png) center/cover;cursor:pointer;-webkit-touch-callout:none;touch-action:manipulation}.logo:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.rail .logo{margin-bottom:8px}
 @media (max-width:559px){
