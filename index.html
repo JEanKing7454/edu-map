@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ui.css?v=202">
-<link rel="stylesheet" href="map.css?v=202">
-<script src="ui.js?v=202"></script>
+<link rel="stylesheet" href="ui.css?v=203">
+<link rel="stylesheet" href="map.css?v=203">
+<script src="ui.js?v=203"></script>
 </head>
 <body>
 <script>UI.splash()</script>
@@ -241,7 +241,7 @@ const LKR={'노원구': '202611270438', '강남구': '202611270614', '양천구'
 function mergeLk(d,j){if(j&&j.items){const m=new Map((d.aca||[]).map(x=>[x.n+'|'+x.a,x]));(d.aca||[]).forEach(x=>{if(x.ok&&!m.has(x.ok))m.set(x.ok,x)});for(const e of j.items){const x=m.get(e.n+'|'+e.a);if(x){x.lk=e.lk;x.rb=e.rb;x.al=e.alias}}}return d}
 async function addLk(r,d){if(!LKR[r])return d;try{mergeLk(d,await fetch('links/'+encodeURIComponent(r)+'.json?v='+LKR[r]).then(x=>x.json()))}catch(_){}return d}
 function applyFix(r,d){const F=ACC.fix?ACC.fix():{};(d.sch||[]).forEach(s=>{const f=F[r+'|'+s.n];if(f){if(!s.__o)s.__o=s.ll;s.ll=f;s.__fx=1}});return d}
-function getData(r){return ACC.on()?ACC.region(r).then(x=>{if(!x)throw new Error('no data');return applyFix(r,mergeLk(tagD(r,x.data),x.links))}):fetch('data_'+encodeURIComponent(r)+'.json?v=20261127s',{cache:'no-cache'}).then(x=>x.json()).then(d=>tagD(r,d)).then(d=>addLk(r,d))}
+function getData(r){return ACC.on()?ACC.region(r).then(x=>{if(!x)throw new Error('no data');return applyFix(r,mergeLk(tagD(r,x.data),x.links))}):fetch('data_'+encodeURIComponent(r)+'.json?v=20361127s',{cache:'no-cache'}).then(x=>x.json()).then(d=>tagD(r,d)).then(d=>addLk(r,d))}
 function safeU(u){return /^https?:\/\//.test(u)?u:''}
 function lkHtml(r){if(!r.lk&&!r.rb&&!r.al)return '';const cnt={};const off=(r.lk||[]).filter(l=>safeU(l.u)).map(l=>{cnt[l.t]=(cnt[l.t]||0)+1;return l}).map((l,i,a)=>{const same=a.filter(y=>y.t===l.t);const lab=(LKT[l.t]||'링크')+(same.length>1?(same.indexOf(l)+1):'');return `<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(lab)}</a>`}).join('');
  const rb=(r.rb||[]).filter(safeU);const rel=rb.length?`<details><summary>관련 블로그 글 ${rb.length}건</summary><ul>${rb.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(m\.)?blog\.naver\.com\//,'').replace(/\/(\d+)$/,' · 글 $1'))}</a></li>`).join('')}</ul><small>학원이 아닌 다른 사람이 쓴 글일 수 있습니다.</small></details>`:'';
@@ -612,7 +612,7 @@ function goLink(rec){const r=rec&&rec.__r;if(!r||(r===CUR&&!FQ))return '';return
 function navLink(rec){if(!rec||!rec.ll)return '';const u='https://map.kakao.com/link/to/'+encodeURIComponent(String(rec.n).replace(/,/g,' '))+','+rec.ll[0]+','+rec.ll[1],d=`data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}"`;return `<div class="navs"><a class="btn" href="${u}" target="_blank" rel="noopener">${UI.ic('route')}길찾기</a><button type="button" class="btn rvgo" ${d} title="이 자리 거리 사진 보기">${UI.ic('eye')}로드뷰</button><button type="button" class="btn ptgo" ${d} title="이 자리에서 1·2·4km 안 학생 수 보기">${UI.ic('staff')}주변 학생</button></div>`}
 // 관리자 리포트(rpt.js)에 필요한 것만 밖으로 연결 (이 스크립트는 즉시실행 함수 안이라 전역이 아님)
 window.EDU={addOwn:f=>OWN.push(f),admTok,admView,admCan,admRpc,admFresh,STC,zones:()=>ZONES,REPSEL,repOf,cat,catR,acaAll:()=>{const S=new Set;return Object.values(DATA).flatMap(x=>x&&x.aca||[]).filter(x=>!S.has(x)&&S.add(x))}};if(window.__eduQ)window.__eduQ.forEach(f=>f(window.EDU));
-function loadIdx(){if(!IDXP)IDXP=(ACC.on()?ACC.search():fetch('search_index.json?v=20261128c').then(r=>r.json())).then(j=>{IDX=j;return j}).catch(()=>{IDXP=null;return null});return IDXP}
+function loadIdx(){if(!IDXP)IDXP=(ACC.on()?ACC.search():fetch('search_index.json?v=20361128c').then(r=>r.json())).then(j=>{IDX=j;return j}).catch(()=>{IDXP=null;return null});return IDXP}
 const KT=['학교','학원','교습소'],kOf=k=>k==='sch'?0:k==='aca'?1:2;
 function lkey(n,lat,lng){return n+'|'+Math.round(lat*1e4)+'|'+Math.round(lng*1e4)}
 function qLocal(v){if(!v)return[];const all=[...layers.sch.map(o=>[o,'sch',o.rec.n,'학교 · '+o.rec.s.toLocaleString()+'명']),...layers.aca.map(o=>[o,'aca',o.rec.n,'학원 · '+o.rec.a+' '+(o.rec.f||'')]),...layers.kyo.map(o=>[o,'kyo',o.rec.n,'교습소 · '+o.rec.a+' '+(o.rec.f||'')])];
@@ -709,7 +709,7 @@ const RQ=location.hash.startsWith('#rq=')?decodeURIComponent(location.hash.slice
 const start=(RQ?'':decodeURIComponent(location.hash.slice(1)))||LASTV||ADMST||DEF;
 const AUTOLOC=!RQ&&!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
 if(RQ)setTimeout(async()=>{show('find');findTab('name');q.value=RQ;try{await loadIdx()}catch(_){}qInput();const ex=[...res.querySelectorAll('button')].filter(b=>b.dataset.n===RQ);if(ex.length)ex[0].click();else document.getElementById('qgo').click()},1200); // 관리자 페이지에서 넘어옴: 이름이 똑같은 학원을 바로 열고 깜빡임 표시(없으면 검색 버튼과 같이 결과 보기) // 관리자 페이지 '학원 리포트' 검색에서 넘어옴
-(ACC.on()?ACC.zones():fetch('zones.json?v=20261129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
+(ACC.on()?ACC.zones():fetch('zones.json?v=20361129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
  if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(!TABV)TABV=sr.startsWith('학원가:')?'zone':'reg';if(sr.startsWith('학원가:'))setMode('zone');pick(sr);PL.catch(()=>{}).finally(UI.open);view();if(AUTOLOC)startByLoc(sr)});
 function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(async p=>{const ll=[p.coords.latitude,p.coords.longitude];const idx=await loadIdx();if(!idx)return;
   let best=null,bd=25e6;const k=Math.cos(ll[0]*Math.PI/180);for(const w of idx.rows){const dy=(w[3]/1e4-ll[0])*111000,dx=(w[4]/1e4-ll[1])*111000*k,d=dx*dx+dy*dy;if(d<bd){bd=d;best=w}}
