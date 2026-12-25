@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ui.css?v=221">
-<link rel="stylesheet" href="map.css?v=221">
-<script src="ui.js?v=221"></script>
+<link rel="stylesheet" href="ui.css?v=212">
+<link rel="stylesheet" href="map.css?v=212">
+<script src="ui.js?v=212"></script>
 </head>
 <body>
 <script>UI.splash()</script>
@@ -198,7 +198,7 @@ const FMB={f:'설립자가 상대 명단에 있음·이름 같음',t:'강사 명
 const fmDm=m=>m<30?'같은 건물':m<1000?m+'m':(m/1000).toFixed(1)+'km';
 /* 강사 월간 변동 (diff_staff.py, 관리자 RPC 로만 받음): c=[[월,전월,이번,입사[[구분,이름]],퇴사[[구분,이름]],크게변동]] */
 function stChg(it){const c=it&&it.c;if(!c||!c.length)return '';const nm=l=>l.map(([k,n])=>esc(n)+(k==='강사'?'':`<small>(${esc(k)})</small>`)).join(', ');
- return `<div class="chg"><b>최근 변동</b> <small>전월 명단과 비교, 3개월 보관</small>${c.map(x=>`<div>${+x[0].slice(5)}월: ${x[5]?`<span class="tag r">명단 크게 변동</span> <small>(${x[1]}→${x[2]}명)</small> `:''}${!Array.isArray(x[3])?'':[x[3].length?`<span class="chm ci" role="img" aria-label="입사" title="입사">入</span> ${nm(x[3])}`:'',x[4].length?`<span class="chm co" role="img" aria-label="퇴사" title="퇴사">出</span> ${nm(x[4])}`:''].filter(Boolean).join(' · ')}</div>`).join('')}</div>`}
+ return `<div class="chg"><b>최근 변동</b> <small>전월 명단과 비교, 6개월 보관</small>${c.map(x=>`<div>${+x[0].slice(5)}월: ${x[5]?`<span class="tag r">명단 크게 변동</span> <small>(${x[1]}→${x[2]}명)</small> `:''}${!Array.isArray(x[3])?'':[x[3].length?`<span class="chm ci" role="img" aria-label="입사" title="입사">入</span> ${nm(x[3])}`:'',x[4].length?`<span class="chm co" role="img" aria-label="퇴사" title="퇴사">出</span> ${nm(x[4])}`:''].filter(Boolean).join(' · ')}</div>`).join('')}</div>`}
 async function fmStaff(reg){if(!STC[reg])STC[reg]=await admRpc('admin_staff',{p_reg:reg})||{};return STC[reg]}
 async function fmWhy(idA,regA,nA,idB,regB,nB,b){if(b==='n')return '';
  const [SA,SB]=await Promise.all([fmStaff(regA),fmStaff(regB)]);const N=x=>String(x||'').replace(/\s+/g,''),pl=it=>(it&&it.s||[]).map(([r,n])=>[r,N(n)]).filter(x=>x[1]);
