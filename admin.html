@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ui.css?v=220">
-<link rel="stylesheet" href="admin.css?v=220">
-<script src="ui.js?v=220"></script>
+<link rel="stylesheet" href="admin.css?v=240">
+<script src="ui.js?v=240"></script>
 </head>
 <body class="out">
 <script>UI.splash('관리자')</script>
@@ -102,7 +102,7 @@
   <div class="cb" style="padding-top:12px"><div id="csel"></div><div class="line" style="margin-top:10px"><button class="btn pri" id="cgo" disabled>비교 리포트 열기</button><small id="cmsg"></small></div></div>
 </div></section>
 
-<section id="vFoi" hidden><div class="card" id="foiBody" style="max-width:720px"></div></section>
+<section id="vFoi" hidden><div class="card" id="foiBody" style="max-width:820px"></div></section>
 <section id="vAll" hidden><div class="card men" id="allBody"></div></section>
 </main>
 
@@ -161,7 +161,7 @@ function route(){if(!READY)return;
   if(id==='link'&&(l||r[0]==='new')){view('vEdit','link',l?l.label:'새 링크');openEdit(l)}
   else if(id==='aca'&&r[0]==='zone'){view('vZl',id,name);zlOpen(r[1]||'')}
   else{view(PAGE[id],id,name);
-    if(id==='link')renderList();if(id==='home')renderHome();if(id==='staff')scInit();
+    if(id==='link')renderList();if(id==='home')renderHome();if(id==='staff')scInit();if(id==='foi')FOI.open(r[0]);
     if(id==='aca')natOpen(r[1]||'',r[2]||'')}
   scrollTo(0,y);
 }
@@ -368,10 +368,7 @@ async function loadDash(){
   }
   const f=d.foi;
   if(!f){$('fBody').innerHTML='<p style="color:var(--ink3);font-size:13px">아직 집계 전입니다.</p>';$('foiBody').innerHTML='<p class="empty">아직 집계 전입니다.</p>';return}
-  const pc=f.total?Math.round(f.answered/f.total*100):0,big=`<div class="foi"><span><b>${f.answered}</b> <small>/ ${f.total}곳 회신</small></span><span class="bar"><i style="width:${pc}%"></i></span><small>${pc}%</small></div>`;
-  $('fDate').textContent=f.date?md(f.date)+' 확인':'';$('fBody').innerHTML=big;
-  $('foiBody').innerHTML=`<div class="ch"><h2>회신 현황</h2><div class="g"><small>${f.date?md(f.date)+' 확인':''}</small></div></div><div class="cb">${big}<p style="margin-top:8px;font-size:13px;color:var(--ink2)">${esc(f.note||'')}</p></div>`
-    +(f.recent&&f.recent.length?`<table class="t"><thead><tr><th>최근 회신한 곳</th><th>메모</th></tr></thead><tbody>${f.recent.map(r=>`<tr><td>${esc(r.org)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table>`:'');
+  FOI.draw(f);
 }
 function regSummary(l){
   if(l.all)return '전국';
@@ -527,6 +524,7 @@ $('bSignup').onclick=async()=>{$('lerr').textContent='';if($('pw').value.length<
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-out]'))return;await sb.auth.signOut();location.replace(location.pathname)});
 addEventListener('DOMContentLoaded',()=>boot().catch(e=>{view('vLogin');$('lerr').textContent=msg(e)}));
 </script>
+<script src="foi.js?v=1"></script>
 <script src="cmp.js?v=4"></script>
 <script src="nat.js?v=6"></script>
 <script src="zl.js?v=6"></script>
