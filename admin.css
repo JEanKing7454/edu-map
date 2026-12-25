@@ -10,7 +10,8 @@ main{max-width:1240px;padding:16px 28px 32px}
 .ch{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px}.ch h2{white-space:nowrap}.ch .g{margin-left:auto;display:flex;align-items:center;gap:8px}.ch small{min-width:0}
 .cb{padding:0 16px 14px}.cf{padding:8px 16px 11px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink3)}
 .card .t th:first-child,.card .t td:first-child{padding-left:16px}.card .t th:last-child,.card .t td:last-child{padding-right:16px}
-.sub{display:none}
+/* 개인 링크 목록: 링크 하나는 늘 한 줄. 넘치는 이름과 지역은 …으로 줄임 */
+.lk td{white-space:nowrap}.lk .n{max-width:0;width:38%}.lk .n div{display:flex;align-items:center;gap:5px}.lk .n a{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:650;color:inherit;text-decoration:none}.lk .tag.o{flex:none;gap:2px}.lk td.a{max-width:0;width:62%;overflow:hidden;text-overflow:ellipsis}
 #nBody .t th:not(:first-child),#nBody .t td:not(:first-child){padding-left:5px}#nBody .t th:not(:last-child),#nBody .t td:not(:last-child){padding-right:5px}
 .num{all:unset;cursor:pointer;border-radius:4px}.num:hover{color:var(--blue);text-decoration:underline}.num:focus-visible{outline:2px solid var(--blue)}
 
@@ -49,14 +50,14 @@ main{max-width:1240px;padding:16px 28px 32px}
 .k4{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 16px;padding:0 16px 12px}.k4 small{display:block}.k4 b{font-size:15px;line-height:22px;white-space:nowrap}.k4 b small{display:inline}
 .in-c{color:var(--green)}.out-c{color:var(--red)}
 #scBody td:first-child,#wBody td:first-child{overflow-wrap:anywhere;min-width:84px}#scBody tr.go td:first-child{position:relative;padding-left:34px}
-.nm td{background:#fafbfd;font-size:13px;color:var(--ink2);border-top:0}.t .tri{position:absolute;left:14px;top:9px;color:var(--ink3)}.t tr.op .tri .ic{transform:rotate(90deg)}
+.nm td{background:#fafbfd;font-size:13px;color:var(--ink2);border-top:0}.t .tri{position:absolute;left:14px;top:calc(50% - 7px);color:var(--ink3)}.t tr.op .tri .ic{transform:rotate(90deg)}
 
 /* 링크 수정 */
 .f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line2);align-items:start}.f>b{line-height:var(--h);font-weight:600;white-space:nowrap}.f .line{flex-wrap:wrap}
 #selSum{margin-bottom:10px}#selSum:empty{display:none}
 .rg{display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr);gap:8px 12px;align-items:start;font-size:13px;margin-top:10px}.rg label{display:flex;align-items:center;gap:7px;min-height:28px;font-weight:600;cursor:pointer}.rg .all{grid-column:1/-1}.rg small{font-weight:450}
 input.ck:indeterminate,input.sw:indeterminate{background-color:#9db7de;border-color:#9db7de}input.ck:indeterminate{background-image:linear-gradient(#fff,#fff);background-size:8px 2px;background-position:center;background-repeat:no-repeat}input.sw:indeterminate:after{left:9px}
-@media (pointer:coarse){.rg label{min-height:36px}}
+@media (pointer:coarse){.rg label{min-height:44px}}
 .pm{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:0 16px 6px}.pm label{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line2);line-height:19px;cursor:pointer}.pm label>span{flex:1;min-width:0}.pm b{font-size:13px;font-weight:600}.pm small{display:block}
 .dev{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line2);line-height:19px}.dev>.ic{color:var(--ink3)}.dev .tx{flex:1;min-width:0}.dev b{font-size:13px;font-weight:600}.dev small{display:block}
 .cht{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:40px;margin:0 16px}.cht i{justify-self:center;width:100%;max-width:18px;background:var(--blue);border-radius:2px 2px 0 0;min-height:3px}.cht i.z{background:var(--line)}
@@ -70,11 +71,13 @@ input.ck:indeterminate,input.sw:indeterminate{background-color:#9db7de;border-co
 .men .m2{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-top:1px solid var(--line2);color:var(--ink);text-decoration:none;cursor:pointer;font-weight:550}.men .m2:first-child{border-top:0}.men .m2 .ic{color:var(--ink3)}.men .m2 .ic+.ic{margin-left:auto}
 
 @media (max-width:1099px){.top{padding-left:16px;padding-right:16px}main{padding:12px 16px 28px}#vHome .two,#vEdit .two{grid-template-columns:minmax(0,1fr)}.kp>div{flex-basis:138px;padding:10px 14px}.lgw{display:none}}
-@media (max-width:639px){.hs{display:none!important}.sub{display:block}
+@media (max-width:639px){.hs{display:none!important}@media (min-width:560px){.lk .hs:not(.lgw){display:table-cell!important}}
 .f{grid-template-columns:minmax(0,1fr);gap:4px}.f>b{line-height:22px;font-size:13px}.pm{grid-template-columns:minmax(0,1fr)}.k4{grid-template-columns:1fr 1fr}
 .rg{grid-template-columns:minmax(0,1fr);gap:4px}.rg .chips{margin-bottom:6px}.fl{padding:10px 14px}.fl select.in{flex:1 1 130px}}
-@media (max-width:559px){main{padding:12px 12px 24px}.top{padding-left:14px;padding-right:12px}.pg{max-width:none}}
+@media (max-width:559px){.lk .n{width:54%}.lk td.a{width:46%}main{padding:12px 12px 24px}.top{padding-left:14px;padding-right:12px}.pg{max-width:none}}
 
 #natPrint{display:none}
+/* 손가락: 표 안 숫자·링크·펼치기도 44px */
+@media (pointer:coarse){.t td:has(>.num){padding-top:0;padding-bottom:0}.num{display:inline-block;min-width:36px;line-height:44px}.lg-t .n a{display:inline-block;padding:12px 10px;margin:-12px -6px -12px 0}.lg-t details summary{padding:12px 0;font-size:13px}.lg-t .s,.lg-t .n{position:relative;z-index:1;overflow:visible}.lg-t .s{padding-right:4px!important}@media (max-width:899px){.lg-t tbody tr{padding:14px 16px}.lg-t thead tr{min-height:44px}}.pm label,.pick .hit{min-height:48px}}
 @media print{body{padding:0}body>*:not(#natPrint){display:none!important}#natPrint{display:block;font:10pt/1.4 var(--font);color:#000}#natPrint h1{font-size:14pt;margin:0}#natPrint p{margin:2px 0 8px;color:#555;font-size:9pt}
 #natPrint table{border-collapse:collapse;width:100%}#natPrint th,#natPrint td{border:1px solid #999;padding:3px 5px;vertical-align:top;font-size:9pt;text-align:left}#natPrint th{background:#eee}#natPrint tr{break-inside:avoid}@page{size:A4 landscape;margin:10mm}}
