@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ui.css?v=203">
-<link rel="stylesheet" href="admin.css?v=203">
-<script src="ui.js?v=203"></script>
+<link rel="stylesheet" href="ui.css?v=204">
+<link rel="stylesheet" href="admin.css?v=204">
+<script src="ui.js?v=204"></script>
 </head>
 <body class="out">
 <script>UI.splash('관리자')</script>
@@ -92,7 +92,7 @@
 <section id="vStaff" hidden><div class="card">
   <div class="fl"><select class="in" id="scReg" aria-label="지역"></select><select class="in" id="scYm" aria-label="달"></select><input class="in" type="search" id="scQ" placeholder="학원 이름 찾기" aria-label="학원 이름 찾기" autocomplete="off"></div>
   <div id="scBody"></div>
-  <div class="cf"><details class="why" style="margin:0"><summary><i data-ic="info" data-s="14"></i>숫자 읽는 법</summary><p>변동이 많은 순서이고, 줄을 누르면 이름이 펼쳐집니다. 퇴사?는 등록 누락일 수도 있습니다. 학원 사이 이동은 자동으로 잇지 않으며, 이름은 최근 3개월만 보관합니다.</p></details></div>
+  <div class="cf"><details class="why" style="margin:0"><summary><i data-ic="info" data-s="14"></i>숫자 읽는 법</summary><p>변동이 많은 순서이고, 줄을 누르면 이름이 펼쳐집니다. 퇴사는 등록 누락일 수도 있습니다. 학원 사이 이동은 자동으로 잇지 않으며, 이름은 최근 3개월만 보관합니다.</p></details></div>
 </div></section>
 
 <section id="vCmp" hidden><div class="card" style="max-width:720px">
@@ -188,7 +188,7 @@ async function boot(){
   await loadList();
 }
 
-/* 강사 월간 변동: admin_staff(지역) 의 각 학원 c=[[월,전월,이번,입사,퇴사?,크게변동]] (diff_staff.py) */
+/* 강사 월간 변동: admin_staff(지역) 의 각 학원 c=[[월,전월,이번,입사,퇴사,크게변동]] (diff_staff.py) */
 const SCC={};let SCOPEN=new Set;
 const FAIL=id=>`<p class="empty">불러오지 못했습니다. <button class="txt" id="${id}">다시 열기</button></p>`;
 function scInit(){const sel=$('scReg');if(sel.options.length)return;
@@ -209,8 +209,8 @@ function scRender(){const g=$('scReg').value,ym=$('scYm').value,q=$('scQ').value
   rows.sort((a,b)=>b.x[5]-a.x[5]||(b.ni+b.no)-(a.ni+a.no)||a.e.n.localeCompare(b.e.n));
   const prev=tot-pin+pout,F=q?rows.filter(r=>r.e.n.includes(q)):rows,L=F.slice(0,300);
   const nm=l=>l.map(([k,n])=>esc(n)+(k==='강사'?'':` <small>(${esc(k)})</small>`)).join(', ');
-  box.innerHTML=`<div class="k4"><div><small>강사 합계</small><b>${prev.toLocaleString()} → ${tot.toLocaleString()}</b></div><div><small>입사</small><b class="in-c">${pin.toLocaleString()}명</b></div><div><small>퇴사?</small><b class="out-c">${pout.toLocaleString()}명</b></div><div><small>변동 있는 학원</small><b>${rows.length.toLocaleString()}곳</b></div></div>`+
-  (L.length?`<table class="t"><thead><tr><th>학원</th><th class="hs">구분</th><th class="r">전월 → 이번</th><th class="r">입사</th><th class="r">퇴사?</th><th class="r hs">변동률</th></tr></thead><tbody>${L.map(r=>{const op=SCOPEN.has(r.id);return `<tr class="go${op?' op':''}" data-id="${esc(r.id)}" tabindex="0" aria-expanded="${op}"><td><span class="tri">${UI.ic('next',14)}</span>${esc(r.e.n)}</td><td class="hs">${esc(r.e.k||'')}</td><td class="r">${r.x[1]} → ${r.x[2]}</td><td class="r in-c">${r.ni}</td><td class="r out-c">${r.no}</td><td class="r hs">${r.x[5]?'크게 바뀜':Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100)+'%'}</td></tr>`+(op?`<tr class="nm"><td colspan="6">${r.x[5]?'절반 이상 바뀌어 이름은 따로 남기지 않았습니다. 지도 정보창의 강사 명단에서 지금 명단을 볼 수 있습니다.':[r.ni?`<b class="in-c">입사</b> ${nm(r.x[3])}`:'',r.no?`<b class="out-c">퇴사?</b> ${nm(r.x[4])}`:''].filter(Boolean).join('<br>')}</td></tr>`:'')}).join('')}</tbody></table>${F.length>L.length?`<p class="cf">위 ${L.length}곳만 보입니다 (전체 ${F.length}곳). 학원 이름으로 찾아 주세요.</p>`:''}`:'<p class="empty">맞는 학원이 없습니다.</p>');
+  box.innerHTML=`<div class="k4"><div><small>강사 합계</small><b>${prev.toLocaleString()} → ${tot.toLocaleString()}</b></div><div><small>입사</small><b class="in-c">${pin.toLocaleString()}명</b></div><div><small>퇴사</small><b class="out-c">${pout.toLocaleString()}명</b></div><div><small>변동 있는 학원</small><b>${rows.length.toLocaleString()}곳</b></div></div>`+
+  (L.length?`<table class="t"><thead><tr><th>학원</th><th class="hs">구분</th><th class="r">전월 → 이번</th><th class="r">입사</th><th class="r">퇴사</th><th class="r hs">변동률</th></tr></thead><tbody>${L.map(r=>{const op=SCOPEN.has(r.id);return `<tr class="go${op?' op':''}" data-id="${esc(r.id)}" tabindex="0" aria-expanded="${op}"><td><span class="tri">${UI.ic('next',14)}</span>${esc(r.e.n)}</td><td class="hs">${esc(r.e.k||'')}</td><td class="r">${r.x[1]} → ${r.x[2]}</td><td class="r in-c">${r.ni}</td><td class="r out-c">${r.no}</td><td class="r hs">${r.x[5]?'크게 바뀜':Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100)+'%'}</td></tr>`+(op?`<tr class="nm"><td colspan="6">${!Array.isArray(r.x[3])?'이름을 아직 받지 못했습니다. 잠시 뒤 새로고침해 주세요.':[r.ni?`<b class="in-c">입사</b> ${nm(r.x[3])}`:'',r.no?`<b class="out-c">퇴사</b> ${nm(r.x[4])}`:''].filter(Boolean).join('<br>')}</td></tr>`:'')}).join('')}</tbody></table>${F.length>L.length?`<p class="cf">위 ${L.length}곳만 보입니다 (전체 ${F.length}곳). 학원 이름으로 찾아 주세요.</p>`:''}`:'<p class="empty">맞는 학원이 없습니다.</p>');
   box.querySelectorAll('tr.go').forEach(tr=>{tr.onclick=()=>{const id=tr.dataset.id;SCOPEN.has(id)?SCOPEN.delete(id):SCOPEN.add(id);scRender()};tr.onkeydown=e=>{if(e.key==='Enter'){tr.click()}}})}
 async function loadList(){
   LINKS=await rpc('admin_links');menu();badge();READY=true;route();
@@ -352,7 +352,7 @@ async function loadDash(){
   const d=DASH,w=(d.watch||{})['은행사거리'];
   if(!w)$('wBody').innerHTML='<p class="empty">다음 점검이 끝나면 여기에 나옵니다.</p>';else{
     $('wDate').textContent=md(w.date)+' 기준';
-    // 줄 모양: "교습비 변경 2: 가, 나" / "강사 변동 4: 가: 퇴사? 5, 나: 입사 1" (watch.py, 5곳부터는 '외 N')
+    // 줄 모양: "교습비 변경 2: 가, 나" / "강사 변동 4: 가: 퇴사 5, 나: 입사 1" (watch.py, 5곳부터는 '외 N')
     const R=[];(w.lines||[]).forEach(x=>{const m=String(x).match(/^(.+?) (\d+): (.*?)( 외 \d+)?$/);if(!m){R.push(['',x]);return}
       const P=[];m[3].split(', ').forEach(s=>{if(P.length&&/^(입사|퇴사\??|들어옴|빠짐) /.test(s))P[P.length-1]+=', '+s;else P.push(s)});
       P.forEach(s=>{const i=s.lastIndexOf(': ');R.push(i>0?[s.slice(0,i),s.slice(i+2).replace(/(\d+)(?=,|$)/g,'$1명')]:[s,m[1].replace(/ 변경$/,'')])});if(m[4])R.push(['',m[1]+m[4]+'곳'])});
