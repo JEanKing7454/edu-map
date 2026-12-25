@@ -32,6 +32,11 @@ main{max-width:1240px;padding:16px 28px 32px}
 .fix{margin-top:12px;border-color:#efc9cd}.fix.done{border-color:var(--line)}.fix .cb>*+*{margin-top:8px}.fix ul{margin:0;padding:0;list-style:none;font-size:13px}.fix li{padding:7px 0;border-top:1px solid var(--line2)}.fix li small{display:block;overflow-wrap:anywhere}.fix p{font-size:13px;color:var(--ink2)}.fix .line{flex-wrap:wrap}
 .prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:13px}.prog b{font-size:15px}
 .foi{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.foi b{font-size:17px}
+.fh{cursor:pointer}.fq{display:flex;gap:16px;margin-top:10px}
+/* 정보공개청구 명단: 접은 화면은 최근 두 해만 */
+.fo td:first-child{position:relative}.card .fo td:first-child{padding-left:34px}.fo tr.op td{border-bottom:0}.fo .cap2{display:none}
+.fd{max-width:620px}.fd>*+*{margin-top:8px}.fd>small{display:block}.card .fd .t{background:none}.card .fd .t th{background:none}.card .fd .t th:first-child,.card .fd .t td:first-child{padding-left:0}.card .fd .t td{border-top:1px solid var(--line2)}.fn td{overflow-wrap:anywhere}
+@media (max-width:559px){.fo .y,.fo .cap{display:none}.fo .cap2{display:inline}.fo>tbody>tr>td{padding-left:5px;padding-right:5px}}
 
 /* 찾기·거르기 줄 */
 .fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}.fl .in{flex:1 1 200px}.fl select.in{flex:0 1 210px}.fl+.fl{padding-top:0}.fl.reg3{flex-wrap:nowrap}.fl.reg3 select.in{flex:1 1 0;max-width:230px}.fl select:disabled{color:var(--ink3);background-color:var(--bg);cursor:default}.fl .g{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
