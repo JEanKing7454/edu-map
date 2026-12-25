@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A-Atlas EduMap</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f5d50">
+<meta name="theme-color" content="#fafbfd">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,231 +14,66 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>
-:root{--ink:#1d2a26;--muted:#5d6b66;--line:#d5dbd5;--panel:#ffffffee;--sch:#1f6f5c;--aca:#c2410c;--kyo:#6d28d9;--bnd:#2f5d50;
---font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
-html,body{height:100%;margin:0}
-body{font:14px var(--font);color:var(--ink);background:#eef1ec}
-#map{position:fixed;inset:0}
-.panel{position:fixed;z-index:10;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0002;scrollbar-gutter:stable;scrollbar-width:thin}
-.ph{padding:9px 12px 5px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.ph h1{margin:0;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ph h1 .rf{font-size:12px;color:var(--muted);font-weight:400;vertical-align:1px}.ph h1:active{opacity:.6}
-#rtoast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#12263c;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px #0006}
-.ph p{margin:3px 0 0;color:var(--muted);font-size:12px;white-space:nowrap}
-.order{font-size:11px;font-weight:600;color:var(--muted);padding:8px 14px 2px;border-top:1px solid var(--line)}
-.layers{display:flex;flex-direction:column;padding:2px 6px 6px}
-.ly{display:grid;grid-template-columns:16px 12px 1fr auto;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px}
-.ly:hover{background:#0000000a}
-.ly input{margin:0;width:15px;height:15px;accent-color:var(--bnd)}
-.ly b{font-weight:600}.ly small{display:none}
-.ly .ct{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
-.sw{width:11px!important;height:11px!important}
-.ly .sw.sch{transform:none;display:block;gap:0}
-.sw{width:13px;height:13px;display:block}
-.sw.sch{background:var(--sch);border-radius:3px}.sw.aca{background:var(--aca);border-radius:50%}
-.sw.kyo{background:var(--kyo);transform:rotate(45deg) scale(.8);border-radius:2px}.sw.base{border:3px dashed #e6007e;border-radius:3px;box-shadow:0 0 0 1px #fff}
-.basesel{display:flex;gap:4px}
-.lvsel{display:flex;justify-content:flex-end;gap:5px;padding:0 8px 6px}
-.lvsel button{all:unset;cursor:pointer;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}
-.lvsel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.basesel button{font:inherit;font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
-.basesel button[aria-pressed="true"]{border-color:var(--bnd);color:var(--bnd);font-weight:700}
-.basesel button.rvb[aria-pressed="true"]{border-color:#2f6fd6;color:#fff;background:#2f6fd6}
-body.rvmode #map{cursor:crosshair}
-#rvw{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(56vw,960px);background:#111;display:none;box-shadow:-4px 0 18px #0006}#rvw.on{display:block}
-#rv{position:absolute;inset:0}
-#rvw .rvbar{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
-#rvw .rvt{background:#12263cdd;color:#fff;border-radius:14px;padding:5px 12px;font-size:12.5px;font-weight:600;max-width:calc(100% - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rvw .rvx{all:unset;pointer-events:auto;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#12263c;font-size:22px;line-height:34px;text-align:center;box-shadow:0 2px 8px #0006}
-.rvmk{width:26px;height:26px;position:relative}.rvmk i{position:absolute;left:5px;top:5px;width:12px;height:12px;border-radius:50%;background:#2f6fd6;border:2px solid #fff;box-shadow:0 1px 4px #0007}.rvmk b{position:absolute;left:8px;top:-7px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:12px solid #2f6fd6}
-button.rvgo{font-family:inherit;cursor:pointer;color:#2f6fd6;border-color:#9dbbea}
-@media (max-width:640px){#rvw{left:0;width:auto;top:auto;height:56%;box-shadow:0 -4px 18px #0006}#rvw .rvbar{top:8px}}
-.search{padding:8px 14px 10px;border-top:1px solid var(--line)}
-.qrow{display:flex;gap:6px;align-items:center}.qrow button,.rsgo{all:unset;cursor:pointer;flex:none;height:26px;padding:0 11px;border-radius:13px;background:#12263c;color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;box-shadow:0 1px 3px #12263c40}.qrow button:active,.rsgo:active{background:#1f3a5a}
-.search input{box-sizing:border-box;width:100%;min-width:0;flex:1;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px}
-.qact{margin-top:6px}.qact button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;text-align:center;padding:7px 10px;border-radius:7px;background:#12263c;color:#fff;font-size:13px;font-weight:700}.qact button.on{background:#fff;color:#12263c;border:1px solid #12263c}
-#fqchip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;background:#12263c;color:#fff;border-radius:16px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 4px 14px #0005;max-width:calc(100vw - 32px)}#fqchip .r1{display:flex;gap:8px;align-items:center;justify-content:space-between}#fqchip .r2{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:#ffffffcc}#fqchip .r2 button{background:#f2aa4c;color:#12263c;padding:2px 9px}
-.sumb{background:#12263cee;color:#fff;border-radius:9px;padding:2px 7px;font-size:11px;line-height:1.3;white-space:nowrap;text-align:center;cursor:pointer;box-shadow:0 1px 5px #0005;border:1.5px solid #fff}.sumb b{font-size:12px}.sumb span{color:#ffcf9e;font-weight:700}
-.rm{position:relative;cursor:pointer}.rm i{display:block;width:11px;height:11px;border-radius:50%;background:#c2410c;border:2px solid #fff;box-shadow:0 0 0 2px #12263c}.rm.k i{background:#6d28d9}.rm.s i{background:#1f6f5c;border-radius:2px}.rm em{position:absolute;left:16px;top:-3px;white-space:nowrap;font-style:normal;font-size:11px;font-weight:700;background:#fff;border:1px solid #12263c;border-radius:4px;padding:0 4px;color:#12263c}.rm.nolabel em{display:none}.selm{position:relative;width:0;height:0;pointer-events:none}.selm i{position:absolute;left:-10px;top:-10px;width:14px;height:14px;border-radius:50%;background:#c2410c;border:3px solid #fff;box-shadow:0 0 0 2px #12263c,0 2px 6px #0006}.selm.k i{background:#6d28d9}.selm.s i{background:#1f6f5c;border-radius:3px}.selm b{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:3px solid #e6007e;box-sizing:border-box;animation:selp 1.4s ease-out infinite}@keyframes selp{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}.rmh{font-size:11px;color:var(--muted);padding:6px 8px 2px;border-top:1px solid var(--line);margin-top:4px}#fqchip[hidden]{display:none}#fqchip b{color:#f2aa4c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fqchip button{all:unset;cursor:pointer;background:#ffffff26;border-radius:14px;padding:2px 10px;font-weight:700;flex:none}
-#results{display:flex;flex-direction:column;max-height:170px;overflow:auto;margin-top:4px}
-#results button{all:unset;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px}
-#results button:hover{background:#0000000d}#results small{color:var(--muted)}
-#sres{display:flex;flex-direction:column;max-height:170px;overflow:auto;margin-top:4px}#sres button{all:unset;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px}#sres button:hover{background:#0000000d}#sres small{color:var(--muted)}#sres:empty{display:none}#gres{display:flex;flex-direction:column;max-height:240px;overflow:auto;margin-top:4px}#gres button{all:unset;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px}#gres button:hover{background:#0000000d}#gres small{color:var(--muted)}#gres:empty{display:none}
-.note{padding:8px 14px 10px;border-top:1px solid var(--line);color:#8a958f;font-size:9.5px;line-height:1.45}
-.toggle{all:unset;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none;min-width:2.2em;text-align:center;box-sizing:border-box}
-.panel.min .order,.panel.min .layers,.panel.min .search,.panel.min .note{display:none}
-@media (max-width:640px){
- .panel{left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));width:min(322px,calc(100vw - 60px));max-height:calc(100% - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
- #fqchip{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
- .panel{overflow-x:hidden}.ph{padding:8px 10px 5px;gap:6px}.ph h1{font-size:15px}.ph p{font-size:11px}.inst{font-size:12px;padding:5px 8px;margin-right:4px}.hidep{margin-right:4px}.toggle{padding:5px 5px;min-width:2.4em}
-}
-.cats{padding:8px 14px 10px;border-top:1px solid var(--line)}
-.cats .t{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
-.cats .t button{all:unset;cursor:pointer;color:var(--muted);font-size:11px;font-weight:600;text-decoration:underline}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips button{all:unset;cursor:pointer;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}
-.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.chips button small{opacity:.75;margin-left:3px}
-.panel.min .cats{display:none}
-.pop .gt{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums}.pop .gt th,.pop .gt td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:right}.pop .gt th:first-child,.pop .gt td:first-child{text-align:left}.pop .gt th{color:var(--muted);font-weight:600}
-.pop .src{margin:6px 0 0;font-size:11px;color:var(--muted)}
-/* map overlays */
-.grp{transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;border:2px solid #fff;box-shadow:0 1px 4px #0006;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums}
-.grp.a{background:var(--aca)}.grp.k{background:var(--kyo)}.grp.m{background:linear-gradient(135deg,var(--aca) 50%,var(--kyo) 50%)}
-.pop .gl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.pop .gl li{border-bottom:1px solid var(--line)}
-.pop .gl button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:6px;padding:5px 2px;cursor:pointer;font-size:12.5px}
-.pop .gl button:hover{background:#0000000a}
-.pop .gl small{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap;padding-left:6px}
-.pop .gl i{flex:none;width:8px;height:8px;border-radius:50%}.pop .gl i.a{background:var(--aca)}.pop .gl i.k{background:var(--kyo);border-radius:1px;transform:rotate(45deg)}
-.pop .gl button.on{font-weight:700;color:var(--bnd)}
-.pop button.stgo,.pop .gl button.stgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#b35514;border:1px solid #e8772e;border-radius:999px;padding:2px 10px 2px 8px;background:#fff4ec}.pop button.stgo:hover{background:#ffe6d3}.pop button.stgo::before{content:"";flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ED701C' fill-rule='evenodd' d='M9.13 .72 A4.77 4.77 0 1 1 9.13 10.26 A4.77 4.77 0 1 1 9.13 .72 Z M.85 19.5 V18.39 C.85 14.76 3.43 11.97 6.74 11.49 Q8.25 11.78 9.69 11.68 C10.06 11.65 10.12 11.8 9.88 12.05 Q9.27 12.72 9.27 13.82 V16.68 Q9.27 18.8 10.38 20.73 H2.1 Q.85 20.73 .85 19.5 Z M17.05 9.52 Q17.35 9.26 17.65 9.52 C19.27 10.77 21.01 11.29 23.1 11.6 Q23.95 11.72 23.95 12.56 V14.94 C23.95 19.11 21.72 21.95 17.71 23.63 Q17.35 23.79 16.99 23.63 C12.98 21.95 10.75 19.11 10.75 14.94 V12.56 Q10.75 11.72 11.6 11.6 C13.69 11.29 15.43 10.77 17.05 9.52 Z M16.23 16.38 A2.35 2.35 0 1 1 18.47 16.38 L19.42 20.08 H15.28 Z'/%3E%3C/svg%3E") center/contain no-repeat}.pop small.tcn,.pop .gl small.tcn{margin:0;padding:0;font-size:10px;letter-spacing:-.02em;color:var(--muted);white-space:nowrap}.pop .stl span{margin:0;padding:0}.pop small{font-size:10px}.pop .gonep{margin:2px 0 6px;font-size:12px;color:#b45309}.gonebox{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.gonebox #gogo{font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px}.pop .gl dd small,.pop .gl dt small{margin-left:0;padding-left:0;white-space:normal;font-size:10px}
-.pop .gd{padding:2px 4px 8px 14px;font-size:12px}.pop .gd dl{margin:0}
-.pop .back{all:unset;cursor:pointer;font-size:12px;color:var(--bnd);font-weight:700;display:block;margin:0 0 4px}
-.ac{position:relative;width:28px;height:28px;transform:translate(-50%,-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dot{position:absolute;left:8px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--aca);border:1.5px solid #fff;box-shadow:0 1px 3px #0005;box-sizing:border-box}
-.ac.kyo .dot{left:9px;top:9px;width:10px;height:10px;border-radius:2px;background:var(--kyo);transform:rotate(45deg)}
-.ac em{position:absolute;left:24px;top:50%;transform:translateY(-50%);font-style:normal;white-space:nowrap;background:#fffffff0;border:1px solid var(--aca);border-radius:4px;padding:0 4px;font-size:11px;font-weight:600;color:var(--ink);box-shadow:0 1px 2px #0002;pointer-events:none}
-.ac.kyo em{border-color:var(--kyo)}
-.ac.nolabel em{display:none}
-.ac em.mv{transform:none}
-.sch{display:flex;align-items:center;gap:4px;transform:translate(-7px,-50%);cursor:pointer;white-space:nowrap}
-.sch i{width:13px;height:13px;border-radius:3px;background:var(--sch);border:2px solid #fff;box-shadow:0 1px 3px #0005;flex:none}
-.sch span{background:#fff;border:1px solid var(--sch);border-radius:4px;padding:1px 5px;font-size:11.5px;font-weight:600;color:var(--ink);box-shadow:0 1px 3px #0002}
-.sch span small{font-size:9.5px;font-weight:500;color:var(--muted)}
-.sch.nolabel span{display:none}
-.pop{position:relative;transform:translateY(-34px);white-space:normal;overflow-x:hidden;max-height:min(440px,62vh);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0003;padding:10px 12px;width:min(300px,calc(100vw - 32px));box-sizing:border-box;font-size:13px;line-height:1.5}
-.pop h3{margin:0 0 2px;font-size:15px}
-.pop .lks{display:flex;flex-wrap:wrap;gap:4px}.pop .lkb{display:inline-block;font-size:12px;font-weight:700;color:#12263c;border:1px solid #c9d3de;border-radius:999px;padding:1px 8px;text-decoration:none;background:#f3f6f9}.pop .rbx summary{cursor:pointer;font-size:12px;color:var(--muted)}.pop .rbx ul{margin:4px 0;padding-left:16px;font-size:12px}.pop .rbx small{font-size:10px;color:var(--muted)}
-.pop .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:999px;padding:1px 7px;margin-bottom:4px}
-.pop dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:4px 0 0}.pop dt{color:var(--muted);white-space:nowrap}.pop dd{margin:0;min-width:0;overflow-wrap:anywhere;word-break:break-word}.pop dd.ad{font-size:12px;line-height:1.4;color:#444}.pop h3{overflow-wrap:anywhere}
-.pop .x,.pop .fd{position:absolute;top:6px;cursor:pointer;color:#5d6b78;width:24px;height:22px;padding:0;background:#f3f6f9;border:1px solid #c9d3de;border-radius:6px;display:grid;place-items:center;font-family:inherit}.pop .x{right:8px;font-size:17px;line-height:1;font-weight:600}.pop .fd{right:37px;font-size:11px;line-height:1}.pop .x:hover,.pop .fd:hover{background:#e6ecf2;color:#12263c}.pop .x:hover{border-color:#e3a5a5;background:#fdecec;color:#b42318}.pop .tag,.pop h3{touch-action:none}.pop .tag{cursor:move}.pop.drag,.pop.drag *{cursor:grabbing!important;user-select:none}.pop.fold{overflow:hidden;cursor:move;padding-right:70px;transform:translateY(-34px);white-space:nowrap;text-overflow:ellipsis;touch-action:none}.pop.fold>:not(.tag):not(h3):not(b):not(.x):not(.fd){display:none}.pop.fold .tag{margin:0 5px 0 0;vertical-align:1px}.pop.fold h3{display:inline;font-size:14px}.pop.fold h3 small{font-size:11px}
-#err{position:fixed;inset:0;display:none;place-items:center;z-index:20;background:#eef1ec;padding:24px;text-align:center;color:var(--muted)}
-.mode{display:flex;gap:4px;margin:8px 12px 0;padding:3px;background:#eef1ec;border-radius:9px}
-.mode button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:7px 0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
-.mode button[aria-pressed=true]{background:#fff;color:var(--bnd);box-shadow:0 1px 3px #0002}
-.current{display:flex;align-items:center;gap:7px;margin:8px 12px 0;padding:8px 10px;background:#edf3ee;border:1px solid #cfe0d4;border-radius:9px;min-width:0}
-.current:before{content:'';flex:none;width:14px;height:14px;background:var(--bnd);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat}
-.current small{flex:none;font-size:11px;color:var(--muted)}.current strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.rp{padding:8px 12px 10px}
-.rsw{display:flex;gap:6px;align-items:center}.rsw .rs{flex:1;min-width:0}
-.rs{position:relative}.rs input{box-sizing:border-box;width:100%;height:36px;font:inherit;font-size:13px;padding:7px 34px 7px 10px;border:1px solid #a9bdb1;border-radius:8px}
-.rs button{position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:none;font-size:17px;color:var(--muted);cursor:pointer}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0 10px}.tabs button{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 2px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
-.tabs button:hover{border-color:#9eb5a8;background:#f4f8f5}
-.tabs button[aria-pressed=true]{background:var(--bnd);border-color:var(--bnd);color:#fff;box-shadow:0 1px 3px #2f5d5040}
-.hint{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;font-weight:600;color:var(--muted)}
-.list{position:relative;max-height:min(340px,44vh);overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin}
-.list .row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;box-sizing:border-box;text-align:left;font:inherit;padding:6px 10px;margin-bottom:5px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;transition:background-color .15s,border-color .15s}
-.list .row>span{flex:1;min-width:0}
-.list .row:after{content:'';flex:none;width:7px;height:7px;margin-right:3px;border-top:2px solid #9aa8a0;border-right:2px solid #9aa8a0;transform:rotate(45deg)}
-.list .row:hover{background:#eef4ef;border-color:#9eb5a8}
-.list .row strong{display:block;font-size:13.5px}.list .row small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.list .row[aria-pressed=true]{background:var(--bnd);border-color:var(--bnd);color:#fff}.list .row[aria-pressed=true] small{color:#ffffffd9}
-.list .row[aria-pressed=true]:after{width:5px;height:10px;margin:0 4px -2px 2px;border:solid #fff;border-width:0 2px 2px 0;border-top:0;transform:rotate(45deg) translate(-1px,-2px)}
-.list .row.all{background:#f4f8f5;border-color:#cfe0d4}.list .row.all strong{color:var(--bnd)}.list .row.all[aria-pressed=true]{background:var(--bnd);border-color:var(--bnd)}.list .row.all[aria-pressed=true] strong{color:#fff}
-.list details{border:1px solid var(--line);border-radius:9px;margin-bottom:5px;background:#fff;transition:border-color .15s}.list details[open]{background:#f7f9f6;border-color:#b9cbbf}
-.list summary{list-style:none;cursor:pointer;position:relative;min-height:44px;box-sizing:border-box;padding:7px 34px 7px 10px;border-radius:9px;display:flex;flex-direction:column;justify-content:center}.list summary::-webkit-details-marker{display:none}
-.list summary:hover{background:#eef4ef}
-.list summary:after{content:'';position:absolute;right:14px;top:50%;margin-top:-6px;width:7px;height:7px;border-right:2px solid #69776e;border-bottom:2px solid #69776e;transform:rotate(45deg);transition:transform .2s}
-.list details[open]>summary:after{margin-top:-2px;transform:rotate(-135deg)}
-.list summary strong{display:block;font-size:13.5px}.list summary small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.list summary .cnt{position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--bnd);background:#e3ede6;border-radius:999px;padding:1px 7px}
-.list details .in{margin:0 8px 8px 14px;padding-left:9px;border-left:2px solid #cfe0d4}
-.list details .in .row{min-height:40px;margin-bottom:4px}
-.list .sp{display:flex;flex-direction:column;gap:0;margin-bottom:4px}
-.list .gh{font-size:11.5px;font-weight:700;color:var(--muted);margin:8px 2px 5px}
-.list .empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
-.rp button:focus-visible,.mode button:focus-visible,.list summary:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.tabs button,.list .row,.list details,.list summary:after{transition:none}}
-.zi{padding:2px 12px 10px;border-top:1px solid var(--line)}
-.zi h2{font-size:13px;margin:10px 0 6px;display:flex;justify-content:space-between;align-items:baseline}.zi h2 small{font-weight:500;color:var(--muted);font-size:11px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles span{background:#f7f8f5;border-radius:6px;padding:5px 2px;text-align:center;font-size:10.5px;color:var(--muted)}.tiles b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
-.cbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 4px}.cleg{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:11px;color:var(--muted)}.cleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
-.zt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.zt td,.zt th{padding:2px 4px;border-bottom:1px solid var(--line);text-align:right}.zt td:first-child,.zt th:first-child{text-align:left}.zt th{color:var(--muted);font-weight:600}
-.rsel{display:flex;gap:3px}.rsel button{font:inherit;font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer}.rsel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.yrs{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:4px}.yrs div{flex:1;background:#c2410c99;border-radius:2px 2px 0 0;min-height:1px;position:relative}.yrs div:hover{background:var(--aca)}
-.yax{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
-.gdet{margin-top:8px;border:1px solid var(--line);border-radius:7px}.gdet summary{cursor:pointer;padding:5px 8px;font-size:12px;font-weight:700;background:#f7f8f5;border-radius:7px;display:flex;justify-content:space-between;list-style:none}.gdet summary::-webkit-details-marker{display:none}.gdet summary small{font-weight:500;color:var(--muted);font-size:11px}.gdet[open] summary{border-radius:7px 7px 0 0}
-.gdet .zt{margin:2px 0 4px}.gdet .zt tr[data-g]{cursor:pointer}.gdet .zt tr.sep td{border-bottom:1.5px solid #9aa6a0}.gdet .zt tr.on td{background:#fff4e6;font-weight:700}.gdet .zt td small{color:var(--muted);font-weight:400;font-size:10px}.gdet .zt td,.gdet .zt th{padding:2px 6px}
-.gdet .gh{padding:5px 8px;font-size:12px;font-weight:700;background:#f7f8f5;border-radius:7px 7px 0 0;display:flex;justify-content:space-between;gap:6px}.gdet .gh small{font-weight:500;color:var(--muted);font-size:11px}.gdet .zt tr.tot.on td{background:#fff4e6}.gdet .zt tr.tot td{background:#f7f8f5;font-weight:700;line-height:1.25}.gdet .zt tr.tot td small{font-weight:500}.gdet .zt tr.tot1 td{border-top:2px solid #12263c}
-.gsel{display:flex;flex-wrap:wrap;gap:3px;padding:0 8px 6px 34px}.gsel button{all:unset;cursor:pointer;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}.gsel button[aria-pressed=true]{background:#f2aa4c;border-color:#f2aa4c;color:#12263c;font-weight:700}.gsel[hidden],#gly[hidden]{display:none}
-.gc{transform:translate(-50%,-50%);border-radius:50%;background:#1f6f5cc8;border:1.5px solid #fff;box-shadow:0 1px 4px #0005;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;box-sizing:border-box}
-.ptgo{all:unset;cursor:pointer;box-sizing:border-box;width:100%;text-align:center;padding:6px 8px;border-radius:7px;background:#12263c;color:#fff;font-size:12px;font-weight:700}.ptx{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#12263c;text-decoration:underline}.ptc{width:14px;height:14px;border-radius:50%;background:#f2aa4c;border:3px solid #12263c;transform:translate(-50%,-50%);box-sizing:border-box}
-.gc{position:relative}.gc em{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:3px;font-style:normal;white-space:nowrap;background:#fff;border:1px solid var(--sch);border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:600;color:var(--ink);box-shadow:0 1px 2px #0002;pointer-events:none}
-.navs{display:inline-flex;flex-direction:column;gap:4px;flex:none;align-items:stretch}.navs .navgo{text-align:center}button.ptgo2{font-family:inherit;cursor:pointer;background:#12263c;color:#fff;border-color:#12263c}
-.gring{transform:translate(-50%,-100%);background:#12263c;color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 4px #0005;pointer-events:none}
-.zi ol{margin:0;padding-left:18px;font-size:12px}.zi ol li{margin:1px 0}.zi ol small{color:var(--muted)}
-.zi .src{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
-.ac.dim,.grp.dim,.sch.dim{opacity:.35}
-.ac.fqdim,.grp.fqdim,.sch.fqdim{opacity:.3}
-.ac.fqhit .dot,.grp.fqhit,.sch.fqhit i{animation:fqp 1.1s ease-out infinite}.ac.fqhit em{font-weight:800}
-@keyframes fqp{0%{box-shadow:0 0 0 0 #f59e0bee,0 1px 4px #0006}100%{box-shadow:0 0 0 13px #f59e0b00,0 1px 4px #0006}}
-.panel input[type=search],.panel input[type=text]{outline:none;transition:border-color .15s,box-shadow .15s}
-.panel input[type=search]:focus,.panel input[type=text]:focus{border-color:var(--bnd)!important;box-shadow:0 0 0 3px #2f5d5024}
-.panel input[type=checkbox]{accent-color:var(--bnd)}
-.admpane input[type=search]:focus,.admpane input[type=text]:focus{border-color:#e8772e!important;box-shadow:0 0 0 3px #e8772e33}
-.admgo{margin-left:6px;display:inline-flex;flex:none;align-items:center;line-height:0;text-decoration:none;border-radius:6px;padding:2px}.admgo:hover{background:#fff4ec}.admgo[hidden]{display:none}
-.admbar{display:flex;gap:4px;margin:8px 12px 0}.admbar button{flex:1;font:inherit;font-size:12.5px;font-weight:700;padding:5px 0;white-space:nowrap;outline:none;-webkit-tap-highlight-color:transparent;border:1px solid #e8772e88;border-radius:7px;background:#fff4ec;color:#b35514;cursor:pointer}
-.admbar button[hidden]{display:none}
-.admbar button[aria-pressed=true]{background:#e8772e;color:#fff;border-color:#e8772e;border-radius:7px 7px 0 0}
-.admpane{margin:0 12px 0;padding:10px;background:#fff4ec;border:1px solid #e8772e88;border-top:3px solid #e8772e;border-radius:0 0 10px 10px}.admpane input{background:#fff}.admpane .search,.admpane .gonebox{border:0!important;padding:0!important}.admpane .qrow button,.admpane button#qgo,.admpane button#sqgo{background:#e8772e!important;border-color:#e8772e!important;color:#fff!important}.admpane .rmh{color:#b35514}.admpane .search{margin:0;padding:0}.admpane .gonebox{margin:0}.admpane #gogo{display:none}
-.panel.min .admpane .search:not([style*=none]),.panel.min .admpane .gonebox:not([style*=none]){display:block!important}
-.panel.min .rp,.panel.min .zi,.panel.min .mode{display:none}.panel.min .current{margin-bottom:10px}
-.inst{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;background:#12263c;color:#fff;flex:none;margin-right:6px}
-.inst[hidden]{display:none}
-.ihelp{position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:#12263c;color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;box-shadow:0 8px 24px #0006}
-.ihelp b{color:#f2aa4c}.ihelp button{all:unset;cursor:pointer;float:right;font-weight:700;padding:0 4px}
-.panel{transition:transform .25s ease,opacity .25s;touch-action:pan-y}.panel.drag{transition:none}.panel.away{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}
-#ptab{all:unset;cursor:pointer;position:fixed;z-index:12;left:0;top:calc(32% - 32px);width:26px;height:64px;border-radius:0 12px 12px 0;background:#12263c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:2px 2px 10px #0004;touch-action:none}
-#ptab[hidden]{display:none}.ph>div:first-child{min-width:0;flex:1 1 auto}.ph h1,#sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ver{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.2;letter-spacing:.02em;pointer-events:none;user-select:none}.hidep{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-right:6px;flex:none;color:var(--ink)}
-#mebtn{all:unset;cursor:pointer;position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0004;display:flex;align-items:center;justify-content:center;color:#475569}
-#mebtn svg{width:24px;height:24px}#mebtn.on{color:#2563eb}#mebtn.fol{background:#2563eb;color:#fff}
-.medot{width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb55,0 2px 6px #0006;animation:mep 2s infinite}
-@keyframes mep{0%{box-shadow:0 0 0 0 #2563eb88,0 2px 6px #0006}70%{box-shadow:0 0 0 14px #2563eb00,0 2px 6px #0006}100%{box-shadow:0 0 0 0 #2563eb00,0 2px 6px #0006}}
-#metoast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#12263c;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 18px #0005;max-width:calc(100vw - 40px);text-align:center}#metoast[hidden]{display:none}
-.navgo{display:inline-block;font-size:11px;font-weight:600;color:#12263c;background:#fff;border:1px solid #d6dcd9;padding:2px 9px;border-radius:999px;text-decoration:none}
-.adn{display:flex!important;gap:8px;align-items:flex-start;justify-content:space-between}.adn>span{min-width:0}.adn .navgo{flex:none;margin-top:1px;font-size:11px;font-weight:600;padding:1px 6px;line-height:1.5}
-.chm{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:18px;height:18px;font-size:11px;border:1px solid currentColor;border-radius:50%;vertical-align:middle;position:relative;top:-1px;font-weight:700;line-height:1}.chm.in{color:#1f7a4d}.chm.out{color:#b42318}.fmt{color:#7a3fd0}.fmb{display:inline-block;margin-left:5px;font-size:10.5px;font-weight:700;color:#fff;background:#7a3fd0;border-radius:999px;padding:1px 7px;vertical-align:2px}.fmi{margin-top:3px;line-height:1.35}.pop button.fmgo{all:unset;cursor:pointer;color:#12263c;font-weight:600;text-decoration:underline;text-decoration-color:#c9d3de}.fml{display:inline-block;vertical-align:middle;position:relative;top:-1px;line-height:15px;font-size:10.5px;color:#7a3fd0;border:1px solid #cbb6f0;border-radius:4px;padding:0 4px}.fml.f1{background:#7a3fd0;color:#fff;border-color:#7a3fd0}.pop .gl small.fml{color:#7a3fd0}.pop .gl small.fml.f1{color:#fff}.fmn{font-size:11.5px;color:#3b2a5c}.fmw{margin:1px 0 0 2px}#fres{max-height:60vh;overflow:auto;margin-top:4px}#fres:empty{display:none}#fres .rmh{font-size:12.5px;font-weight:700;color:#7a3fd0;margin:2px 0 4px}#fres .fmg>button{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:13px;font-weight:600;line-height:1.35}#fres .fmg>button:hover{background:#7a3fd014}#fres .fmg>button small{font-weight:400;color:var(--muted)}.fmg{border:1px solid #e3d8f5;border-radius:8px;padding:6px;margin:6px 0;background:#fbf8ff}.fmgh{font-size:12.5px;font-weight:700;margin-bottom:3px}.fmws{margin-top:4px;font-size:12px;border-top:1px dashed #e3d8f5;padding-top:3px}
-.admfx{margin:8px 0 0;display:flex;gap:6px}.admfx button{font:inherit;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid #e8772e;background:#fff4ec;color:#b35514;cursor:pointer}body.fxmode #map,body.fxmode #map *{cursor:default!important}small.ppm,.pop small.ppm,.pop .gl small.ppm,.pop .gl dd small.ppm{color:#d23b3b!important;white-space:nowrap!important}small.ppm.ppmx,.pop small.ppm.ppmx{background:#d23b3b;color:#fff!important;border-radius:4px;padding:0 4px;font-weight:700}.ppmn{margin-top:3px;font-size:10.5px;color:#b42318;line-height:1.35}.ppmn span{color:var(--muted)}
-.repst{color:#D9531E;font-weight:800}@media print{html.rptnp body>*{display:none!important}}</style>
+<link rel="stylesheet" href="ui.css?v=200">
+<link rel="stylesheet" href="map.css?v=200">
+<script src="ui.js?v=200"></script>
 </head>
 <body>
-<button id="mebtn" title="내 위치 보기" aria-label="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
+<nav class="rail" id="rail" aria-label="메뉴">
+  <button class="logo ttl" aria-label="A-Atlas EduMap" title="A-Atlas EduMap · 누르면 최신 버전으로 새로고침"></button>
+  <!-- 메뉴 단추는 ui.js 의 MAP 목록에서 그림 -->
+  <div class="sp"></div>
+  <button class="m inst" hidden><i data-ic="phone" data-s="21"></i>앱 설치</button>
+  <a class="m own" id="admgo" href="admin.html" hidden title="관리자 페이지"><i data-ic="admin" data-s="21"></i>관리</a>
+  <span class="ver" id="ver"></span>
+</nav>
 <div id="map"></div>
-<div id="rvw" aria-label="로드뷰"><div id="rv"></div><div class="rvbar"><span class="rvt" id="rvt">로드뷰</span><button class="rvx" id="rvx" aria-label="로드뷰 닫기" title="로드뷰 닫기">×</button></div></div>
+<div class="seg basesel" role="group" aria-label="지도 종류"><button data-b="road" aria-pressed="true">일반</button><button data-b="sky" aria-pressed="false">스카이뷰</button><button id="rvb" aria-pressed="false" title="파란 길을 누르면 그 자리 거리 사진이 열립니다">로드뷰</button></div>
+<div class="ctl z"><button id="zin" title="확대" aria-label="확대"><i data-ic="plus" data-s="18"></i></button><button id="zout" title="축소" aria-label="축소"><i data-ic="minus" data-s="18"></i></button></div>
+<div class="ctl me"><button id="mebtn" title="내 위치 보기" aria-label="내 위치"><i data-ic="me" data-s="20"></i></button></div>
+<div id="hcard"><button class="logo ttl" aria-label="A-Atlas EduMap 새로고침"></button><button class="go" id="hgo" aria-label="패널 펼치기"><span><b class="curName"></b><small id="hsub"></small></span><i data-ic="down" data-s="18"></i></button><button class="btn inst" hidden>앱 설치</button></div>
+<div id="rvw" aria-label="로드뷰"><div id="rv"></div><div class="rvbar"><span class="rvt" id="rvt">로드뷰</span><button class="ib" id="rvx" aria-label="로드뷰 닫기" title="로드뷰 닫기"><i data-ic="x" data-s="18"></i></button></div></div>
 <div id="err"></div>
 <aside class="panel" id="panel">
-  <div class="ph"><div><div style="display:flex;align-items:center"><h1 id="ttl" title="눌러서 최신 버전으로 새로고침" role="button" tabindex="0">A-Atlas EduMap <span class="rf" aria-hidden="true">↻</span></h1><a id="admgo" href="admin.html" hidden title="관리자 페이지 (Admin)" aria-label="관리자 페이지" class="admgo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#ED701C" fill-rule="evenodd" d="M9.13 .72 A4.77 4.77 0 1 1 9.13 10.26 A4.77 4.77 0 1 1 9.13 .72 Z M.85 19.5 V18.39 C.85 14.76 3.43 11.97 6.74 11.49 Q8.25 11.78 9.69 11.68 C10.06 11.65 10.12 11.8 9.88 12.05 Q9.27 12.72 9.27 13.82 V16.68 Q9.27 18.8 10.38 20.73 H2.1 Q.85 20.73 .85 19.5 Z M17.05 9.52 Q17.35 9.26 17.65 9.52 C19.27 10.77 21.01 11.29 23.1 11.6 Q23.95 11.72 23.95 12.56 V14.94 C23.95 19.11 21.72 21.95 17.71 23.63 Q17.35 23.79 16.99 23.63 C12.98 21.95 10.75 19.11 10.75 14.94 V12.56 Q10.75 11.72 11.6 11.6 C13.69 11.29 15.43 10.77 17.05 9.52 Z M16.23 16.38 A2.35 2.35 0 1 1 18.47 16.38 L19.42 20.08 H15.28 Z"/></svg></a></div><p id="sub">학교·학원·교습소 · 2026.11 기준</p></div><div style="display:flex;align-items:flex-start;flex:none"><button class="inst" id="inst" hidden>앱 설치</button><button class="hidep" id="hidep" title="메뉴 왼쪽으로 치우기" aria-label="메뉴 치우기">◀</button><div style="display:flex;flex-direction:column;align-items:center"><button class="toggle" id="tg" title="접기" aria-label="접기">▲</button><span id="ver" aria-label="앱 버전">v1.45.0</span></div></div></div>
-  <div class="admbar" id="admbar" hidden><button id="admS" type="button" aria-pressed="false" title="명칭·전화·강사 이름 검색">검색</button><button id="admG" type="button" aria-pressed="false" title="나이스 공개 목록에 없는 학원">목록 밖</button><button id="admF" type="button" aria-pressed="false" title="같은 계열 추정 목록">계열 추정</button></div>
-  <div class="admpane" id="admpane" hidden></div>
-  <div class="mode" role="group" aria-label="보기 방식"><button data-m="reg" aria-pressed="true">지역별</button><button data-m="zone" aria-pressed="false">학원가</button></div>
-  <div class="current" aria-live="polite"><small id="curK">현재 지역</small><strong id="curName"></strong></div>
-  <div class="rp" id="rp">
-    <div class="rsw"><div class="rs"><input id="rq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="교육지원청·시군구 검색" aria-label="지역 검색"><button id="rqx" aria-label="검색어 지우기" hidden>×</button></div><button class="rsgo" id="rqgo" type="button">검색</button></div>
-    <div class="tabs" id="tabs" role="group" aria-label="시도"></div>
-    <p class="hint" id="hint" role="status"></p>
+  <div class="ph"><div class="hl"><button class="ib" id="pback" hidden aria-label="뒤로"><i data-ic="back" data-s="18"></i></button><h1 id="ptit"></h1><button class="ib fic" id="hidep" title="패널 접기" aria-label="패널 접기"><i data-ic="fold" data-s="18"></i></button></div><small id="psub"></small></div>
+  <div id="ptbar" hidden><span></span><button class="txt" id="ptsee">보기</button><button class="txt" id="ptoff">끄기</button></div>
+
+  <div class="pv" id="rp" hidden>
+    <div class="rtop"><div class="line"><div class="rs"><input class="in" id="rq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="지역 검색"><button class="ib" id="rqx" aria-label="검색어 지우기" hidden><i data-ic="x"></i></button></div><button class="btn" id="rqgo" type="button">찾기</button></div>
+    <div class="sd" id="tabs" role="group" aria-label="시도"></div>
+    <div class="line" id="zsel"><select class="in" id="zsd" aria-label="시도"></select><select class="in" id="zso" aria-label="정렬"><option value="aca">학원 많은 순</option><option value="kyo">교습소 많은 순</option><option value="area">넓은 순</option><option value="name">이름 순</option></select></div>
+    <p class="hint" id="hint" role="status"></p></div>
     <div class="list" id="list" aria-label="지역 목록"></div>
   </div>
-  <div class="zi" id="zi" hidden></div>
-  <div class="order">레이어</div>
-  <div class="layers">
-    <label class="ly"><input type="checkbox" id="L-kyo" checked><span class="sw kyo"></span><span><b>교습소</b></span><span class="ct" id="c-kyo"></span></label>
-    <label class="ly"><input type="checkbox" id="L-aca" checked><span class="sw aca"></span><span><b>학원</b></span><span class="ct" id="c-aca"></span></label>
-    <label class="ly"><input type="checkbox" id="L-sch" checked><span class="sw sch"></span><span><b>학교</b></span><span class="ct" id="c-sch"></span></label>
-    <div class="lvsel" id="lvsel"><button data-l="초" aria-pressed="true">초등학교</button><button data-l="중" aria-pressed="true">중학교</button><button data-l="고" aria-pressed="true">고등학교</button></div>
-    <label class="ly" id="gly" hidden><input type="checkbox" id="L-grd"><span style="width:11px;height:11px;border-radius:50%;background:#1f6f5cc8;border:1.5px solid #1f6f5c;box-sizing:border-box"></span><span><b>학년별 학생</b></span><span class="ct" id="c-grd"></span></label>
-    <div class="gsel" id="gsel" hidden></div>
-    <div class="ly" style="cursor:default"><input type="checkbox" id="L-bnd" checked><span class="sw base"></span><span><b>경계선</b></span><span class="basesel"><button data-b="road" aria-pressed="true">일반</button><button data-b="sky" aria-pressed="false">스카이뷰</button><button class="rvb" id="rvb" aria-pressed="false" title="로드뷰 길 보기: 파란 길을 누르면 그 자리 거리 사진이 열립니다">로드뷰</button></span></div>
+
+  <div class="seg zseg" id="zseg" role="group" aria-label="학원가 자료" hidden></div>
+  <div class="pv" id="zi" hidden></div>
+  <div class="pv" id="pti" hidden></div>
+
+  <div class="seg zseg" id="fseg" role="group" aria-label="찾기 종류" hidden></div>
+  <div class="pv" id="fp" hidden>
+    <div class="sec" data-f="name"><div class="line"><input class="in" id="q" type="search" enterkeyhint="search" placeholder="학원·학교 이름, 전화 끝 4자리" aria-label="이름 또는 전화번호" autocomplete="off"><button class="btn" id="qgo">찾기</button></div><div id="qact" style="margin-top:8px" hidden><button class="btn wide" id="qshow"></button></div><div id="results" class="res" style="margin-top:8px"></div></div>
+    <div class="sec" data-f="staff" hidden><div class="line"><input class="in" id="sq" type="search" enterkeyhint="search" placeholder="강사 이름 (예: 홍길동, 국어)" aria-label="강사 이름과 과목" autocomplete="off"><button class="btn" id="sqgo">찾기</button></div><div id="sres" class="res" style="margin-top:8px"></div></div>
+    <div class="sec" data-f="gone" hidden><div id="gres" class="res"></div></div>
+    <div class="sec" data-f="fam" hidden><div id="fres" class="res"></div></div>
   </div>
-  <div class="cats"><div class="t"><span>학원·교습소 분야</span><button id="catAll">전체</button></div><div class="chips" id="chips"></div></div>
-  <div class="search"><div class="qrow"><input id="q" type="search" enterkeyhint="search" placeholder="명칭 또는 전화번호(끝 4자리) 검색 (전국)" autocomplete="off"><button id="qgo" aria-label="검색">검색</button></div><div class="qact" id="qact" hidden><button id="qshow"></button></div><div id="results"></div><div class="qrow" id="strow" hidden style="margin-top:6px"><input id="sq" type="search" enterkeyhint="search" placeholder="강사 이름 (예: 홍길동, 국어)" autocomplete="off"><button id="sqgo" aria-label="강사 이름 검색">검색</button></div><div id="sres" class="sres"></div></div>
-  <div id="gonebox" class="gonebox" hidden><button id="gogo" type="button">공개 목록에 없는 학원 (관리자)</button><div id="gres" class="sres"></div></div><div id="fmbox" class="gonebox" hidden><div id="fres" class="sres"></div></div>
-  <div class="note">출처: 나이스 학원·교습소 정보(개원한 곳만), 나이스 학교 기본정보(전화번호), 학교알리미 2026 공시(학년별 학생·반·성별, 교원 수), 행정안전부 도로명주소 위치정보(위치, 2026년 10월), 학교 부지 중심 © OpenStreetMap 기여자(ODbL), 통계청 행정경계. 위치는 주소로 찾은 값이라 실제와 조금 다를 수 있습니다.</div>
+
+  <div class="pv" id="lp" hidden>
+    <div class="sec">
+      <label class="lr"><input type="checkbox" class="sw" id="L-aca" checked><i class="p a"></i><b>학원</b><span class="n" id="c-aca"></span></label>
+      <label class="lr"><input type="checkbox" class="sw" id="L-kyo" checked><i class="p k"></i><b>교습소</b><span class="n" id="c-kyo"></span></label>
+      <label class="lr"><input type="checkbox" class="sw" id="L-sch" checked><i class="p s"></i><b>학교</b><span class="n" id="c-sch"></span></label>
+      <div class="chips lsub" id="lvsel"><button class="chip" data-l="초" aria-pressed="true">초등</button><button class="chip" data-l="중" aria-pressed="true">중등</button><button class="chip" data-l="고" aria-pressed="true">고등</button></div>
+      <label class="lr" id="gly" hidden><input type="checkbox" class="sw" id="L-grd"><i class="p g"></i><b>학년별 학생</b><span class="n" id="c-grd"></span></label>
+      <div class="chips lsub" id="gsel" hidden></div>
+      <label class="lr"><input type="checkbox" class="sw" id="L-bnd" checked><i class="p b"></i><b>경계선</b></label>
+    </div>
+    <div class="sec"><div class="sh"><h2>학원·교습소 분야</h2><button class="txt" id="catAll">전체 보기</button></div><div class="chips" id="chips"></div></div>
+    <div class="sec" id="srcbox"></div>
+  </div>
 </aside>
-<button id="ptab" hidden aria-label="메뉴 다시 보기" title="메뉴 다시 보기">▶</button>
-<div id="fqchip" hidden><div class="r1"><span>검색 결과 · <b id="fqtxt"></b></span><button id="fqx">해제</button></div><div class="r2" id="fqot" hidden></div></div>
-<script src="acc.js?v=6"></script>
+<div id="fqchip" hidden><div class="r1"><span>검색 결과 <b id="fqtxt"></b></span><button class="btn" id="fqx">끄기</button></div><div class="r2" id="fqot" hidden></div></div>
+<script src="acc.js?v=7"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=ac4908c32fc80026dd5ea1a9c5982527&libraries=services&autoload=false"></script>
 <script>
 (function(){
@@ -247,8 +82,32 @@ if(!window.kakao||!kakao.maps){err.style.display='grid';err.textContent='카카�
 kakao.maps.load(()=>ACC.ready.then(init));
 function init(){
 const map=new kakao.maps.Map(document.getElementById('map'),{center:new kakao.maps.LatLng(36.82,128.62),level:6});
-map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mob=()=>innerWidth<=559;
+// ---- 메뉴와 패널: 보던 메뉴·접힘은 이 창에 기억 ----
+const panel=document.getElementById('panel'),pti=document.getElementById('pti');
+let TABV='',PTAB='reg',ZOPEN=true,FOLD=mob();
+try{const s=JSON.parse(sessionStorage.getItem('eduView')||'null');if(s){TABV=s.t;if(!mob())FOLD=!!s.f}}catch(_){}
+document.body.classList.toggle('pc',FOLD);map.relayout();
+document.querySelector('#rail .sp').insertAdjacentHTML('beforebegin',UI.MAP.map(([k,t,i])=>`<button class="m" data-p="${k}">${UI.ic(i,21)}${t}</button>`).join(''));
+UI.icons();document.getElementById('ver').textContent=UI.VER;
+document.getElementById('srcbox').innerHTML=UI.why('자료 출처','학교·학원·교습소 2026년 11월 기준. 나이스 학원·교습소 정보(개원한 곳만), 나이스 학교 기본정보(전화번호), 학교알리미 2026 공시(학년별 학생·반·성별, 교원 수), 행정안전부 도로명주소 위치정보(2026년 10월), 학교 부지 중심 © OpenStreetMap 기여자(ODbL), 통계청 행정경계. 위치는 주소로 찾은 값이라 실제와 조금 다를 수 있습니다.')+`<p class="src" style="margin-top:4px">A-Atlas EduMap ${UI.VER}</p>`;
+function fold(on){if(FOLD===on)return;POPF=false;const c=map.getCenter();FOLD=on;document.body.classList.toggle('pc',on);map.relayout();map.setCenter(c);view()}
+function mobClose(){if(mob())fold(true)}
+function show(t){if(t==='pt'&&TABV!=='pt')PTAB=TABV;TABV=t;fold(false);view()}
+function setCur(t){document.querySelectorAll('.curName').forEach(e=>{e.textContent=t;e.title=t})}
+function hsub(){document.getElementById('hsub').textContent=ROAM&&map.getLevel()>ROAM_LV&&!ROAM.single?'확대하면 학원이 보입니다':!layers.aca.length&&ROAM?'확대하면 학원이 보입니다':`학원 ${layers.aca.length.toLocaleString()} · 교습소 ${layers.kyo.length.toLocaleString()} · 학교 ${layers.sch.length.toLocaleString()}`}
+function view(){const pt=!!(CZ&&CZ.pt),t=TABV==='pt'&&!pt?(TABV=PTAB==='zone'?MODE:PTAB):TABV,det=t==='zone'&&ZOPEN&&CZ&&!pt;
+ const on={rp:t==='reg'||(t==='zone'&&!det),zi:det,zseg:det,pti:t==='pt',fp:t==='find',fseg:t==='find'&&$i('fseg').childElementCount>1,lp:t==='layer'};for(const k in on)$i(k).hidden=!on[k];
+ $i('pback').hidden=!(det||t==='pt');$i('ptit').textContent=det?zn(CZ):t==='pt'?'주변 학생':(UI.MAP.find(m=>m[0]===t)||['',''])[1];
+ $i('psub').textContent=det?`${CZ.sido} ${sh(CZ.sgg)} · 2026년 11월 기준`:t==='pt'?CZ.label:'';$i('psub').hidden=!$i('psub').textContent;
+ const pb=$i('ptbar');pb.hidden=!pt||t==='pt';if(pt)pb.firstElementChild.textContent='주변 학생 · '+CZ.label;
+ document.querySelectorAll('#rail [data-p]').forEach(b=>{const s=b.dataset.p===(t==='pt'?PTAB:t);s&&!FOLD?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ try{sessionStorage.setItem('eduView',JSON.stringify({t:t==='pt'?PTAB:t,f:FOLD}))}catch(_){}}
+document.getElementById('rail').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(!FOLD&&(TABV===k||(TABV==='pt'&&PTAB===k&&k!=='zone')))return fold(true);
+ if(k==='zone'&&CZ&&CZ.pt)ptEnd();TABV=k;if(k==='zone'){ZOPEN=true}if((k==='reg'||k==='zone')&&MODE!==k)setMode(k);show(k);if(k==='find'){findTab(FTAB);if(!mob()&&FTAB==='name')$i('q').focus()}});
+document.getElementById('zin').onclick=()=>map.setLevel(map.getLevel()-1,{animate:true});document.getElementById('zout').onclick=()=>map.setLevel(map.getLevel()+1,{animate:true});
+{let t=0,w=innerWidth;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(innerWidth===w)return;w=innerWidth;const c=map.getCenter();map.relayout();map.setCenter(c)},150)})}
 
 const gc=new kakao.maps.services.Geocoder();const CACHE={};try{localStorage.removeItem('geo1')}catch(e){}
 const roadPart=a=>{a=String(a).replace(/(로|길)\s+(\d+(?:번)?길)/,'$1$2');const m=a.match(/^(.*?(?:로|길)(?:\d+번길)?\s+\d+(?:-\d+)?)/);return m?m[1]:a};
@@ -257,34 +116,33 @@ function placeOne(name,area){const q='P:'+area+' '+name;return new Promise(res=>
 function geocodeOne(q){return new Promise(res=>{if(CACHE[q]!==undefined)return res(CACHE[q]);gc.addressSearch(q,(r,st)=>{const v=st===kakao.maps.services.Status.OK&&r[0]?[+r[0].y,+r[0].x]:null;CACHE[q]=v;res(v)})})}
 async function geocodeAll(d,pre){if(d._done)return;const items=[...d.aca,...d.sch];const msg=document.getElementById('err');let n=0;
   const todo=items.filter(it=>!it.ll);for(let i=0;i<todo.length;i+=8){await Promise.all(todo.slice(i,i+8).map(async it=>{let v=await geocodeOne(roadPart(/^(경|서울)/.test(it.a)?it.a:pre+it.a));if(!v&&!it.ll){const area=(it.a.match(/(\S+[시군구])\s/)||[])[1]||'';if(area)v=await placeOne(it.n,area)}if(v){it.ll=v;it.kk=1}}));n+=8;
-   if(todo.length>40){msg.style.display='grid';msg.style.background='#eef1ecdd';msg.textContent='위치를 찾는 중… '+Math.min(n,todo.length)+' / '+todo.length}}
+   if(todo.length>40){msg.style.display='grid';msg.style.background='#f5f7fadd';msg.textContent='위치를 찾는 중… '+Math.min(n,todo.length)+' / '+todo.length}}
   msg.style.display='none';d._done=1}
 let cur=null,layers={sch:[],aca:[],kyo:[]},bndPoly=[],GLAY=[],PTL=[],pop=null,DATA={};
 const LL=a=>new kakao.maps.LatLng(a[0],a[1]);
-function closePop(){if(pop){pop.setMap(null);pop=null}} // 깜빡임(선택 표시)은 정보창을 닫아도 남김 — 다른 학원을 고르거나 새로 검색할 때 지움
+function closePop(){document.body.classList.remove('po');if(pop){pop.setMap(null);pop=null}} // 깜빡임(선택 표시)은 정보창을 닫아도 남김 — 다른 학원을 고르거나 새로 검색할 때 지움
 // 검색에서 고른 곳 표시 (다른 지역 결과는 지도에 점이 없어서 따로 표시)
 let SELM=null;function unmarkSel(){if(SELM){SELM.setMap(null);SELM=null}}
 function selAt(ll){if(!SELM)return false;const p=SELM.getPosition();return Math.abs(p.getLat()-ll.getLat())<1e-6&&Math.abs(p.getLng()-ll.getLng())<1e-6}
 function markSel(ll,t){unmarkSel();const el=document.createElement('div');el.className='selm'+(t===0?' s':t===2?' k':'');el.innerHTML='<b></b><i></i>';SELM=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:45});SELM.setMap(map);SELM.setZIndex(45)}
-function openPop(ll,html,list){closePop();if(!selAt(ll))unmarkSel();const el=document.createElement('div');el.className='pop';el.innerHTML='<button class="x" aria-label="닫기" title="닫기">×</button><button class="fd" aria-label="위로 접기" title="위로 접기">▲</button>'+html;tap(el.querySelector('.x'),closePop);tap(el.querySelector('.fd'),()=>foldPop(el));el.querySelectorAll('.rmgo').forEach(b=>tap(b,()=>goRegion(b.dataset.r)));el.addEventListener('click',e=>{const rb=e.target.closest('.rvgo');if(rb){e.stopPropagation();popAt=Date.now();rvOpen(+rb.dataset.la,+rb.dataset.lo,rb.dataset.n);return}const b=e.target.closest('.ptgo,.ptgo2');if(b){e.stopPropagation();closePop();ptStart([+b.dataset.la,+b.dataset.lo],b.dataset.n)}});['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));pop=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:50});pop.a=el;pop.setMap(map);popTop();dragPop(el);el.addEventListener('click',e=>{if(el._dragAt&&Date.now()-el._dragAt<350){e.stopPropagation();e.preventDefault();popAt=Date.now();return}if(el.classList.contains('fold')&&!e.target.closest('.x,.fd')){e.stopPropagation();popAt=Date.now();foldPop(el,false)}},true);if(list)bindGroup(el,list);requestAnimationFrame(()=>fitPop(ll,el))}
+let POPF=false;function popEnd(){closePop();if(POPF){POPF=false;fold(false)}} // 폴드처럼 좁으면 정보창을 여는 동안 패널을 접어 둠
+function openPop(ll,html,list){closePop();if(!mob()&&!FOLD&&document.getElementById('map').clientWidth<400){fold(true);POPF=true}document.body.classList.add('po');if(!selAt(ll))unmarkSel();const el=document.createElement('div');el.className='pop';el.innerHTML=`<button class="ib x" aria-label="닫기" title="닫기">${UI.ic('x')}</button><button class="ib fd" aria-label="위로 접기" title="위로 접기">${UI.ic('up')}</button>`+html;tap(el.querySelector('.x'),popEnd);tap(el.querySelector('.fd'),()=>foldPop(el));el.querySelectorAll('.rmgo').forEach(b=>tap(b,()=>goRegion(b.dataset.r)));el.addEventListener('click',e=>{const rb=e.target.closest('.rvgo');if(rb){e.stopPropagation();popAt=Date.now();rvOpen(+rb.dataset.la,+rb.dataset.lo,rb.dataset.n);return}const b=e.target.closest('.ptgo');if(b){e.stopPropagation();closePop();ptStart([+b.dataset.la,+b.dataset.lo],b.dataset.n)}});['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));pop=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:50});pop.a=el;pop.setMap(map);popTop();dragPop(el);el.addEventListener('click',e=>{if(el._dragAt&&Date.now()-el._dragAt<350){e.stopPropagation();e.preventDefault();popAt=Date.now();return}if(el.classList.contains('fold')&&!e.target.closest('.x,.fd')){e.stopPropagation();popAt=Date.now();foldPop(el,false)}},true);if(list)bindGroup(el,list);requestAnimationFrame(()=>fitPop(ll,el))}
 // 접기·펼치기: 제자리 창은 아래 끝(학원 위)을 고정해 위로 접힘/펼침.
 // 끌어서 옮겨 둔 창은 위 끝(제목줄)을 고정해 아래로 펼치고, 지도 밖으로 나가면 화면 안으로 당김
 function popXY(el){const [x,y]=(el.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0);return [x,y]}
 function foldPop(el,on){on=on??!el.classList.contains('fold');const [tx,ty]=popXY(el),moved=tx||ty,top0=el.getBoundingClientRect().top;
- el.classList.toggle('fold',on);const b=el.querySelector('.fd');b.textContent=on?'▼':'▲';b.title=b.ariaLabel=on?'펼치기':'위로 접기';el.scrollTop=0;if(!(pop&&pop.a===el))return;pop.setMap(null);pop.setMap(map);popTop();
+ el.classList.toggle('fold',on);const b=el.querySelector('.fd');b.innerHTML=UI.ic(on?'down':'up');b.title=b.ariaLabel=on?'펼치기':'위로 접기';el.scrollTop=0;if(!(pop&&pop.a===el))return;pop.setMap(null);pop.setMap(map);popTop();
  if(!moved){if(!on)requestAnimationFrame(()=>fitPop(pop.getPosition(),el));return}
  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),box=document.getElementById('map').getBoundingClientRect();let dy=top0-r.top;
   const over=r.bottom+dy-(box.bottom-8);if(over>0)dy-=over;if(r.top+dy<box.top+8)dy=box.top+8-r.top;el.style.translate=`${tx}px ${ty+dy}px`})}
 // 정보창 끌어서 옮기기: 위쪽 머리(종류·이름)나 접힌 창을 끌면 됨. 5px 넘게 움직이면 클릭(펼치기)으로 보지 않음
-function dragPop(el){let st=null;el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.x,.fd,a,button:not(.tag),input,select,summary'))return;if(!el.classList.contains('fold')&&!e.target.closest('.tag,h3'))return;const [x0,y0]=popXY(el);st={x:e.clientX,y:e.clientY,x0,y0,mv:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
+function dragPop(el){let st=null;el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.x,.fd,a,button,input,select,summary'))return;if(!el.classList.contains('fold')&&!e.target.closest('.hd,h3'))return;const [x0,y0]=popXY(el);st={x:e.clientX,y:e.clientY,x0,y0,mv:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
  el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.mv&&Math.hypot(dx,dy)<5)return;if(!st.mv){st.mv=true;el.classList.add('drag')}e.preventDefault();el.style.translate=`${st.x0+dx}px ${st.y0+dy}px`},{passive:false});
  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.mv){el._dragAt=Date.now();popAt=Date.now();el.classList.remove('drag')}st=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 // 정보창은 항상 다른 표시(학교 이름표 등) 위에: 카카오가 감싸는 칸의 층 번호를 직접 올림
 function popTop(){if(pop){pop.setZIndex(50);const w=pop.a&&pop.a.parentElement;if(w&&w.id!=='map')w.style.zIndex=50}}
-function fitPop(ll,el){const pt=map.getProjection().containerPointFromCoords(ll);const box=document.getElementById('map');const W=box.clientWidth,H=box.clientHeight;const pr=document.getElementById('panel').getBoundingClientRect();const ph=el.offsetHeight+42,pw=el.offsetWidth/2+10;
- let tx=pt.x,ty=pt.y;
- if(W>640){const L=pr.right+8;if(pt.x-pw<L)tx=Math.min(W-pw-8,L+pw);if(pt.x+pw>W-50)tx=W-50-pw;if(pt.y-ph<8)ty=ph+8;if(pt.y>H-20)ty=H-20}
- else{const B=pr.top-8;if(pt.x-pw<8)tx=pw+8;if(pt.x+pw>W-8)tx=W-8-pw;if(pt.y-ph<8)ty=ph+8;if(pt.y>B)ty=Math.max(ph+8,B)}
+function fitPop(ll,el){const pt=map.getProjection().containerPointFromCoords(ll);const box=document.getElementById('map');const W=box.clientWidth,H=box.clientHeight;const ph=el.offsetHeight+42,pw=el.offsetWidth/2,m=mob(),R=m?8:W<pw*2+110?8:56,T=m?68:56;
+ let tx=pt.x,ty=pt.y;if(pt.x-pw<8)tx=pw+8;if(tx+pw>W-R)tx=Math.max(pw+4,W-R-pw);if(pt.y-ph<T)ty=ph+T;if(ty>H-20)ty=Math.max(Math.min(ph+8,H-4),H-20);
  if(tx!==pt.x||ty!==pt.y)map.panBy(pt.x-tx,pt.y-ty)}
 const CATS=['보습·입시','외국어','음악','미술','무용·댄스','코딩·컴퓨터','독서실','직업·성인','기타','미기재'];
 function cat(f){f=f||'';if(!f.trim())return '미기재';
@@ -299,11 +157,11 @@ function cat(f){f=f||'';if(!f.trim())return '미기재';
  return '기타'}
 // 분야 미기재(f 빈칸)는 이름·교습과정으로 추정한 fe를 쓰고 '(추정)'을 붙임. 원본 미기재 여부는 !r.f로 구분
 const catR=r=>r.f?cat(r.f):(r.fe||'미기재');
-const fTxt=r=>r.f?esc(r.f):r.fe?`${esc(r.fe)} <small style="color:var(--muted)">(추정 · 나이스 분야 미기재)</small>`:'미기재';
+const fTxt=r=>r.f?esc(r.f):r.fe?`${esc(r.fe)} <small>추정 · 나이스 분야 미기재</small>`:'미기재';
 let SEL=new Set();const LV=new Set(['초','중','고']);
 let popAt=0;
 function tap(el,fn){let sx,sy;const go=e=>{e.stopPropagation();popAt=Date.now();fn()};el.addEventListener('click',go);el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});el.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(Math.abs(t.clientX-sx)<10&&Math.abs(t.clientY-sy)<10){e.preventDefault();go(e)}});['mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
-kakao.maps.event.addListener(map,'click',()=>{if(Date.now()-popAt>400)closePop()});
+kakao.maps.event.addListener(map,'click',()=>{if(Date.now()-popAt>400)popEnd()});
 function mw(f){f=+f;return f>=10000?`${(f/10000).toFixed(1)}만원`:`${f.toLocaleString()}원`}
 // 대표 과정(★): 정규(25일 이상) 과정을 주당 수업시간으로 묶고, 교습비 합이 가장 큰 묶음의 가운데 교습비 과정. 관리자가 리포트에서 지정하면 그 과정(REPSEL, aca_rep)
 const REPSEL={};fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/rep_all',{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV','Content-Type':'application/json'},body:'{}'}).then(x=>x.ok?x.json():{}).then(j=>Object.assign(REPSEL,j||{})).catch(()=>{});
@@ -312,11 +170,24 @@ const repKey=x=>[x[0],x[1],x[3]||''].join('|');
 function repOf(o){const c=(o&&o.c||[]).filter(x=>x&&x[0]!=null);const reg=c.filter(x=>{const d=repDays(x[3]);return d>=25&&+x[1]>0&&+x[2]>0});const gq={};reg.forEach(x=>{const h=Math.round(x[2]/60/(repDays(x[3])/7));(gq[h]=gq[h]||[]).push(x)});
  const gw=g=>g.reduce((a,x)=>a+x[1]*30/repDays(x[3]),0);const gl=Object.entries(gq).sort((a,b)=>gw(b[1])-gw(a[1])||(+b[0])-(+a[0]));const gs=gl[0]?gl[0][1].slice().sort((a,b)=>a[1]-b[1]):[];const auto=gs.length?gs[(gs.length-1)>>1]:null;
  const sel=o&&o.id&&REPSEL[o.id];const m=sel?c.find(x=>repKey(x)===sel&&+x[1]>0&&+x[2]>0):null;return {rep:m||auto,man:!!m,reg,gl}}
-function feeBlock(r){const lab=r.k==='교습소'?'교습비':'수강료';if(r.of&&r.of.c&&r.of.c.length){const o=r.of,[y,m]=String(o.d||'').split('.');const RP=repOf(o).rep;const oc=RP?[RP,...o.c.filter(x=>x!==RP)]:o.c;const SX=o.sx&&o.sd&&admCan('fee')?new Map(o.sx.map(([i,v])=>[o.c[i],v])):null;const rl=oc.map((cc)=>(([s,f,mi,p,x])=>`${RP&&RP[0]===s&&RP[1]===f&&(RP[3]||'')===(p||'')?'<span class="repst" title="대표 과정">★</span> ':''}${esc(s)} <b>${mw(f)}</b>${p?` <small>(${esc(p)})</small>`:''}${mi?` <small style="color:var(--muted)">· ${p?"총":"월"} ${Math.round(mi/60*10)/10}시간</small>${+f>0?(SX&&SX.has(cc)?` <small class="ppm ppmx" title="${esc(o.sd)} 교습비 조정기준 분당 ${SX.get(cc)}원 초과">(분당 ${Math.round(f/mi).toLocaleString()}원 · 기준 ${SX.get(cc).toLocaleString()}원 초과)</small>`:` <small class="ppm">(분당 ${Math.round(f/mi).toLocaleString()}원)</small>`):''}`:''}${x?` <small style="color:var(--muted)">· 기타 ${(+x).toLocaleString()}원</small>`:''}`)(cc)).slice();const rows=rl.length>8?rl.slice(0,6).join('<br>')+`<details style="margin-top:2px"><summary style="cursor:pointer;color:var(--muted);font-size:12px">과목 ${rl.length}개 모두 보기</summary>${rl.slice(6).join('<br>')}</details>`:rl.join('<br>');const nis=o.src==='나이스',sm=t=>`<small class="tcn">${t}</small>`;
- const kyo=nis&&r.k==='교습소';const tch=kyo?((o.tc!=null||o.ta)?`${+(o.tc!=null?o.tc+(o.fd||0):o.ta)}명 ${sm('(교습자 본인, 교육지원청 등록)')}`:''):o.tc!=null&&(nis?o.fd!=null:true)?`${+o.tc}명 ${sm(nis&&o.fd?(o.fi?'(설립자 포함, 교육지원청 등록)':'(설립자 별도, 교육지원청 등록)'):'(교육지원청 등록 인원)')}`:o.ta?`${+o.ta}명 ${sm('(설립자 포함, 교육지원청 등록)')}`:'';
- const adm=nis&&o.id&&r.__r&&admCan('staff')?`<div style="margin-top:5px"><button type="button" class="stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">강사명단</button><div class="stl"></div></div>`:'';
- return `<dt>${lab}</dt><dd>${rows}<div style="margin-top:4px;font-size:10px;color:var(--muted)">${y?`${esc(y)}년 ${+m}월 `:''}${nis?'나이스 공개 자료':'교육지원청 자료'} 기준</div>${SX?`<div class="ppmn">빨간 바탕 = 교육지원청 교습비 조정기준(보습·논술) 초과 ${SX.size}개 과정 · ${esc(o.sd)} 기준 <span>(관리자만 보임)</span></div>`:''}</dd>${tch||adm?`<dt>강사</dt><dd>${tch||'-'}${adm}</dd>`:''}`}return r.fee&&r.fee.trim()?`<dt>${lab}</dt><dd>${feeHtml(r.fee)}</dd>`:''}
+// 정보창 교습비 표: 대표 과정 먼저, 8개가 넘으면 6개만 보이고 단추로 펼침
+const won1=f=>+f>=10000?`<b>${(f/10000).toFixed(1)}</b><small>만원</small>`:`<b>${(+f).toLocaleString()}</b><small>원</small>`;
+function feeBlock(r){const o=r.of;if(!(o&&o.c&&o.c.length))return r.fee&&r.fee.trim()?`<dl class="kv" style="margin-top:8px"><dt>교습비</dt><dd>${feeHtml(r.fee)}</dd></dl>`:'';
+ const RP=repOf(o).rep,oc=RP?[RP,...o.c.filter(x=>x!==RP)]:o.c,per=o.c.some(x=>x[3]);const SX=o.sx&&o.sd&&admCan('fee')?new Map(o.sx.map(([i,v])=>[o.c[i],v])):null;
+ const cut=oc.length>8?6:oc.length;
+ const tr=(cc,i)=>{const [s,f,mi,p,x]=cc,ox=SX&&SX.has(cc),l=[p?esc(p):'',x?`기타 ${(+x).toLocaleString()}원`:''].filter(Boolean).join(' · ');
+  return `<tr${i>=cut?' class="xt" hidden':''}><td>${esc(s)}${cc===RP?' <span class="tag" title="대표 과정">대표</span>':''}${l?`<small class="l">${l}</small>`:''}</td><td class="r">${won1(f)}</td><td class="r">${mi?Math.round(mi/60*10)/10:'-'}</td><td class="r${ox?' over':''}"${ox?` title="${esc(o.sd)} 교습비 조정기준 분당 ${SX.get(cc)}원 초과"`:''}>${mi&&+f>0?Math.round(f/mi).toLocaleString()+'<small>원</small>':'-'}${ox?`<small class="l">기준 ${SX.get(cc).toLocaleString()}원</small>`:''}</td></tr>`};
+ return `<table class="t"><tr><th>교습 과정</th><th class="r">${per?'교습비':'월'}</th><th class="r">시간</th><th class="r">분당</th></tr>${oc.map(tr).join('')}</table>${oc.length>cut?`<button type="button" class="btn wide xtgo" style="margin-top:6px">과정 ${oc.length}개 모두 보기</button>`:''}${SX?`<p class="src" style="margin-top:6px">붉은 칸은 교육지원청 교습비 조정기준(보습·논술)을 넘은 ${SX.size}개 과정 · ${esc(o.sd)} 기준 <span style="color:var(--owner)">관리자만 보임</span></p>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.xtgo');if(!b)return;b.previousElementSibling.querySelectorAll('.xt').forEach(x=>x.hidden=false);b.remove()});
+function tchRow(r){const o=r.of;if(!o||!(o.c&&o.c.length))return '';const nis=o.src==='나이스',sm=t=>`<small>명 ${t}</small>`;
+ const t=nis&&r.k==='교습소'?((o.tc!=null||o.ta)?`${+(o.tc!=null?o.tc+(o.fd||0):o.ta)}${sm('(교습자 본인)')}`:''):o.tc!=null&&(nis?o.fd!=null:true)?`${+o.tc}${sm(nis&&o.fd?(o.fi?'(설립자 포함)':'(설립자 별도)'):'')}`:o.ta?`${+o.ta}${sm('(설립자 포함)')}`:'';
+ return t||(nis&&o.id&&r.__r&&admCan('staff'))?`<dt>강사</dt><dd>${t?t+' <small>교육지원청 등록</small>':'미확인'}</dd>`:''}
 function feeHtml(f){return f.split(/,\s*/).map(x=>{const m=x.match(/^(.*?)\s*:\s*(\d+)\s*$/);return m?`${esc(m[1].trim())} <b>${(+m[2]).toLocaleString()}원</b>`:esc(x.trim())}).filter(Boolean).join('<br>')}
+// 정보창 부품: 머리(점·종류) → 이름 → 이동 단추
+const KP2={'학원':'a','교습소':'k'};
+const head=(p,kind,name,x)=>`<div class="hd"><i class="p ${p}"></i><small>${kind}</small>${x||''}</div><h3>${name}</h3>`;
+const telRow=t=>t?`<dt>전화</dt><dd><a href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a></dd>`:'';
+const adr=a=>{const m=String(a||'').match(/^(.*\S)\s*(\([^()]*\))\s*$/);return m?`${esc(m[1])}<br><small>${esc(m[2].slice(1,-1))}</small>`:esc(a)};
 const fShort=r=>r.f?(r.f.length>6?cat(r.f):r.f):r.fe?r.fe+' 추정':'';
 /* 관리자: 같은 계열 추정 (edu-map-data tools/watch/family.py가 판정한 fm=[상대id,이름,단계,근거,거리,상대지역]).
    근거의 사람 이름은 데이터에 없고, 관리자 RPC(admin_staff)로 받아 그 자리에서만 표시 */
@@ -324,7 +195,7 @@ const FMB={f:'설립자가 상대 명단에 있음·이름 같음',t:'강사 명
 const fmDm=m=>m<30?'같은 건물':m<1000?m+'m':(m/1000).toFixed(1)+'km';
 /* 강사 월간 변동 (diff_staff.py, 관리자 RPC 로만 받음): c=[[월,전월,이번,입사[[구분,이름]],퇴사?[[구분,이름]],크게변동]] */
 function stChg(it){const c=it&&it.c;if(!c||!c.length)return '';const nm=l=>l.map(([k,n])=>esc(n)+(k==='강사'?'':`<small>(${esc(k)})</small>`)).join(', ');
- return `<div style="margin-top:8px;border-top:1px dashed var(--line,#d9dee5);padding-top:6px;font-size:12px"><b>최근 변동</b> <small>(전월 명단과 비교, 3개월 보관)</small>${c.map(x=>`<div style="margin-top:2px">${+x[0].slice(5)}월: ${x[5]?`<span style="color:#b42318;font-weight:700">명단 크게 변동</span> <small>(${x[1]}→${x[2]}명)</small>`:[x[3].length?`<span class="chm in" role="img" aria-label="입사" title="입사">入</span> ${nm(x[3])}`:'',x[4].length?`<span class="chm out" role="img" aria-label="퇴사 추정" title="퇴사 추정">出</span> ${nm(x[4])}`:''].filter(Boolean).join(' · ')}</div>`).join('')}</div>`}
+ return `<div class="chg"><b>최근 변동</b> <small>전월 명단과 비교, 3개월 보관</small>${c.map(x=>`<div>${+x[0].slice(5)}월: ${x[5]?`<span class="tag r">명단 크게 변동</span> <small>(${x[1]}→${x[2]}명)</small>`:[x[3].length?`<span class="chm ci" role="img" aria-label="입사" title="입사">入</span> ${nm(x[3])}`:'',x[4].length?`<span class="chm co" role="img" aria-label="퇴사 추정" title="퇴사 추정">出</span> ${nm(x[4])}`:''].filter(Boolean).join(' · ')}</div>`).join('')}</div>`}
 async function fmStaff(reg){if(!STC[reg])STC[reg]=await admRpc('admin_staff',{p_reg:reg})||{};return STC[reg]}
 async function fmWhy(idA,regA,nA,idB,regB,nB,b){if(b==='n')return '';
  const [SA,SB]=await Promise.all([fmStaff(regA),fmStaff(regB)]);const N=x=>String(x||'').replace(/\s+/g,''),pl=it=>(it&&it.s||[]).map(([r,n])=>[r,N(n)]).filter(x=>x[1]);
@@ -335,42 +206,48 @@ async function fmWhy(idA,regA,nA,idB,regB,nB,b){if(b==='n')return '';
  F(a).forEach(n=>{if(pc.has(n)&&!seen.has(n)){seen.add(n);out.push(`<b>${esc(n)}</b> (${esc(A)} ${role(a,n)} · ${esc(B)} ${role(c,n)})`)}});
  F(c).forEach(n=>{if(pa.has(n)&&!seen.has(n)){seen.add(n);out.push(`<b>${esc(n)}</b> (${esc(B)} ${role(c,n)} · ${esc(A)} ${role(a,n)})`)}});
  return out.join(', ')}
+const fmTag=k=>`<span class="tag ${k===1?'b':''}">${k===1?'확실':'추정'}</span>`;
 function fmHtml(r){const L=r.fm;if(!L||!L.length||!admCan('fam'))return '';const k1=L.filter(x=>x[2]===1).length,me=r.id||(r.of&&r.of.id)||'';
- const it=x=>`<div class="fmi"><button type="button" class="fmgo" data-n="${esc(x[1])}">${esc(x[1])}</button> <small class="fml${x[2]===1?' f1':''}">${x[2]===1?'확실':'추정'}</small> <small class="tcn">${FMB[x[3]]||''} · ${fmDm(x[4])}</small><div class="fmw" data-a="${esc(me)}" data-ra="${esc(r.__r||'')}" data-na="${esc(r.n)}" data-b="${esc(x[0])}" data-rb="${esc(x[5]||r.__r||'')}" data-nb="${esc(x[1])}" data-k="${x[3]}"></div></div>`;
+ const it=x=>`<div class="fmi"><button type="button" class="txt fmgo" data-n="${esc(x[1])}">${esc(x[1])}</button> ${fmTag(x[2])} <small>${FMB[x[3]]||''} · ${fmDm(x[4])}</small><div class="fmw" data-a="${esc(me)}" data-ra="${esc(r.__r||'')}" data-na="${esc(r.n)}" data-b="${esc(x[0])}" data-rb="${esc(x[5]||r.__r||'')}" data-nb="${esc(x[1])}" data-k="${x[3]}"></div></div>`;
  const rows=L.length>5?L.slice(0,4).map(it).join('')+`<details><summary>${L.length}곳 모두 보기</summary>${L.slice(4).map(it).join('')}</details>`:L.map(it).join('');
  setTimeout(fmFill,0);
- return `<dt>계열</dt><dd><b class="fmt">계열 추정</b> ${L.length+1}곳${k1?` <small class="tcn">(확실 ${k1})</small>`:''} <small class="tcn">관리자만 보임</small>${rows}</dd>`}
-async function fmFill(){for(const el of document.querySelectorAll('.fmw:not([data-done])')){el.dataset.done='1';const d=el.dataset;if(d.k==='n'||!d.a||!d.ra||!admCan('staff'))continue;el.innerHTML='<small class="tcn">근거 이름 확인 중…</small>';
- try{const t=await fmWhy(d.a,d.ra,d.na,d.b,d.rb,d.nb,d.k);el.innerHTML=t?`<span class="fmn">${t}</span>`:''}catch(err){el.innerHTML=`<small class="tcn">${err.message==='login'?'관리자 로그인 후 이름이 보입니다':'이름을 불러오지 못했습니다'}</small>`}}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fmgo');if(!b)return;e.preventDefault();e.stopPropagation();const q=document.getElementById('q');q.value=b.dataset.n;document.getElementById('qgo').click()});
+ return `<dt style="color:var(--owner)">같은 계열</dt><dd>${L.length+1}곳 <small>${k1?`확실 ${k1} · `:''}추정 자료</small>${rows}</dd>`}
+async function fmFill(){for(const el of document.querySelectorAll('.fmw:not([data-done])')){el.dataset.done='1';const d=el.dataset;if(d.k==='n'||!d.a||!d.ra||!admCan('staff'))continue;el.innerHTML='근거 이름 확인 중…';
+ try{const t=await fmWhy(d.a,d.ra,d.na,d.b,d.rb,d.nb,d.k);el.innerHTML=t||''}catch(err){el.textContent=err.message==='login'?'관리자 로그인 후 이름이 보입니다':'이름을 불러오지 못했습니다'}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fmgo');if(!b)return;e.preventDefault();e.stopPropagation();findName(b.dataset.n)});
 /* 관리자: 지금 보는 지역의 계열 추정 목록 (묶음별 학원 + 근거·이름) */
-function fmList(){const out=document.getElementById('fres');if(out.childElementCount){out.innerHTML='';return}
+function fmList(){const out=document.getElementById('fres');out.innerHTML='';
  const recs=[...layers.aca,...layers.kyo].map(o=>o.rec).filter(r=>r.fm&&r.fm.length),byId=new Map(recs.map(r=>[r.id||(r.of&&r.of.id),r]));
  const par=new Map(),f=x=>{while(par.has(x)&&par.get(x)!==x)x=par.get(x);return x},u=(x,y)=>{if(!par.has(x))par.set(x,x);if(!par.has(y))par.set(y,y);const a=f(x),b=f(y);if(a!==b)par.set(a,b)};
  const E=new Map(),nm=new Map();recs.forEach(r=>{const id=r.id||r.of.id;nm.set(id,[r.n,r.__r]);r.fm.forEach(x=>{u(id,x[0]);if(!nm.has(x[0]))nm.set(x[0],[x[1],x[5]||r.__r]);const k=id<x[0]?id+'|'+x[0]:x[0]+'|'+id;if(!E.has(k))E.set(k,[id,x[0],x[2],x[3],x[4]])})});
  const G=new Map();for(const id of par.keys()){const g=f(id);if(!G.has(g))G.set(g,{ids:[],e:[]});G.get(g).ids.push(id)}E.forEach(e=>G.get(f(e[0])).e.push(e));
  const L=[...G.values()].map(g=>(g.k1=g.e.some(e=>e[2]===1),g)).sort((a,b)=>(b.k1-a.k1)||(b.ids.length-a.ids.length));
- const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역 계열 추정 ${L.length}묶음 · ${par.size}곳 (확실 ${L.filter(g=>g.k1).length}묶음)`:'지금 지역에는 계열 추정이 없습니다';out.appendChild(h);
- L.slice(0,150).forEach(g=>{const box=document.createElement('div');box.className='fmg';box.innerHTML=`<div class="fmgh"><span class="fmb">계열 추정</span> ${g.ids.length}곳 <small class="fml${g.k1?' f1':''}">${g.k1?'확실':'추정'}</small></div>`;
-  g.ids.sort((a,b)=>nm.get(a)[0].localeCompare(nm.get(b)[0],'ko')).forEach(id=>{const r=byId.get(id),b=document.createElement('button');b.innerHTML=`${esc(nm.get(id)[0])}${r?` <small>(${esc(r.k)})</small><br><small>${esc(r.a)}</small>`:` <small>(${esc(rlabel(nm.get(id)[1]))})</small>`}`;b.onclick=()=>{if(r&&r.ll){map.setLevel(3);map.setCenter(LL(r.ll));openPop(LL(r.ll),popAca(r));markSel(LL(r.ll),r.k==='학원'?1:2);if(innerWidth<=640)panel.classList.add('min')}else{const q=document.getElementById('q');q.value=nm.get(id)[0];document.getElementById('qgo').click()}};box.appendChild(b)});
+ const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역 ${L.length}묶음 · ${par.size}곳 (확실 ${L.filter(g=>g.k1).length}묶음). 이름·설립자·강사 명단으로 추정했습니다.`:'지금 지역에는 같은 계열로 보이는 곳이 없습니다.';out.appendChild(h);
+ L.slice(0,150).forEach(g=>{const box=document.createElement('div');box.className='fmg';box.innerHTML=`<div class="fmgh"><b>${g.ids.length}곳</b>${fmTag(g.k1?1:0)}</div>`;
+  g.ids.sort((a,b)=>nm.get(a)[0].localeCompare(nm.get(b)[0],'ko')).forEach(id=>{const r=byId.get(id),b=itBtn(r?KP2[r.k]||'a':'m',nm.get(id)[0],[r?r.k+' · '+r.a:rlabel(nm.get(id)[1])]);b.onclick=()=>{if(r&&r.ll){map.setLevel(3);map.setCenter(LL(r.ll));openPop(LL(r.ll),popAca(r));markSel(LL(r.ll),r.k==='학원'?1:2);mobClose()}else{findName(nm.get(id)[0])}};box.appendChild(b)});
   const P2=new Map(),f2=x=>{while(P2.has(x)&&P2.get(x)!==x)x=P2.get(x);return x},keep=[];g.e.sort((a,b)=>a[2]-b[2]||'ftsn'.indexOf(a[3])-'ftsn'.indexOf(b[3])||a[4]-b[4]).forEach(e=>{const p=f2(e[0]),q=f2(e[1]);if(p!==q){P2.set(p,q);keep.push(e)}});const more=g.e.length-keep.length;
-  const w=document.createElement('div');w.className='fmws';w.innerHTML=keep.map(e=>`<div class="fmi"><small class="fml${e[2]===1?' f1':''}">${e[2]===1?'확실':'추정'}</small> ${esc(nm.get(e[0])[0])} ↔ ${esc(nm.get(e[1])[0])} <small class="tcn">${FMB[e[3]]} · ${fmDm(e[4])}</small><div class="fmw" data-a="${esc(e[0])}" data-ra="${esc(nm.get(e[0])[1])}" data-na="${esc(nm.get(e[0])[0])}" data-b="${esc(e[1])}" data-rb="${esc(nm.get(e[1])[1])}" data-nb="${esc(nm.get(e[1])[0])}" data-k="${e[3]}"></div></div>`).join('')+(more?`<div class="fmi"><small class="tcn">같은 근거의 다른 연결 ${more}쌍은 생략</small></div>`:'');box.appendChild(w);out.appendChild(box)});
- if(L.length>150){const m=document.createElement('div');m.className='rmh';m.textContent=`처음 150묶음만 보여 줍니다 (지도를 좁혀 보세요)`;out.appendChild(m)}
+  const w=document.createElement('div');w.className='fmws';w.innerHTML=keep.map(e=>`<div class="fmi">${fmTag(e[2])} ${esc(nm.get(e[0])[0])} ↔ ${esc(nm.get(e[1])[0])} <small>${FMB[e[3]]} · ${fmDm(e[4])}</small><div class="fmw" data-a="${esc(e[0])}" data-ra="${esc(nm.get(e[0])[1])}" data-na="${esc(nm.get(e[0])[0])}" data-b="${esc(e[1])}" data-rb="${esc(nm.get(e[1])[1])}" data-nb="${esc(nm.get(e[1])[0])}" data-k="${e[3]}"></div></div>`).join('')+(more?`<div class="fmi"><small>같은 근거의 다른 연결 ${more}쌍은 뺐습니다.</small></div>`:'');box.appendChild(w);out.appendChild(box)});
+ if(L.length>150){const m=document.createElement('div');m.className='rmh';m.textContent=`처음 150묶음만 보입니다. 지역을 좁혀 보세요.`;out.appendChild(m)}
  fmFill()}
-function popAca(r){const c=r.k==='학원'?'var(--aca)':'var(--kyo)';return `<span class="tag" style="background:${c}">${esc(r.k)}</span><h3>${esc(r.n)}${r.fm&&r.fm.length&&admCan('fam')?'<span class="fmb">계열 추정</span>':''}${fShort(r)?`<small style="font-weight:600;color:var(--muted)"> (${esc(fShort(r))})</small>`:""}</h3>${r.gone?`<p class="gonep">나이스 공개 목록에 없음 (${goneD(r.gone)} 확인, 관리자만 보임)</p>`:''}<dl><dt>주소</dt><dd class="ad">${esc(r.a)}</dd><dt>분야</dt><dd>${fTxt(r)}</dd>${r.tel?`<dt>전화</dt><dd><a href="tel:${esc(r.tel.replace(/[^0-9+]/g,''))}">${esc(r.tel)}</a></dd>`:''}${feeBlock(r)}${fmHtml(r)}${lkHtml(r)}</dl>`}
+// 관리자 단추: rpt.js(A4 리포트)가 OWN에 끼워 넣음
+const OWN=[];
+function acaFoot(r){const o=r.of,nis=o&&o.src==='나이스',[y,m]=String(o&&o.d||'').split('.');
+ const st=nis&&o.id&&r.__r&&admCan('staff')?`<button type="button" class="btn own stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">강사 명단</button>`:'',b=st+OWN.map(f=>f(r)).join(''),s=o&&o.c&&o.c.length&&y?`<small>${nis?'나이스':'교육지원청'} ${esc(y)}년 ${+m}월</small>`:'';
+ return b||s?`<div class="pf">${b}${s}</div><div class="stl"></div>`:''}
+function acaDetail(r,sub){return `${r.gone?`<p class="tag r" style="margin-bottom:8px">폐업 추정 · ${goneD(r.gone)} 나이스 목록에서 빠짐</p>`:''}<dl class="kv"><dt>주소</dt><dd>${adr(r.a)}</dd><dt>분야</dt><dd>${fTxt(r)}</dd>${telRow(r.tel)}${tchRow(r)}${lkHtml(r)}${fmHtml(r)}</dl>${feeBlock(r)}${acaFoot(r)}`}
+function popAca(r){return head(KP2[r.k]||'a',esc(r.k)+(fShort(r)?' · '+esc(fShort(r)):''),esc(r.n),r.fm&&r.fm.length&&admCan('fam')?'<span class="tag o">같은 계열</span>':'')+navLink(r)+acaDetail(r)+goLink(r)}
 const LKR={'노원구': '202611270438', '강남구': '202611270614', '양천구': '202611270438', '서초구': '202611270614', '송파구': '202611270548', '강동구': '202611270548', '광진구': '202611270548', '강서구': '202611270647'};const LKT={home:'홈페이지',hq:'본사 홈페이지',blog:'블로그',cafe:'카페',insta:'인스타그램',youtube:'유튜브',band:'밴드'};
 function mergeLk(d,j){if(j&&j.items){const m=new Map((d.aca||[]).map(x=>[x.n+'|'+x.a,x]));(d.aca||[]).forEach(x=>{if(x.ok&&!m.has(x.ok))m.set(x.ok,x)});for(const e of j.items){const x=m.get(e.n+'|'+e.a);if(x){x.lk=e.lk;x.rb=e.rb;x.al=e.alias}}}return d}
 async function addLk(r,d){if(!LKR[r])return d;try{mergeLk(d,await fetch('links/'+encodeURIComponent(r)+'.json?v='+LKR[r]).then(x=>x.json()))}catch(_){}return d}
 function applyFix(r,d){const F=ACC.fix?ACC.fix():{};(d.sch||[]).forEach(s=>{const f=F[r+'|'+s.n];if(f){if(!s.__o)s.__o=s.ll;s.ll=f;s.__fx=1}});return d}
 function getData(r){return ACC.on()?ACC.region(r).then(x=>{if(!x)throw new Error('no data');return applyFix(r,mergeLk(tagD(r,x.data),x.links))}):fetch('data_'+encodeURIComponent(r)+'.json?v=20261127s',{cache:'no-cache'}).then(x=>x.json()).then(d=>tagD(r,d)).then(d=>addLk(r,d))}
 function safeU(u){return /^https?:\/\//.test(u)?u:''}
-function lkHtml(r){if(!r.lk&&!r.rb&&!r.al)return '';const cnt={};const off=(r.lk||[]).filter(l=>safeU(l.u)).map(l=>{cnt[l.t]=(cnt[l.t]||0)+1;return l}).map((l,i,a)=>{const same=a.filter(y=>y.t===l.t);const lab=(LKT[l.t]||'링크')+(same.length>1?(same.indexOf(l)+1):'');return `<a class="lkb" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(lab)} ↗</a>`}).join('');
- const rb=(r.rb||[]).filter(safeU);const rel=rb.length?`<details class="rbx"><summary>관련 블로그 글 ${rb.length}건</summary><ul>${rb.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(m\.)?blog\.naver\.com\//,'').replace(/\/(\d+)$/,' · 글 $1'))}</a></li>`).join('')}</ul><small>학원이 아닌 다른 사람·업체가 쓴 글일 수 있습니다.</small></details>`:'';
+function lkHtml(r){if(!r.lk&&!r.rb&&!r.al)return '';const cnt={};const off=(r.lk||[]).filter(l=>safeU(l.u)).map(l=>{cnt[l.t]=(cnt[l.t]||0)+1;return l}).map((l,i,a)=>{const same=a.filter(y=>y.t===l.t);const lab=(LKT[l.t]||'링크')+(same.length>1?(same.indexOf(l)+1):'');return `<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(lab)}</a>`}).join('');
+ const rb=(r.rb||[]).filter(safeU);const rel=rb.length?`<details><summary>관련 블로그 글 ${rb.length}건</summary><ul>${rb.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(m\.)?blog\.naver\.com\//,'').replace(/\/(\d+)$/,' · 글 $1'))}</a></li>`).join('')}</ul><small>학원이 아닌 다른 사람이 쓴 글일 수 있습니다.</small></details>`:'';
  return (r.al?`<dt>간판명</dt><dd>${esc(r.al)}</dd>`:'')+(off?`<dt>링크</dt><dd class="lks">${off}</dd>`:'')+(rel?`<dt></dt><dd>${rel}</dd>`:'')}
-function acaDetail(r){return `<dl><dt>주소</dt><dd class="ad">${esc(r.a)}</dd><dt>분야</dt><dd>${fTxt(r)}</dd>${r.tel?`<dt>전화</dt><dd><a href="tel:${esc(r.tel.replace(/[^0-9+]/g,''))}">${esc(r.tel)}</a></dd>`:''}${feeBlock(r)}${fmHtml(r)}${lkHtml(r)}</dl>`}
-function gradeTbl(g){const mw=g[0].length>2;return `<table class="gt"><thead><tr><th>학년</th><th>반</th><th>학생</th>${mw?'<th>남</th><th>여</th>':''}</tr></thead><tbody>${g.map((x,i)=>x[0]||x[1]?`<tr><td>${i+1}학년</td><td>${x[1]}</td><td>${x[0]}</td>${mw?`<td>${x[2]}</td><td>${x[3]}</td>`:''}</tr>`:'').join('')}</tbody></table>`}
+function gradeTbl(g){const mw=g[0].length>2;return `<table class="t"><tr><th>학년</th><th class="r">반</th><th class="r">학생</th>${mw?'<th class="r">남</th><th class="r">여</th>':''}</tr>${g.map((x,i)=>x[0]||x[1]?`<tr><td>${i+1}학년</td><td class="r">${x[1]}</td><td class="r"><b>${x[0]}</b></td>${mw?`<td class="r">${x[2]}</td><td class="r">${x[3]}</td>`:''}</tr>`:'').join('')}</table>`}
 function schStack(L){const g={},m=new Map(),O={'초':0,'중':1,'고':2};L.forEach(s=>{if(!s.ll)return;const k=s.ll[0].toFixed(4)+','+s.ll[1].toFixed(4);(g[k]=g[k]||[]).push(s)});Object.values(g).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>(O[x.lv]??3)-(O[y.lv]??3)||x.n.localeCompare(y.n));a.forEach((s,i)=>m.set(s,.5-(i-(a.length-1)/2)*1.15))});return m}
-function popSch(s){return `<span class="tag" style="background:var(--sch)">${s.lv==='초'?'초등학교':s.lv==='중'?'중학교':'고등학교'}</span><h3>${esc(s.n)}</h3><dl><dt>재학생</dt><dd><b>${s.s.toLocaleString()}명</b>${s.g?` · ${s.g.reduce((x,y)=>x+y[1],0)}개 반`:''}</dd>${s.t?`<dt>교원</dt><dd>${s.t}명</dd>`:''}<dt>주소</dt><dd class="ad">${esc(s.a)}</dd>${s.tel?`<dt>전화</dt><dd><a href="tel:${esc(s.tel)}">${esc(s.tel)}</a></dd>`:''}</dl>${s.g?gradeTbl(s.g):''}<p class="src">학교알리미 2026 공시 기준</p>`}
+function popSch(s){return head('s',s.lv==='초'?'초등학교':s.lv==='중'?'중학교':'고등학교',esc(s.n))+navLink(s)+`<dl class="kv"><dt>재학생</dt><dd><b>${s.s.toLocaleString()}</b><small>명</small>${s.g?` · ${s.g.reduce((x,y)=>x+y[1],0)}<small>개 반</small>`:''}</dd>${s.t?`<dt>교원</dt><dd>${s.t}<small>명</small></dd>`:''}<dt>주소</dt><dd>${adr(s.a)}</dd>${telRow(s.tel)}</dl>${s.g?gradeTbl(s.g):''}<div class="pf">${admTok()&&s.__r?`<button type="button" class="btn own fxgo">위치 고치기</button>${s.__fx?'<button type="button" class="btn own fxrm">원래 위치로</button>':''}`:''}<small>학교알리미 2026 공시</small></div>`+goLink(s)}
 let GRP=[];let FQ=null,KQ=false,KP=0;function clear(){if(typeof clearRM==='function'&&!KP)clearRM();layers.sch.forEach(o=>o.setMap(null));GRP.forEach(o=>o.setMap(null));GRP=[];layers={sch:[],aca:[],kyo:[]};bndPoly.forEach(x=>x.setMap(null));GLAY.forEach(o=>o.setMap(null));GLAY=[];if(!KP)closePop()}
 let LT=0,ZIN=null;
 function pip(ring,p){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[0]>p[0])!==(b[0]>p[0])&&p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
@@ -381,16 +258,13 @@ async function load(region){const tok=++LT;PTL.forEach(o=>o.setMap(null));PTL=[]
   for(const r of parts){if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:'gb'}).a].pre)}
   if(tok!==LT)return;
   const ds=parts.map(r=>DATA[r]);let d=ds.length===1?ds[0]:{aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
-  if(z){const in4=x=>x.ll&&pip(z.ring4,x.ll);d={aca:d.aca.filter(in4),sch:d.sch.filter(in4),bnd:[],focus:(z.fit?z.fit.map(i=>z.bnd[i]):z.bnd).flat()};ZIN=r=>z.bnd.some(g=>pip(g,r.ll))}else{ZIN=null;zi.hidden=true;CZ=null}
+  if(z){const in4=x=>x.ll&&pip(z.ring4,x.ll);d={aca:d.aca.filter(in4),sch:d.sch.filter(in4),bnd:[],focus:(z.fit?z.fit.map(i=>z.bnd[i]):z.bnd).flat()};ZIN=r=>z.bnd.some(g=>pip(g,r.ll))}else{ZIN=null;CZ=null;view()}
   if(region==='도청신도시'){const inBox=x=>x.ll&&x.ll[0]>36.562&&x.ll[0]<36.597&&x.ll[1]>128.462&&x.ll[1]<128.525;d.aca=d.aca.filter(inBox);d.sch=d.sch.filter(inBox);d.focus=[[36.566,128.468],[36.594,128.515]]}
   clear();cur=d;
-  bndPoly=z?[...z.bnd.flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polygon({path,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,fillColor:'#e6007e',fillOpacity:.09,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:1,zIndex:2})]}),new kakao.maps.Polyline({path:z.ring4.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.7,strokeStyle:'dash',zIndex:1})]:ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:2})]});
-  const SY=schStack(d.sch);d.sch.forEach(s=>{if(!s.ll)return;const el=document.createElement('div');el.className='sch';el.innerHTML=`<i></i><span>${esc(s.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))} <small>(${s.s.toLocaleString()}명)</small></span>`;const ll=LL(s.ll);tap(el,()=>openPop(ll,popSch(s)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:SY.get(s)??.5,zIndex:10});o.el=el;o.rec=s;layers.sch.push(o)});
+  bndPoly=z?[...z.bnd.flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polygon({path,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,fillColor:'#e6007e',fillOpacity:.09,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:1,zIndex:2})]}),new kakao.maps.Polyline({path:z.ring4.map(LL),strokeWeight:2,strokeColor:'#4d5d73',strokeOpacity:.7,strokeStyle:'dash',zIndex:1})]:ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:2})]});
+  const SY=schStack(d.sch);d.sch.forEach(s=>{if(!s.ll)return;const el=document.createElement('div');el.className='sch';el.innerHTML=`<i></i><span>${esc(s.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))} <small>(${s.s.toLocaleString()}명)</small></span>`;const ll=LL(s.ll);tap(el,()=>{openPop(ll,popSch(s));pop.rec=s});const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:SY.get(s)??.5,zIndex:10});o.el=el;o.rec=s;layers.sch.push(o)});
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
-  document.getElementById('c-aca').textContent=layers.aca.length+'곳';
-  document.getElementById('c-kyo').textContent=layers.kyo.length+'곳';
   buildChips(d);
-  document.getElementById('c-sch').textContent=layers.sch.length+'개교 · 재학생 '+d.sch.reduce((a,s)=>a+s.s,0).toLocaleString()+'명';
   apply();
   const b=new kakao.maps.LatLngBounds();(d.focus||ds.flatMap(x=>x.bnd).flat()).forEach(p=>b.extend(LL(p)));map.setBounds(b);if(z)showZone(z);drawGrade();
 }
@@ -399,7 +273,7 @@ async function load(region){const tok=++LT;PTL.forEach(o=>o.setMap(null));PTL=[]
 let ROAM=null;const ROAM_LV=6,KYO_LV=4; // 7 이상: 숫자, 5~6: 학원·학교, 4 이하: 교습소까지
 function roamOff(){VIEWR=VIEWG=null;if(!ROAM)return;ROAM.bub.forEach(o=>o.setMap(null));ROAM.zl.forEach(o=>o.setMap(null));ROAM=null}
 async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=whole?region.slice(3):R2A[region]&&!GRPS[region]?R2A[region].a:region.split(':')[0];if(!AREAS[a])return;
-  const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;zi.hidden=true;CZ=null;drawGrade();cur={aca:[],sch:[],bnd:[]};
+  const idx=await loadIdx();if(tok!==LT)return;roamOff();clear();ZIN=null;CZ=null;view();drawGrade();cur={aca:[],sch:[],bnd:[]};
   const regs=whole?AREAS[a].g.flatMap(g=>g[1]):GRPS[region]||[region],single=!whole&&regs.length===1,local=!whole,sum={};[...new Set([...regs,...Object.keys(R2A)])].forEach(r=>sum[r]={aca:0,kyo:0,sch:0,la:0,lo:0,n:0,box:[90,180,-90,-180]});
   if(idx)idx.rows.forEach(w=>{const r=idx.regs[w[2]],S=sum[r];if(!S)return;const la=w[3]/1e4,lo=w[4]/1e4;S[['sch','aca','kyo'][w[1]]]++;if(!(la>32&&la<39&&lo>124&&lo<132))return;S.la+=la;S.lo+=lo;S.n++;
     const B=S.box;if(la<B[0])B[0]=la;if(lo<B[1])B[1]=lo;if(la>B[2])B[2]=la;if(lo>B[3])B[3]=lo});
@@ -411,12 +285,12 @@ async function loadRoam(region,tok){const whole=region.startsWith('전체:'),a=w
     const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:40});o.base=ll;o.el=el;o.r=r;ROAM.bub.push(o)}
   ZONES.filter(z=>whole?z.a===a:regs.includes(z.r0)).forEach(z=>z.bnd.forEach(rg=>ROAM.zl.push(new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:.9,zIndex:2}))));
   if(!whole){for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r)}catch(_){}}if(tok!==LT)return;
-    regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);if(local){ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}));return}ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
+    regs.forEach(r=>(DATA[r]&&DATA[r].bnd||[]).forEach(rg=>{const path=rg.map(LL);if(local){ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}));return}ROAM.zl.push(new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#4d5d73',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:1}))}))}
   ROAM.zl.forEach(o=>o.setMap(map));
   const b=new kakao.maps.LatLngBounds();if(single)(DATA[regs[0]]&&DATA[regs[0]].bnd||[]).flat().forEach(p=>b.extend(LL(p)));if(b.isEmpty())regs.map(r=>sum[r]).forEach(S=>{if(S&&S.n){b.extend(LL([S.box[0],S.box[1]]));b.extend(LL([S.box[2],S.box[3]]))}});
   if(!b.isEmpty())map.setBounds(b);roamUpd()}
 function roamTot(){const t={aca:0,kyo:0,sch:0};[...ROAM.mine].map(r=>ROAM.sum[r]).filter(Boolean).forEach(S=>{t.aca+=S.aca;t.kyo+=S.kyo;t.sch+=S.sch});
-  $i('c-aca').textContent=t.aca.toLocaleString()+'곳 (확대하면 표시)';$i('c-kyo').textContent=t.kyo.toLocaleString()+'곳';$i('c-sch').textContent=t.sch.toLocaleString()+'개교'}
+  $i('c-aca').textContent=t.aca.toLocaleString()+'곳 · 확대하면 표시';$i('c-kyo').textContent=t.kyo.toLocaleString()+'곳';$i('c-sch').textContent=t.sch.toLocaleString()+'개교';hsub()}
 // 숫자 표가 겹치지 않게 화면 좌표에서 서로 밀어냄 (원래 위치로 약하게 당김)
 function roamLayout(){if(!ROAM||!(ROAM.shown==='bub'||ROAM.local&&map.getLevel()>ROAM_LV))return;const pj=map.getProjection();
   const vb=map.getBounds();const it=ROAM.bub.filter(o=>o.getMap()&&vb.contain(o.base)).map(o=>{const p=pj.containerPointFromCoords(o.base);return{o,x:p.x,y:p.y,x0:p.x,y0:p.y,w:(o.el.offsetWidth||60)+4,h:(o.el.offsetHeight||30)+4}});
@@ -437,8 +311,8 @@ async function roamUpd(){if(!ROAM)return;const R=ROAM;
   for(const r of regs){try{if(!DATA[r])DATA[r]=await getData(r);await geocodeAll(DATA[r],AREAS[(R2A[r]||{a:R.a}).a].pre)}catch(_){}if(ROAM!==R||R.shown!==key)return}
   const ds=regs.map(r=>DATA[r]).filter(Boolean);const d={aca:ds.flatMap(x=>x.aca),sch:ds.flatMap(x=>x.sch),bnd:[]};
   const keepPop=pop;if(keepPop)pop=null;clear();if(keepPop)pop=keepPop;popTop();if(SELM)SELM.setZIndex(45);cur=d;setTimeout(()=>{if(ROAM===R&&CZ)drawGrade()},0);
-  bndPoly=ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#2f5d50',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:2})]});
-  const SY=schStack(d.sch);d.sch.forEach(s=>{if(!s.ll)return;const el=document.createElement('div');el.className='sch';el.innerHTML=`<i></i><span>${esc(s.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))} <small>(${s.s.toLocaleString()}명)</small></span>`;const ll=LL(s.ll);tap(el,()=>openPop(ll,popSch(s)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:SY.get(s)??.5,zIndex:10});o.el=el;o.rec=s;layers.sch.push(o)});
+  bndPoly=ds.flatMap(x=>x.bnd).flatMap(rg=>{const path=rg.map(LL);return [new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:1}),new kakao.maps.Polyline({path,strokeWeight:3,strokeColor:'#4d5d73',strokeOpacity:.8,strokeStyle:'shortdash',zIndex:2})]});
+  const SY=schStack(d.sch);d.sch.forEach(s=>{if(!s.ll)return;const el=document.createElement('div');el.className='sch';el.innerHTML=`<i></i><span>${esc(s.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))} <small>(${s.s.toLocaleString()}명)</small></span>`;const ll=LL(s.ll);tap(el,()=>{openPop(ll,popSch(s));pop.rec=s});const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:SY.get(s)??.5,zIndex:10});o.el=el;o.rec=s;layers.sch.push(o)});
   d.aca.forEach(r=>{if(!r.ll)return;const o={rec:r,getPosition:()=>LL(r.ll),setMap(){}};(r.k==='학원'?layers.aca:layers.kyo).push(o)});
   buildChips(d);apply()}
 kakao.maps.event.addListener(map,'idle',()=>{if(ROAM){roamUpd();roamCenter()}});
@@ -449,7 +323,7 @@ function roamCenter(){if(!ROAM||(map.getLevel()>ROAM_LV&&!ROAM.local))return;con
   const bd=DATA[r]&&DATA[r].bnd;if(bd&&bd.length&&bd.some(g=>pip(g,p))){best=r;break}
   const d=(S.la/S.n-p[0])**2+(S.lo/S.n-p[1])**2;if(!best||d<best.d)best={r,d}}
  const r=typeof best==='string'?best:best&&best.r;if(!r||r===VIEWR)return;VIEWR=r;VIEWG=R2A[r].g;
- $i('curName').textContent=rlabel(r);$i('curName').title=rlabel(r);
+ setCur(rlabel(r));
  if(ROAM.local&&!ROAM.mine.has(r))singleTo(r);
  if(MODE==='reg'&&!rq.value.trim()){TAB=R2A[r].a;renderList();const el=list.querySelector('.row[aria-pressed=true]');if(el){const box=el.closest('details')||el;list.scrollTop=Math.max(0,box.offsetTop-6)}}}
 // 한 지역 보기: 화면 가운데가 다른 지역으로 넘어가면 고른 지역을 그 지역으로 바꿈 (분홍 경계선·주소·다음 실행 시작 지역). 지도는 움직이지 않음
@@ -458,18 +332,18 @@ async function singleTo(r){const R=ROAM,g=R2A[r].g,m=R.byReg?[r]:GRPS[g]||[r];R.
  R.zl.forEach(o=>o.setMap(null));R.zl=[];ZONES.filter(z=>R.mine.has(z.r0)).forEach(z=>z.bnd.forEach(rg=>R.zl.push(new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:3,strokeColor:'#e6007e',strokeOpacity:.9,zIndex:2}))));
  m.flatMap(x=>DATA[x]&&DATA[x].bnd||[]).forEach(rg=>{const path=rg.map(LL);R.zl.push(new kakao.maps.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:3}),new kakao.maps.Polyline({path,strokeWeight:4,strokeColor:'#e6007e',strokeOpacity:1,strokeStyle:'shortdash',zIndex:4}))});R.zl.forEach(o=>o.setMap(map));roamUpd()}
 function fqHit(r){if(!FQ||!FQV||!r)return false;const ph=telQ(FQV);if(ph)return telHit((r.tel||'').replace(/\D/g,''),ph);return (r.n+' '+(r.a||'')+' '+(r.f||'')).includes(FQV)}
-function apply(){const ok=o=>!SEL.size||SEL.has(catR(o.rec))||(!o.rec.f&&SEL.has('미기재'));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const h=FQ&&fqHit(o.rec),v=h||(on&&(k==='sch'?LV.has(o.rec.lv):ok(o)));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el){o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)));o.el.classList.toggle('fqhit',!!h);o.el.classList.toggle('fqdim',!!FQ&&!h)}if(h&&o.setZIndex)o.setZIndex(45)}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · 재학생 '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 (더 확대하면 표시)':SEL.size?n+'곳 (전체 '+layers[k].length+'곳)':layers[k].length+'곳'});
-  buildGroups(GR!=null&&CZ?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels();if(FQ&&CL.length)drawRM(CI<0?CL.flat():CL[CI]||[])}
+function apply(){const ok=o=>!SEL.size||SEL.has(catR(o.rec))||(!o.rec.f&&SEL.has('미기재'));const vis=[];['sch','aca','kyo'].forEach(k=>{const on=document.getElementById('L-'+k).checked&&!(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV);let n=0;layers[k].forEach(o=>{const h=FQ&&fqHit(o.rec),v=h||(on&&(k==='sch'?LV.has(o.rec.lv):ok(o)));if(v){n++;if(k!=='sch')vis.push(o.rec)}if(k==='sch'){o.setMap(v&&!GSET.has(o.rec)?map:null);if(o.el){o.el.classList.toggle('dim',!!(CZ&&CZ.pt&&ZIN&&!ZIN(o.rec)));o.el.classList.toggle('fqhit',!!h);o.el.classList.toggle('fqdim',!!FQ&&!h)}if(h&&o.setZIndex)o.setZIndex(45)}});if(k==='sch'){const vs=layers.sch.filter(o=>LV.has(o.rec.lv));const st=vs.reduce((a,o)=>a+o.rec.s,0).toLocaleString();document.getElementById('c-sch').textContent=vs.length+'개교 · '+st+'명'}else document.getElementById('c-'+k).textContent=(ROAM&&!ROAM.single&&k==='kyo'&&map.getLevel()>KYO_LV)?layers[k].length+'곳 · 더 확대하면 표시':SEL.size?n+' / '+layers[k].length+'곳':layers[k].length+'곳'});
+  buildGroups(GR!=null&&CZ?[]:vis);bndPoly.forEach(x=>x.setMap(document.getElementById('L-bnd').checked?map:null));labels();hsub();if(FQ&&CL.length)drawRM(CI<0?CL.flat():CL[CI]||[])}
 function buildGroups(vis){GRP.forEach(o=>o.setMap(null));GRP=[];const g={};vis.forEach(r=>{const k=r.ll[0].toFixed(4)+','+r.ll[1].toFixed(4);(g[k]=g[k]||[]).push(r)});
  Object.values(g).forEach(list=>{const r=list[0];const ll=LL(r.ll);const el=document.createElement('div');let o;
   if(list.length===1){const isA=r.k==='학원';const fh=FQ?(fqHit(r)?' fqhit':' fqdim'):'';el.className='ac nolabel'+(isA?'':' kyo')+(ZIN&&!ZIN(r)?' dim':'')+fh;const fs=fShort(r);el.title=r.n+(fs?'('+fs+')':'');el.innerHTML=`<i class="dot"></i><em>${esc(r.n)}${fs?'('+esc(fs)+')':''}</em>`;tap(el,()=>openPop(ll,popAca(r)));o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:0,zIndex:fh===' fqhit'?60:isA?20:30})}
   else{list.sort((a,b)=>a.k===b.k?a.n.localeCompare(b.n,'ko'):(a.k==='학원'?-1:1));const na=list.filter(x=>x.k==='학원').length,nk=list.length-na;const gh=FQ?(list.some(fqHit)?' fqhit':' fqdim'):'';el.className='grp '+(nk===0?'a':na===0?'k':'m')+(ZIN&&!ZIN(r)?' dim':'')+gh;el.title=`같은 건물 ${list.length}곳 (학원 ${na}, 교습소 ${nk})`;el.innerHTML=`<b>${list.length}</b>`;tap(el,()=>openPop(ll,popGroup(list),list));o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:0,yAnchor:0,zIndex:gh===' fqhit'?60:35})}
   o.el=el;o.single=list.length===1;o.setMap(map);GRP.push(o)})}
 function popGroup(list){const na=list.filter(x=>x.k==='학원').length,nk=list.length-na;const addr=roadPart(list[0].a);
- return `<span class="tag" style="background:var(--ink)">같은 건물 ${list.length}곳</span><h3>${esc(addr)}</h3><p class="src" style="margin:0 0 6px">학원 ${na}곳 · 교습소 ${nk}곳 · 상세정보(이름 클릭)</p><ul class="gl">${list.map((r,i)=>{const fs=fShort(r);return `<li><button data-i="${i}"${fqHit(r)?' style="font-weight:800;color:#b45309"':''}><i class="${r.k==='학원'?'a':'k'}"></i>${esc(r.n)}${fs?`<small>${esc(fs)}</small>`:''}</button></li>`}).join('')}</ul>`}
-let detX=()=>'';function bindGroup(box,list){box.querySelectorAll('.gl button').forEach(b=>tap(b,()=>{const li=b.parentNode;const open=li.querySelector('.gd');box.querySelectorAll('.gd').forEach(x=>x.remove());box.querySelectorAll('.gl button').forEach(x=>x.classList.remove('on'));if(open)return;const r=list[+b.dataset.i];const d=document.createElement('div');d.className='gd';d.innerHTML=acaDetail(r)+detX(r);li.appendChild(d);b.classList.add('on');popAt=Date.now()}))}
+ return head('m',`같은 건물 ${list.length}곳 · 학원 ${na} · 교습소 ${nk}`,esc(addr))+navLink({n:addr,ll:list[0].ll})+`<ul class="gl">${list.map((r,i)=>{const fs=fShort(r);return `<li><button data-i="${i}"${fqHit(r)?' class="hit"':''}><i class="p ${KP2[r.k]||'a'}"></i><span>${esc(r.n)}</span>${fs?`<small>${esc(fs)}</small>`:''}</button></li>`}).join('')}</ul>`}
+function bindGroup(box,list){box.querySelectorAll('.gl li>button').forEach(b=>tap(b,()=>{const li=b.parentNode;const open=li.querySelector('.gd');box.querySelectorAll('.gd').forEach(x=>x.remove());box.querySelectorAll('.gl li>button').forEach(x=>x.classList.remove('on'));if(open)return;const r=list[+b.dataset.i];const d=document.createElement('div');d.className='gd';d.innerHTML=acaDetail(r);li.appendChild(d);b.classList.add('on');popAt=Date.now()}))}
 function buildChips(d){const cnt={};let est=0;d.aca.forEach(r=>{if(r.ll){const c=catR(r);cnt[c]=(cnt[c]||0)+1;if(!r.f&&r.fe)est++}});const box=document.getElementById('chips');box.innerHTML='';
- CATS.filter(c=>cnt[c]||(c==='미기재'&&est)).forEach(c=>{const b=document.createElement('button');b.setAttribute('aria-pressed',String(SEL.has(c)));b.innerHTML=c==='미기재'&&est?`${c}<small>${cnt[c]||0} (+추정 ${est})</small>`:`${c}<small>${cnt[c]}</small>`;if(c==='미기재'&&est)b.title='추정 '+est+'곳은 이름·교습과정으로 분야를 추정해 다른 칩에 들어 있습니다. 누르면 원래 미기재였던 곳 모두 표시';b.onclick=()=>{SEL.has(c)?SEL.delete(c):SEL.add(c);b.setAttribute('aria-pressed',String(SEL.has(c)));apply()};box.appendChild(b)})}
+ CATS.filter(c=>cnt[c]||(c==='미기재'&&est)).forEach(c=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(SEL.has(c)));b.innerHTML=c==='미기재'&&est?`${c} <small>${cnt[c]||0} (+추정 ${est})</small>`:`${c} <small>${cnt[c].toLocaleString()}</small>`;if(c==='미기재'&&est)b.title='추정 '+est+'곳은 이름·교습과정으로 분야를 추정해 다른 칩에 들어 있습니다. 누르면 원래 미기재였던 곳 모두 표시';b.onclick=()=>{SEL.has(c)?SEL.delete(c):SEL.add(c);b.setAttribute('aria-pressed',String(SEL.has(c)));apply()};box.appendChild(b)})}
 document.querySelectorAll('#lvsel button').forEach(b=>b.onclick=()=>{const l=b.dataset.l;LV.has(l)?LV.delete(l):LV.add(l);b.setAttribute('aria-pressed',String(LV.has(l)));apply()});
 document.getElementById('catAll').onclick=()=>{SEL.clear();document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed','false'));apply()};
 function labels(){const lv=map.getLevel();layers.sch.forEach(o=>o.el.classList.toggle('nolabel',lv>6));const lim=(layers.aca.length+layers.kyo.length)>800?2:3;GRP.forEach(o=>{if(o.single)o.el.classList.toggle('nolabel',!o.el.classList.contains('fqhit')&&lv>lim)});dcLater()}
@@ -500,7 +374,7 @@ async function admFresh(){const j=admSess();if(!j)return null;if(!j.expires_at||
  try{const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV','Content-Type':'application/json'},body:JSON.stringify({refresh_token:j.refresh_token})});if(!r.ok)return null;
   const n=await r.json();if(!n.access_token)return null;const m={...j,...n};if(!n.expires_at&&n.expires_in)m.expires_at=Math.floor(Date.now()/1000)+n.expires_in;localStorage.setItem(ADMK,JSON.stringify(m));return m.access_token}catch(_){return null}}
 let FXS=null,FXM=null;
-{const ps2=popSch;popSch=x=>{FXS=x;return ps2(x)+(admTok()&&x.__r?`<p class="admfx"><button type="button" class="fxgo">위치 고치기</button>${x.__fx?'<button type="button" class="fxrm">원래 위치로</button>':''}</p>`:'')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fxgo,.fxrm');if(b&&pop&&pop.rec)FXS=pop.rec},true);
 async function fxSave(s,ll){const t=await admFresh();if(!t){meToast('관리자 화면에서 다시 로그인해 주세요',5000);return false}
  try{const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/admin_fix_school',{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_reg:s.__r,p_name:s.n,p_lat:ll?ll[0]:null,p_lng:ll?ll[1]:null})});
   if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}meToast(m==='not_admin'?'관리자 계정이 아닙니다':'저장하지 못했습니다 ('+(m||r.status)+')',5000);return false}}catch(_){meToast('저장하지 못했습니다 (연결 오류)',5000);return false}
@@ -515,38 +389,36 @@ kakao.maps.event.addListener(map,'click',ev=>{if(!FXM)return;const s=FXM;FXM=nul
 /* 관리자: 설립자·강사 명단 (나이스 공개 자료, 관리자만 서버에서 받음 · 기기에 저장 안 함) */
 async function admRpc(fn,args){if(!admTok()&&admLink())return ACC.view(fn,args);const t=await admFresh();if(!t)throw new Error('login');const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(m||r.status)}const tx=await r.text();return tx?JSON.parse(tx):null}
 const STC={};
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.nextElementSibling;if(box.innerHTML){box.innerHTML='';b.textContent='강사명단';return}b.textContent='강사명단 닫기';box.textContent='불러오는 중…';
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('.pf').nextElementSibling;if(box.innerHTML){box.innerHTML='';b.textContent='강사 명단';return}b.textContent='명단 닫기';box.textContent='불러오는 중…';
  try{const rg=b.dataset.r;if(!STC[rg])STC[rg]=await admRpc('admin_staff',{p_reg:rg})||{};const it=STC[rg][b.dataset.id];const l=it&&it.s||[];
   const grp={};l.forEach(([k,n])=>(grp[k]=grp[k]||[]).push(n));const ks=Object.keys(grp).sort((x,y)=>(x==='강사')-(y==='강사'));
-  box.innerHTML=l.length?ks.map(k=>`<div style="margin-top:6px;font-size:12px"><div style="color:var(--muted);font-weight:700">${esc(k)} ${grp[k].length}명</div><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px;line-height:1.6">${grp[k].map(n=>`<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(n)}">${esc(n)}</span>`).join('')}</div></div>`).join('')+stChg(it):'<small>명단이 아직 없습니다</small>'}
- catch(err){box.innerHTML='<small>'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':err.message==='not_admin'?'관리자 계정이 아닙니다':'불러오지 못했습니다')+'</small>'}},true);
+  box.innerHTML=l.length?ks.map(k=>`<small>${esc(k)} ${grp[k].length}명</small><div class="g">${grp[k].map(n=>`<span title="${esc(n)}">${esc(n)}</span>`).join('')}</div>`).join('')+stChg(it):'<small>명단이 아직 없습니다.</small>'}
+ catch(err){box.innerHTML='<span class="err">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요.':err.message==='not_admin'?'관리자 계정이 아닙니다.':'명단을 불러오지 못했습니다. 단추를 다시 눌러 주세요.')+'</span>';b.textContent='강사 명단'}
+ box.scrollIntoView({block:'nearest'})},true);
 function goneD(v){const m=typeof v==='string'&&v.match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:'2026년 12월'}
-function goneList(){const out=document.getElementById('gres');if(out.childElementCount){out.innerHTML='';return}const rs=new Set([...layers.aca,...layers.kyo,...layers.sch].map(o=>o.rec.__r));const L=[...rs].flatMap(r=>DATA[r]&&DATA[r].gone||[]).filter(r=>r.ll).sort((a,b)=>(a.__r||'').localeCompare(b.__r||'','ko')||a.n.localeCompare(b.n,'ko'));const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역에서 공개 목록에 없는 곳 ${L.length}곳 (${goneD(L.map(x=>x.gone).filter(v=>typeof v==='string').sort().pop()||1)} 확인)`:'지금 지역에는 공개 목록에 없는 곳이 없습니다';out.appendChild(h);
- L.slice(0,300).forEach(r=>{const b=document.createElement('button');b.innerHTML=`${esc(r.n)} <small>(${esc(r.k)})</small><br><small>${esc(r.a)} · ${esc(rlabel(r.__r))}</small>`;b.onclick=()=>{map.setLevel(3);map.setCenter(LL(r.ll));openPop(LL(r.ll),popAca(r));markSel(LL(r.ll),r.k==='학원'?1:2);if(innerWidth<=640)panel.classList.add('min')};out.appendChild(b)})}
+function goneList(){const out=document.getElementById('gres');out.innerHTML='';const rs=new Set([...layers.aca,...layers.kyo,...layers.sch].map(o=>o.rec.__r));const L=[...rs].flatMap(r=>DATA[r]&&DATA[r].gone||[]).filter(r=>r.ll).sort((a,b)=>(a.__r||'').localeCompare(b.__r||'','ko')||a.n.localeCompare(b.n,'ko'));const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역에서 나이스 공개 목록에서 빠진 곳 ${L.length}곳 (${goneD(L.map(x=>x.gone).filter(v=>typeof v==='string').sort().pop()||1)} 확인). 휴원일 수도 있습니다.`:'지금 지역에는 공개 목록에서 빠진 곳이 없습니다.';out.appendChild(h);
+ L.slice(0,300).forEach(r=>{const b=itBtn(KP2[r.k]||'a',r.n,[r.k+' · '+r.a+' · '+rlabel(r.__r)]);b.onclick=()=>{map.setLevel(3);map.setCenter(LL(r.ll));openPop(LL(r.ll),popAca(r));markSel(LL(r.ll),r.k==='학원'?1:2);mobClose()};out.appendChild(b)})}
 /* "박상준, 국어" 또는 "박상준 국어" → 이름 + 과목(교습비 신고 과정) 조건 검색. 과목을 먼저 써도 됨. 과목 맞춤은 서버 edu_staff_find */
 const SJW=/^(국어?|영어?|수학?|과학?|사회?|논술|독서|한국사|역사|물리|화학|생명과학|생물|지구과학|음악|피아노|미술|무용|발레|태권도|코딩|컴퓨터|중국어|일본어|한자)(과목)?$/;
 function sqParts(v){let p=v.split(/[,，、]/).map(x=>x.trim()).filter(Boolean);if(p.length===1){const w=p[0].split(/\s+/);if(w.length>1&&w.some(x=>SJW.test(x))&&w.some(x=>!SJW.test(x))){const nm=w.filter(x=>!SJW.test(x)).join(' ');p=[nm,...w.filter(x=>SJW.test(x))]}}
  else if(SJW.test(p[0])){const i=p.findIndex(x=>!SJW.test(x));if(i>0)p.unshift(p.splice(i,1)[0])}return p}
-async function staffSearch(){const sq=document.getElementById('sq'),out=document.getElementById('sres'),v=sq.value.trim();out.innerHTML='';unmarkSel();const qp=sqParts(v),qs=qp.slice(1);if((qp[0]||'').length<2){out.innerHTML='<div class="rmh">이름을 두 글자 이상 넣어 주세요</div>';return}
+async function staffSearch(){const sq=document.getElementById('sq'),out=document.getElementById('sres'),v=sq.value.trim();out.innerHTML='';unmarkSel();const qp=sqParts(v),qs=qp.slice(1);if((qp[0]||'').length<2){out.innerHTML='<div class="rmh">이름을 두 글자 이상 넣어 주세요.</div>';return}
  out.innerHTML='<div class="rmh">찾는 중…</div>';let st=[];try{st=await admRpc('admin_staff_search',{p_q:qp.join(', ')})||[]}catch(err){out.innerHTML='<div class="rmh">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요':/timeout/.test(err.message)?'결과가 너무 많아 멈췄습니다. 이름을 더 길게 넣어 주세요':'찾지 못했습니다')+'</div>';return}
  if(sq.value.trim()!==v)return;out.innerHTML='';const h=document.createElement('div');h.className='rmh';h.textContent=st.length?`${qs.length?`이름 ‘${qp[0]}’ + 신고 과목 ‘${qs.join('·')}’ 일치`:'설립자·강사 이름 일치'} ${st.length}${st.length>=300?'+':''}건`:qs.length?`이름 ‘${qp[0]}’ + 신고 과목 ‘${qs.join('·')}’ 둘 다 맞는 곳이 없습니다`:'일치하는 이름이 없습니다';out.appendChild(h);
- st.slice(0,100).forEach(p=>{const b=document.createElement('button');b.innerHTML=`${esc(p.name)} <small>(${esc(p.role)})</small><br><small>${esc(p.n)} · ${esc(rlabel(p.reg))}</small>${p.c&&p.c.length?`<br><small>신고 과정: ${p.c.slice(0,3).map(esc).join(', ')}${p.c.length>3?` 외 ${p.c.length-3}개`:''}</small>`:''}`;b.onclick=()=>{if(!p.ll)return;map.setLevel(3);map.setCenter(LL(p.ll));openRemote({n:p.n,ll:p.ll,r:p.reg,t:p.k==='교습소'?2:1});if(innerWidth<=640)panel.classList.add('min')};out.appendChild(b)})}
-function admBar(cs,cg,cf){const bar=document.getElementById('admbar'),pane=document.getElementById('admpane'),bs=document.getElementById('admS'),bg=document.getElementById('admG'),srch=document.querySelector('.panel .search'),gb=document.getElementById('gonebox'),fb=document.getElementById('fmbox'),bf=document.getElementById('admF'),home=srch.parentNode,anchor=gb.nextSibling;bar.hidden=false;bs.hidden=!cs;bg.hidden=!cg;bf.hidden=!cf;
- if(cs)pane.appendChild(srch);pane.appendChild(gb);pane.appendChild(fb);   // 이름 검색 권한이 없으면 검색칸은 원래 자리(아래)에 둠   // 관리자는 아래쪽 검색 대신 위쪽 버튼으로만
- const set=w=>{bs.setAttribute('aria-pressed',String(w==='s'));bg.setAttribute('aria-pressed',String(w==='g'));bf.setAttribute('aria-pressed',String(w==='f'));fb.style.display=w==='f'?'block':'none';fb.hidden=false;if(w==='f'){document.getElementById('fres').innerHTML='';fmList()}
-  if(cs)srch.style.display=w==='s'?'block':'none';gb.style.display=w==='g'?'block':'none';gb.hidden=false;
-  if(w==='s')setTimeout(()=>document.getElementById('q').focus(),0);
-  else if(w==='g'&&!document.getElementById('gres').childElementCount)goneList();
-  pane.hidden=!w};
- let cur=null;bs.onclick=()=>{cur=cur==='s'?null:'s';set(cur)};bg.onclick=()=>{cur=cur==='g'?null:'g';set(cur)};bf.onclick=()=>{cur=cur==='f'?null:'f';set(cur)};set(null)}
-setTimeout(()=>{if(!admView())return;const cs=admCan('search'),cg=admCan('gone'),cf=admCan('fam');
- if(cs){document.getElementById('strow').hidden=false;document.getElementById('sqgo').onclick=()=>{staffSearch();document.getElementById('sq').blur()};document.getElementById('sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();staffSearch();e.target.blur()}})}
- if(cg){document.getElementById('gonebox').hidden=false;document.getElementById('gogo').onclick=goneList}
- if(cs||cg||cf)admBar(cs,cg,cf)},0);
+ st.slice(0,100).forEach(p=>{const b=itBtn(p.k==='교습소'?'k':'a',p.name,[p.role+' · '+p.n,rlabel(p.reg),p.c&&p.c.length?`신고 과정: ${p.c.slice(0,3).join(', ')}${p.c.length>3?` 외 ${p.c.length-3}개`:''}`:'']);b.onclick=()=>{if(!p.ll)return;map.setLevel(3);map.setCenter(LL(p.ll));openRemote({n:p.n,ll:p.ll,r:p.reg,t:p.k==='교습소'?2:1});mobClose()};out.appendChild(b)})}
+// ---- 찾기: 학원·전화는 누구나, 나머지는 권한이 있는 사람만 ----
+const FT=[['name','학원·전화'],['staff','강사·과목','search'],['gone','폐업 추정','gone'],['fam','같은 계열','fam']];
+let FTAB='name';
+function itBtn(p,n,subs){const b=document.createElement('button');b.className='it';b.dataset.n=n;b.innerHTML=`<i class="p ${p}"></i><span>${esc(n)}${subs.filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}</span>`;return b}
+function findTab(k){const L=FT.filter(f=>!f[2]||admCan(f[2]));if(!L.some(f=>f[0]===k))k='name';FTAB=k;const s=document.getElementById('fseg');s.innerHTML=L.map(f=>`<button data-k="${f[0]}" class="${f[2]?'own':''}" aria-pressed="${f[0]===k}">${f[1]}</button>`).join('');s.dataset.n=L.length;
+ document.querySelectorAll('#fp [data-f]').forEach(x=>x.hidden=x.dataset.f!==k);if(k==='gone')goneList();if(k==='fam')fmList();view()}
+document.getElementById('fseg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;findTab(b.dataset.k);try{sessionStorage.setItem('eduFt',FTAB)}catch(_){}const i={name:'q',staff:'sq'}[FTAB];if(i&&!mob())document.getElementById(i).focus()};
+function findName(n){show('find');findTab('name');const q=document.getElementById('q');q.value=n;qInput();document.getElementById('qgo').click()}
+document.getElementById('sqgo').onclick=()=>{staffSearch();document.getElementById('sq').blur()};document.getElementById('sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();staffSearch();e.target.blur()}});
 // ---- 내 위치 (학원 투어용): 위치는 이 기기 화면에서만 쓰고 어디에도 저장·전송하지 않음 ----
 const ME={w:null,dot:null,acc:null,follow:false,first:true,ll:null};
 const meBtn=document.getElementById('mebtn');
-function meToast(t,ms){let e=document.getElementById('metoast');if(!e){e=document.createElement('div');e.id='metoast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
+function meToast(t,ms){let e=document.getElementById('metoast');if(!e){e=document.createElement('div');e.id='metoast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
 function meUi(){meBtn.classList.toggle('on',!!ME.w);meBtn.classList.toggle('fol',!!ME.w&&ME.follow);meBtn.title=!ME.w?'내 위치 보기':ME.follow?'위치 따라가기 끄기':'내 위치로 이동'}
 function meStop(){if(ME.w!==null)navigator.geolocation.clearWatch(ME.w);ME.w=null;ME.follow=false;if(ME.dot)ME.dot.setMap(null);if(ME.acc)ME.acc.setMap(null);ME.dot=ME.acc=null;ME.ll=null;meUi()}
 function meNear(ll){const R=1500;const lat=ll[0],lng=ll[1],k=Math.cos(lat*Math.PI/180);return [...layers.sch,...layers.aca,...layers.kyo].some(o=>{const q=o.rec.ll;if(!q)return false;const dy=(q[0]-lat)*111000,dx=(q[1]-lng)*111000*k;return dx*dx+dy*dy<R*R})}
@@ -578,16 +450,16 @@ function rvMode(on,quiet){RVON=on;rvAuto=false;rvB.setAttribute('aria-pressed',S
  if(on){map.addOverlayMapTypeId(kakao.maps.MapTypeId.ROADVIEW);if(!quiet)meToast('파란 길을 누르면 그 자리 로드뷰가 열립니다',3500)}
  else map.removeOverlayMapTypeId(kakao.maps.MapTypeId.ROADVIEW)}
 rvB.onclick=()=>rvMode(!RVON);
-function rvFollow(force){if(!rvMk)return;const mob=innerWidth<=640,m=document.getElementById('map'),W=m.clientWidth,H=m.clientHeight;let L=0,R=W,T=0,B=H;
- if(mob)B=H-rvW.offsetHeight;else{R=W-rvW.offsetWidth;const pn=document.querySelector('.panel');if(pn&&!pn.classList.contains('away'))L=Math.min(pn.getBoundingClientRect().right,R-160)}
+function rvFollow(force){if(!rvMk)return;const m=document.getElementById('map'),W=m.clientWidth,H=m.clientHeight;let L=0,R=W,T=0,B=H;
+ if(innerWidth<900)B=H-rvW.offsetHeight;else R=W-rvW.offsetWidth;
  const pt=map.getProjection().containerPointFromCoords(rvMk.getPosition());
  if(force||pt.x<L+40||pt.x>R-40||pt.y<T+40||pt.y>B-40)map.panBy(Math.round(pt.x-(L+R)/2),Math.round(pt.y-(T+B)/2))}
 let rvHid=false;
-function rvClose(){rvW.classList.remove('on');if(rvAuto)rvMode(false);if(rvMk){rvMk.setMap(null)}rvTgt=null;if(rvHid){rvHid=false;document.getElementById('ptab').click()}}
+function rvClose(){rvW.classList.remove('on');if(rvAuto)rvMode(false);if(rvMk){rvMk.setMap(null)}rvTgt=null;if(rvHid){rvHid=false;fold(false)}}
 function rvBear(a,b){const r=Math.PI/180,y=Math.sin((b.getLng()-a.getLng())*r)*Math.cos(b.getLat()*r),x=Math.cos(a.getLat()*r)*Math.sin(b.getLat()*r)-Math.sin(a.getLat()*r)*Math.cos(b.getLat()*r)*Math.cos((b.getLng()-a.getLng())*r);return (Math.atan2(y,x)/r+360)%360}
 function rvOpen(lat,lng,name){if(!rvCli)rvCli=new kakao.maps.RoadviewClient();const p=new kakao.maps.LatLng(lat,lng);
  rvCli.getNearestPanoId(p,70,id=>{if(!id){meToast('이 근처(70m 안)에는 로드뷰 사진이 없습니다',2600);return}
-  closePop();if(!RVON){rvMode(true,true);rvAuto=true;meToast('지도의 파란 길을 누르면 그 자리로 옮겨 갑니다',3000)}rvW.classList.add('on');if(innerWidth<=640){const pn=document.querySelector('.panel');if(pn&&!pn.classList.contains('away')){rvHid=true;document.getElementById('hidep').click()}}document.getElementById('rvt').textContent=name?name+' · 로드뷰':'로드뷰';rvTgt=name?p:null;
+  closePop();if(!RVON){rvMode(true,true);rvAuto=true;meToast('지도의 파란 길을 누르면 그 자리로 옮겨 갑니다',3000)}rvW.classList.add('on');if(innerWidth<1100&&!FOLD){rvHid=!mob();fold(true)}document.getElementById('rvt').textContent=name?name+' · 로드뷰':'로드뷰';rvTgt=name?p:null;
   if(!rvObj){rvObj=new kakao.maps.Roadview(document.getElementById('rv'));
    const el=document.createElement('div');el.className='rvmk';el.innerHTML='<b></b><i></i>';rvMk=new kakao.maps.CustomOverlay({content:el,position:p,yAnchor:.5,xAnchor:.5,zIndex:45});
    kakao.maps.event.addListener(rvObj,'init',()=>{rvReady=true;rvDoAim()});
@@ -602,10 +474,10 @@ const AREAS={"sb": {"t": "서울 교육지도", "l": "서울특별시 (25개 구
 const GRPS={},R2A={};if(ACC.on())ACC.filterAreas(AREAS);Object.entries(AREAS).forEach(([a,A])=>A.g.forEach(([n,m])=>{const id=a+':'+n;GRPS[id]=m;m.forEach(r=>R2A[r]={a,g:id})}));if(R2A['안동시']&&R2A['예천군'])GRPS['도청신도시']=['안동시','예천군'];
 const SHORT={sb:'서울',bs:'부산',dg:'대구',ic:'인천',gj:'광주',dj:'대전',us:'울산',sj:'세종',gg:'경기',gw:'강원',cb:'충북',cn:'충남',jb:'전북',jn:'전남',gb:'경북',gn:'경남',jj:'제주'},sh=x=>x.replace(/^(대구|부산|인천|광주|대전|울산|강원|경남) /,''),$i=id=>document.getElementById(id);
 const oname=(a,n)=>/교육청$/.test(n)?n:n+'교육지원청';
-let MODE='reg',TAB=AREAS.gb?'gb':Object.keys(AREAS)[0],ZTAB='sb',CUR='',ZONES=[],ZR='4';const OPEN=new Set();
+let MODE='reg',ZS='aca',TAB=AREAS.gb?'gb':Object.keys(AREAS)[0],ZTAB='sb',CUR='',ZONES=[],ZR='4';const OPEN=new Set();
 // ---- 학년별 학생 수: 학교알리미 공시(ZMETA.gy년, 4월 1일 기준) 학년별 인원 ----
 // 12~2월은 '예비 학년'(올라갈 학년, 예: 지금 초6 → 예비 중1), 3월부터는 새 학년으로 한 학년씩 올려 보여 줌. 새 공시가 들어오면(gy 갱신) 실제 값
-let ZMETA={},GR=null,GOPEN=false,CZ=null,GSET=new Set();
+let ZMETA={},GR=null,CZ=null,GSET=new Set();
 const GSEQ=[1,2,3,4,5,6].map(n=>['초',n]).concat([1,2,3].map(n=>['중',n]),[1,2,3].map(n=>['고',n]));
 const gY=()=>ZMETA.gy||2026;
 function gNow(){const q=new URLSearchParams(location.search).get('gdate');const d=q?new Date(q+'T12:00:00'):new Date();return isNaN(d)?new Date():d}
@@ -622,22 +494,22 @@ function gSchV(x,k){let t=0;gIdx(k).forEach(i=>{const s=gSrc(i);if(s&&x.lv===s[0
 function gTable(z){const sh=gShift(),pre=gPre(),d=gNow(),y=(d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1)+(pre?1:0);
  const R3=['1','2','4'],LVN={'초':'초등학생','중':'중학생','고':'고등학생'};
  const tv=(R,lv)=>GSEQ.reduce((a,g,i)=>a+(g[0]===lv?(gSum(z,R,i)||0):0),0);
- const tots=['초','중','고'].map((lv,k)=>`<tr data-g="${lv}" class="tot${k?'':' tot1'}${GR===lv?' on':''}"><td>${LVN[lv]}</td>${R3.map(R=>`<td>${tv(R,lv).toLocaleString()}<br><small>${z.sch[R][lv][0]}개교</small></td>`).join('')}</tr>`).join('')+`<tr data-g="A" class="tot${GR==='A'?' on':''}"><td>전체</td>${R3.map(R=>`<td>${['초','중','고'].reduce((a,lv)=>a+tv(R,lv),0).toLocaleString()}<br><small>${['초','중','고'].reduce((a,lv)=>a+z.sch[R][lv][0],0)}개교</small></td>`).join('')}</tr>`;
- const hd=`${GR!=null?`<small style="color:#b45309;font-weight:700">지도: ${gName(GR)}</small>`:''}<small>${sh?(pre?y+'학년도 예비 학년':y+'학년도 예상'):(z.pt?'중심에서 거리':'경계에서 거리')}</small>`;
- return (z.pt?`<div class="gdet" open><div class="gh"><span>학년별 학생 수</span>${hd}</div>`:`<details class="gdet"${GOPEN?' open':''}><summary><span>학년별 학생 수 <i>${GOPEN?'▴':'▾'}</i></span>${hd}</summary>`)+`<table class="zt"><tr><th>학년</th><th>1km</th><th>2km</th><th>4km</th></tr>${GSEQ.map((g,i)=>{const s=gSrc(i);return `<tr data-g="${i}" class="${i===5||i===8?'sep ':''}${GR===i?'on':''}"><td>${gLab(i)}${pre&&s&&s[0]!==g[0]?` <small>(현 ${s[0]}${s[1]})</small>`:''}</td>${['1','2','4'].map(R=>{const v=gSum(z,R,i);return `<td>${v==null?'—':v.toLocaleString()}</td>`}).join('')}</tr>`}).join('')}${tots}</table>${z.pt?'</div>':'</details>'}
-<p class="src">${sh?`${pre?`예비 학년(12~2월): 3월에 올라갈 학년으로 표시합니다. 예비 중1 = 지금 초6.`:`${y}학년도 예상:`} 학교알리미 ${gY()}년 공시 학생 수를 ${sh}학년씩 올린 값입니다(전학·이사·진학 이동은 반영하지 못함). ${sh===1?(pre?'예비 초1':'초1')+'은 새로 입학할 학생이라 자료가 없습니다. ':''}새 공시가 나오면 실제 값으로 바뀝니다.`:`학교알리미 ${gY()}년 공시(4월 1일 기준) 학년별 학생 수를 ${z.pt?'누른 지점':'경계'}에서 거리 안 학교끼리 더한 값입니다.`} 아래 합계는 학년 칸을 더한 값이라, 학년 구분이 없는 학생(특수학급 등)이 빠져 전체 재학생 수보다 조금 적을 수 있습니다. 줄을 누르면 지도에 그 학년의 학교별 인원이 나오고(주황 줄), 다시 누르면 꺼집니다.</p>`}
+ const c=v=>`<td class="r">${v}</td>`,sc=(R,lv)=>z.sch[R][lv][0];
+ const tots=['초','중','고'].map((lv,k)=>`<tr data-g="${lv}" class="sum${k?'':' first'}${GR===lv?' on':''}"><td>${LVN[lv]}</td>${R3.map(R=>c(`${tv(R,lv).toLocaleString()}<br><small>${sc(R,lv)}개교</small>`)).join('')}</tr>`).join('')+`<tr data-g="A" class="sum${GR==='A'?' on':''}"><td>전체</td>${R3.map(R=>c(`${['초','중','고'].reduce((a,lv)=>a+tv(R,lv),0).toLocaleString()}<br><small>${['초','중','고'].reduce((a,lv)=>a+sc(R,lv),0)}개교</small>`)).join('')}</tr>`;
+ return `<div class="sec"><div class="sh"><h2>${sh?(pre?y+'학년도 예비 학년':y+'학년도 예상'):'학년별 학생 수'}</h2><small>${z.pt?'고른 곳':'경계'}에서 거리 · 명</small></div><table class="t d"><tr><th>학년</th><th class="r">1km</th><th class="r">2km</th><th class="r">4km</th></tr>${GSEQ.map((g,i)=>{const s=gSrc(i);return `<tr data-g="${i}" class="${GR===i?'on':''}"><td class="nw">${g[0]+g[1]}${pre&&s&&s[0]!==g[0]?` <small>지금 ${s[0]}${s[1]}</small>`:''}</td>${R3.map(R=>{const v=gSum(z,R,i);return c(v==null?'<small>자료 없음</small>':v.toLocaleString())}).join('')}</tr>`}).join('')}${tots}</table>
+<p class="src">학년을 누르면 지도에 학교별 인원이 나옵니다. 다시 누르면 꺼집니다.</p>${UI.why('계산 기준',`${sh?`${pre?`예비 학년(12~2월)은 3월에 올라갈 학년입니다. 예비 중1 = 지금 초6.`:`${y}학년도 예상입니다.`} 학교알리미 ${gY()}년 공시 학생 수를 ${sh}학년씩 올린 값이라 전학·이사·진학 이동은 빠져 있습니다. ${sh===1?(pre?'예비 초1':'초1')+'은 새로 입학할 학생이라 자료가 없습니다. ':''}새 공시가 나오면 실제 값으로 바뀝니다.`:`학교알리미 ${gY()}년 공시(4월 1일 기준) 학년별 학생 수를 ${z.pt?'고른 곳':'경계'}에서 거리 안 학교끼리 더한 값입니다.`} 합계는 학년 칸을 더한 값이라 특수학급처럼 학년 구분이 없는 학생이 빠져, 전체 재학생 수보다 조금 적을 수 있습니다.`)}</div>`}
 function setGrade(i){GR=(i==null||GR===i)?null:i;drawGrade();if(CZ)CZ.pt?renderPt():showZone(CZ)}
 function drawGrade(){GLAY.forEach(o=>o.setMap(null));GLAY=[];GSET=new Set();const z=CZ;if(!z)GR=null;const on=!!z&&GR!=null;
  $i('gly').hidden=!z||!z.sch['4']['초'][2];$i('L-grd').checked=on;const gs=$i('gsel');gs.hidden=!on;
- gs.innerHTML=on?GSEQ.map((g,i)=>`<button data-g="${i}" aria-pressed="${GR===i}">${gLab(i)}</button>`).join('')+['초','중','고','A'].map(k=>`<button data-g="${k}" aria-pressed="${GR===k}">${{'초':'초등 전체','중':'중 전체','고':'고 전체','A':'전체'}[k]}</button>`).join(''):'';
- if(!on){$i('c-grd').textContent='';apply();return}
+ gs.innerHTML=on?GSEQ.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="${GR===i}">${gLab(i)}</button>`).join('')+['초','중','고','A'].map(k=>`<button class="chip" data-g="${k}" aria-pressed="${GR===k}">${{'초':'초등 전체','중':'중 전체','고':'고 전체','A':'전체'}[k]}</button>`).join(''):'';
+ if(!on){$i('c-grd').textContent='꺼짐';apply();return}
  const lab=gName(GR),v4=gSumK(z,'4',GR);
- $i('c-grd').textContent=(v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명')+' · 학원 숨김';
+ $i('c-grd').textContent=(v4==null?'자료 없음':'4km 안 '+v4.toLocaleString()+'명');
  const SV=(z.list||cur.sch).filter(x=>x.ll).map(x=>[x,gSchV(x,GR)]).filter(a=>a[1]>0),vmx=Math.max(1,...SV.map(a=>a[1]));
- SV.forEach(([x,v])=>{const d=Math.round(16+26*Math.sqrt(v/vmx));
-  GSET.add(x);const el=document.createElement('div');el.className='gc'+(z.pt&&x.__d>4000?' dim':'');el.style.cssText=`width:${d}px;height:${d}px;font-size:${d<24?10:11}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${lab} ${v}명`;
-  const ll=LL(x.ll);tap(el,()=>openPop(ll,popSch(x)));const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:9});o.setMap(map);GLAY.push(o)});
- ['1','2','4'].forEach(R=>{const rg=z.pt?[[z.p[0]+R/111.32,z.p[1]]]:z['ring'+R];if(!rg)return;if(!z.pt&&R!=='4'){const pl=new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:2,strokeColor:'#2f5d50',strokeOpacity:.6,strokeStyle:'dash',zIndex:1});pl.setMap(map);GLAY.push(pl)}
+ SV.forEach(([x,v])=>{const d=Math.round(20+24*Math.sqrt(v/vmx));
+  GSET.add(x);const el=document.createElement('div');el.className='gc'+(z.pt&&x.__d>4000?' dim':'');el.style.cssText=`width:${d}px;height:${d}px`;el.innerHTML=`${v}<em>${esc(x.n.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고'))}</em>`;el.title=`${x.n} · ${lab} ${v}명`;
+  const ll=LL(x.ll);tap(el,()=>{openPop(ll,popSch(x));pop.rec=x});const o=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:9});o.setMap(map);GLAY.push(o)});
+ ['1','2','4'].forEach(R=>{const rg=z.pt?[[z.p[0]+R/111.32,z.p[1]]]:z['ring'+R];if(!rg)return;if(!z.pt&&R!=='4'){const pl=new kakao.maps.Polyline({path:rg.map(LL),strokeWeight:2,strokeColor:'#4d5d73',strokeOpacity:.6,strokeStyle:'dash',zIndex:1});pl.setMap(map);GLAY.push(pl)}
   const top=rg.reduce((a,b)=>b[0]>a[0]?b:a),v=gSumK(z,R,GR),el=document.createElement('div');el.className='gring';el.textContent=`${R}km 안 ${lab} ${v==null?'자료 없음':v.toLocaleString()+'명'}`;
   const o=new kakao.maps.CustomOverlay({position:LL(top),content:el,xAnchor:.5,yAnchor:1,zIndex:45});o.setMap(map);GLAY.push(o)});
  apply()}
@@ -648,47 +520,47 @@ const mt=(s,v)=>clean(s).includes(v)||(/^[ㄱ-ㅎ]+$/.test(v)&&ini(clean(s)).inc
 function label(r){if(r.startsWith('전체:'))return (SHORT[r.slice(3)]||'')+' 전체';if(r.startsWith('학원가:')){const z=ZONES.find(x=>'학원가:'+x.name===r);const nm=r.slice(4);return (z&&!nm.startsWith(z.sido)?z.sido+' · ':'')+nm}if(r==='도청신도시')return '경북 · 도청신도시 (안동·예천)';
  if(GRPS[r]&&r.includes(':')){const a=r.split(':')[0],n=r.slice(a.length+1);return SHORT[a]+' · '+oname(a,n)+' 전체 ('+GRPS[r].map(sh).join('·')+')'}
  const A=R2A[r];if(!A)return r;const n=A.g.slice(A.a.length+1),m=GRPS[A.g];return SHORT[A.a]+' · '+(m.length>1?oname(A.a,n)+' · ':'')+sh(r)}
-const row=(r,t,s,c)=>`<button class="row${c?' '+c:''}" data-r="${esc(r)}" aria-pressed="${VIEWR?(r===VIEWR||r===VIEWG||(r===CUR&&r.startsWith('전체:'))):r===CUR}"><span><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</span></button>`;
-function renderList(){const v=clean(rq.value);rqx.hidden=!rq.value;tabsEl.hidden=!!v;
+const row=(r,t,s)=>`<button class="row" data-r="${esc(r)}" aria-pressed="${VIEWR?(r===VIEWR||r===VIEWG||(r===CUR&&r.startsWith('전체:'))):r===CUR}"><span><strong>${esc(t)}</strong>${s?`<small>${esc(s)}</small>`:''}</span>${UI.ic('next',15)}</button>`;
+function renderList(){const v=clean(rq.value);rqx.hidden=!rq.value;tabsEl.hidden=!!v||MODE==='zone';$i('zsel').hidden=!!v||MODE!=='zone';
  if(MODE==='zone')return renderZones(v);if(v)return renderSearch(v);
- tabsEl.innerHTML=Object.keys(AREAS).map(a=>`<button data-a="${a}" aria-pressed="${a===TAB}">${SHORT[a]}</button>`).join('');
- const A=AREAS[TAB];hint.textContent=SHORT[TAB]+' · 교육지원청 '+A.g.length+'곳 · 시군구 '+A.g.flatMap(g=>g[1]).length+'곳';
- let h=`<div class="sp">${row('전체:'+TAB,SHORT[TAB]+' 전체 보기','지도 숫자 = 학원+교습소 수','all')}</div>`+(TAB==='gb'&&GRPS['도청신도시']?`<div class="sp">${row('도청신도시','도청신도시','안동시·예천군 일부','all')}</div>`:'');
+ tabsEl.innerHTML=Object.keys(AREAS).map(a=>`<button class="chip" data-a="${a}" aria-pressed="${a===TAB}">${SHORT[a]}</button>`).join('');
+ const A=AREAS[TAB];hint.textContent=SHORT[TAB]+' 교육지원청 '+A.g.length+'곳 · 시군구 '+A.g.flatMap(g=>g[1]).length+'곳';
+ let h=row('전체:'+TAB,SHORT[TAB]+' 전체 보기','지도 숫자는 학원과 교습소를 더한 수')+(TAB==='gb'&&GRPS['도청신도시']?row('도청신도시','도청신도시','안동시·예천군 일부'):'');
  h+=A.g.map(([n,m])=>{const id=TAB+':'+n;if(m.length===1)return row(m[0],oname(TAB,n),m[0]);const op=OPEN.has(id)||m.includes(CUR)||CUR===id||id===VIEWG||(TAB==='gb'&&n==='북부권'&&CUR==='도청신도시');
-  return `<details data-id="${id}"${op?' open':''}><summary><strong>${oname(TAB,n)}</strong><small>${m.map(sh).join(' · ')}</small><span class="cnt">${m.length}곳</span></summary><div class="in">${row(id,'관할 전체 보기',m.map(sh).join(' · '),'all')}${m.map(r=>row(r,sh(r))).join('')}</div></details>`}).join('');
+  return `<details data-id="${id}"${op?' open':''}><summary><strong>${oname(TAB,n)}</strong><small>${m.map(sh).join(' · ')}</small><span class="cnt">${m.length}곳</span>${UI.ic('down')}</summary><div class="inn">${row(id,'관할 전체 보기')}${m.map(r=>row(r,sh(r))).join('')}</div></details>`}).join('');
  list.innerHTML=h;list.querySelectorAll('details').forEach(el=>el.addEventListener('toggle',()=>el.open?OPEN.add(el.dataset.id):OPEN.delete(el.dataset.id)))}
 function renderSearch(v){const rows=[];Object.entries(AREAS).forEach(([a,A])=>A.g.forEach(([n,m])=>{const id=a+':'+n;
   if(m.length>1&&mt(oname(a,n),v))rows.push(row(id,oname(a,n)+' 전체',SHORT[a]+' · '+m.map(sh).join(' · ')));
   m.forEach(r=>{if(mt(r,v)||(m.length===1&&mt(oname(a,n),v)))rows.push(row(r,sh(r),SHORT[a]+(m.length>1?' · '+oname(a,n):' · '+oname(a,n))))})}));
  if(GRPS['도청신도시']&&mt('도청신도시',v))rows.push(row('도청신도시','도청신도시','경북 · 안동시·예천군 일부'));
- hint.textContent='전체 시도에서 찾기 · '+(rows.length?rows.length+'개 결과':'결과 없음');list.innerHTML=rows.join('')||'<p class="empty">일치하는 지역이 없습니다.<br>다른 이름으로 찾아보세요.</p>'}
-function renderZones(v){const T=Object.keys(SHORT).filter(a=>ZONES.some(z=>z.a===a));if(!v)tabsEl.innerHTML=T.map(a=>`<button data-a="${a}" aria-pressed="${a===ZTAB}">${SHORT[a]}</button>`).join('');
- const L=ZONES.filter(z=>v?mt(z.name+z.sgg+z.sido,v):z.a===ZTAB);
- hint.textContent=v?'학원가 찾기 · '+(L.length?L.length+'곳':'결과 없음'):`${SHORT[ZTAB]} 학원가 ${L.length}곳 · 보습·입시 중심 밀집지`;
- const zr=z=>row('학원가:'+z.name,z.name,(v?z.sido+' · ':'')+`학원 ${z.st.aca.toLocaleString()} · 교습소 ${z.st.kyo.toLocaleString()} · ${z.st.area}㎢`);
- const M=L.filter(z=>z.major),O=L.filter(z=>!z.major);
- list.innerHTML=((M.length?'<p class="gh">주요 학원가</p>'+M.map(zr).join(''):'')+(O.length?'<p class="gh">'+(M.length?'그 밖의 밀집지':'밀집지')+'</p>'+O.map(zr).join(''):''))||'<p class="empty">일치하는 학원가가 없습니다.</p>'}
-function setMode(m){MODE=m;document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));rq.placeholder=m==='zone'?'학원가 이름·동 이름 찾기':'교육지원청·시군구 찾기';rq.value='';renderList();list.scrollTop=0}
-function pick(r,user){CUR=r;if(user)unmarkSel();if(FQ&&!KQ){FQ=null;CL=[];clearRM();updFQ()}if(r.startsWith('학원가:')){const z=ZONES.find(x=>'학원가:'+x.name===r);if(z)ZTAB=z.a;if(MODE!=='zone')setMode('zone')}else{TAB=r==='도청신도시'?'gb':r.startsWith('전체:')?r.slice(3):R2A[r]?R2A[r].a:r.split(':')[0];if(MODE!=='reg')setMode('reg')}
+ hint.textContent='전체 시도에서 '+rows.length+'곳';list.innerHTML=rows.join('')||'<p class="empty">일치하는 지역이 없습니다.</p>'}
+function renderZones(v){const T=Object.keys(SHORT).filter(a=>ZONES.some(z=>z.a===a));$i('zsd').innerHTML=T.map(a=>`<option value="${a}">${SHORT[a]}</option>`).join('');$i('zsd').value=ZTAB;$i('zso').value=ZS;
+ const L=ZONES.filter(z=>v?mt(z.name+z.sgg+z.sido,v):z.a===ZTAB).sort((a,b)=>ZS==='name'?a.name.localeCompare(b.name,'ko'):b.st[ZS]-a.st[ZS]);
+ hint.textContent=v?'전국 학원가에서 '+L.length+'곳':`${SHORT[ZTAB]||''} 학원가 ${L.length}곳 · 보습·입시 밀집지`;
+ const zr=z=>`<tr class="go row0${CUR==='학원가:'+z.name?' on':''}" data-r="${esc('학원가:'+z.name)}" tabindex="0"><td>${esc(zn(z))}${v?`<br><small>${esc(z.sido)}</small>`:''}</td><td class="r"><b>${z.st.aca.toLocaleString()}</b></td><td class="r">${z.st.kyo.toLocaleString()}</td><td class="r">${z.st.area}</td></tr>`;
+ const M=L.filter(z=>z.major),O=L.filter(z=>!z.major),gh=t=>`<tr class="gh"><td colspan="4">${t}</td></tr>`;
+ list.innerHTML=L.length?`<table class="t zl"><tr><th>이름</th><th class="r">학원</th><th class="r">교습소</th><th class="r">km²</th></tr>${(M.length&&O.length?gh('주요 학원가'):'')+M.map(zr).join('')+(M.length&&O.length?gh('그 밖의 밀집지'):'')+O.map(zr).join('')}</table>`:'<p class="empty">일치하는 학원가가 없습니다.</p>'}
+const zn=z=>z.name.replace(/ 학원가$/,'');
+function setMode(m){MODE=m;if(TABV==='reg'||TABV==='zone')TABV=m;rq.placeholder=m==='zone'?'학원가·동 이름':'교육지원청·시군구 이름';rq.value='';renderList();list.scrollTop=0;view()}
+function pick(r,user){CUR=r;if(user)unmarkSel();if(FQ&&!KQ){FQ=null;CL=[];clearRM();updFQ()}if(r.startsWith('학원가:')){const z=ZONES.find(x=>'학원가:'+x.name===r);if(z)ZTAB=TAB=z.a;ZOPEN=true;if(MODE!=='zone')setMode('zone')}else{TAB=r==='도청신도시'?'gb':r.startsWith('전체:')?r.slice(3):R2A[r]?R2A[r].a:r.split(':')[0];if(MODE!=='reg')setMode('reg')}
  rq.value='';renderList();q.value='';res.innerHTML='';
- $i('curK').textContent=r.startsWith('학원가:')?'현재 학원가':'현재 지역';const lb=label(r);$i('curName').textContent=lb;$i('curName').title=lb;document.title=lb+' · A-Atlas EduMap';
- const el=list.querySelector('.row[aria-pressed=true]');if(el){const box=el.closest('details')||el;if(box.offsetTop<list.scrollTop||box.offsetTop+el.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,box.offsetTop-6)}
- PL=load(r);LB=true;PL.finally(()=>setTimeout(()=>{LB=false;FVOK=true},1500));history.replaceState(null,'','#'+encodeURIComponent(r));try{localStorage.setItem('eduLast',r)}catch(_){}if(user&&innerWidth<=640){panel.classList.add('min');tg.textContent='▼';tg.title=tg.ariaLabel='펼치기'}}
-list.addEventListener('click',e=>{const b=e.target.closest('.row');if(b)pick(b.dataset.r,true)});
-tabsEl.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(MODE==='zone')ZTAB=b.dataset.a;else TAB=b.dataset.a;renderList();list.scrollTop=0};
+ const lb=label(r);setCur(lb);document.title=lb+' · A-Atlas EduMap';
+ const el=list.querySelector('.row[aria-pressed=true],tr.on');if(el){const box=el.closest('details')||el;if(box.offsetTop<list.scrollTop||box.offsetTop+el.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,box.offsetTop-6)}
+ PL=load(r);LB=true;PL.finally(()=>setTimeout(()=>{LB=false;FVOK=true},1500));history.replaceState(null,'','#'+encodeURIComponent(r));try{localStorage.setItem('eduLast',r)}catch(_){}if(user)mobClose()}
+list.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)pick(b.dataset.r,true)});list.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-r]'))pick(e.target.dataset.r,true)});
+tabsEl.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;TAB=b.dataset.a;renderList();list.scrollTop=0};
+$i('zsd').onchange=e=>{ZTAB=e.target.value;renderList();list.scrollTop=0};$i('zso').onchange=e=>{ZS=e.target.value;renderList();list.scrollTop=0};
 rq.addEventListener('input',()=>{renderList();list.scrollTop=0});rq.addEventListener('keydown',e=>{if(e.key==='Escape')rqx.click();if(e.key==='Enter'){e.preventDefault();rqGo()}});
-function rqGo(){renderList();const b=list.querySelector('.row');if(rq.value.trim()&&b){pick(b.dataset.r,true);rq.blur()}else rq.focus()}
+function rqGo(){renderList();const b=list.querySelector('[data-r]');if(rq.value.trim()&&b){pick(b.dataset.r,true);rq.blur()}else rq.focus()}
 document.getElementById('rqgo').onclick=rqGo;rqx.onclick=()=>{rq.value='';renderList();rq.focus()};
-document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-const CC={'보습·입시':'#c2410c','외국어':'#2563eb','음악':'#db2777','미술':'#ca8a04','무용·댄스':'#9333ea','코딩·컴퓨터':'#0891b2','독서실':'#64748b','직업·성인':'#65a30d','기타':'#a3a3a3','미기재':'#d4d4d4'};
 $i('L-grd').addEventListener('change',e=>setGrade(e.target.checked?5:null));$i('gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){GR=null;setGrade(gK(b.dataset.g))}});
 // ---- 아무 지점·학원 기준 반경 보기 (직선거리 1·2·4km) ----
 let ZPREV=null,ZINPREV=null;
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
 async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZIN}ZIN=r=>!!r.ll&&hav(p,r.ll)<=4000;PTL.forEach(o=>o.setMap(null));PTL=[];
  const c=document.createElement('div');c.className='ptc';const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
- [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#12263c',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#f2aa4c',fillOpacity:R===1000?.06:0,zIndex:1});o.setMap(map);PTL.push(o)});
- zi.innerHTML=`<h2>주변 학생<small>${esc(label)}</small></h2><p class="src">주변 학교를 불러오는 중…</p>`;zi.hidden=false;if(panel.classList.contains('min')){panel.classList.remove('min');tg.textContent='▲';tg.title=tg.ariaLabel='접기'}
+ [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#15233a',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#2456ab',fillOpacity:R===1000?.05:0,zIndex:1});o.setMap(map);PTL.push(o)});
+ CZ={pt:true,p,label,wait:true,sch:{'4':{'초':[]}}};pti.innerHTML='<p class="empty">주변 학교를 불러오는 중…</p>';show('pt');
  const regs=new Set(),idx=await loadIdx();
  if(idx)idx.rows.forEach(w=>{if(w[1]===0&&hav(p,[w[3]/1e4,w[4]/1e4])<=4300)regs.add(idx.regs[w[2]])});
  for(const r of regs){if(!DATA[r]){try{DATA[r]=await getData(r)}catch(_){}}}
@@ -698,54 +570,51 @@ async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZI
  const al=[];[...regs].map(r=>DATA[r]).concat([cur]).forEach(d=>(d&&d.aca||[]).forEach(x=>{if(x.ll&&!al.includes(x)){const dd=hav(p,x.ll);if(dd<=4000)al.push([x,dd])}}));
  const tch={};['1','2','4'].forEach(R=>{const L=al.filter(([,d])=>d<=R*1000),W=L.map(([x])=>x.of).filter(o=>o&&o.src==='나이스'&&o.tc!=null);tch[R]=[L.length,W.length,W.reduce((a,o)=>a+o.tc,0),W.reduce((a,o)=>a+(o.fd||0),0)]});
  CZ={pt:true,p,label,list,sch:sc,tch};const b=new kakao.maps.LatLngBounds();b.extend(LL([p[0]-0.019,p[1]-0.024]));b.extend(LL([p[0]+0.019,p[1]+0.024]));map.setBounds(b);
- renderPt();drawGrade();try{zi.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}}
-function renderPt(){const z=CZ,R3=['1','2','4'];
- zi.innerHTML=`<h2>주변 학생<small>${esc(z.label)}</small></h2>
-
-${gTable(z)}${z.tch?tchHtml(['1','2','4'].map(R=>[R+'km 안',z.tch[R]]),''):''}<p class="src">누른 지점에서 직선거리로 잰 값이라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p><p style="margin:8px 0 0"><button type="button" class="ptx">주변 학생 닫기</button></p>`;
- zi.hidden=false;zi.querySelector('.ptx').onclick=ptEnd;
- const gd=zi.querySelector('.gdet');if(gd){gd.addEventListener('toggle',()=>{GOPEN=gd.open;gd.querySelector('summary i').textContent=GOPEN?'▴':'▾'});gd.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}}
-function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;ZIN=ZINPREV;ZINPREV=null;if(CZ)showZone(CZ);else zi.hidden=true;drawGrade()}
+ renderPt();view();drawGrade()}
+function renderPt(){const z=CZ;pti.innerHTML=gTable(z)+(z.tch?tchHtml(['1','2','4'].map(R=>[R+'km 안',z.tch[R]])):'')+'<div class="sec"><p class="src" style="margin:0">직선거리라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p></div>';
+ pti.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
+function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;ZIN=ZINPREV;ZINPREV=null;if(CZ)showZone(CZ);if(TABV==='pt')TABV=PTAB==='zone'&&!CZ?'reg':PTAB;view();drawGrade()}
 // 지도 길게 누르기(휴대폰) · 오른쪽 클릭(PC)
 kakao.maps.event.addListener(map,'rightclick',e=>{const ll=e.latLng;ptStart([ll.getLat(),ll.getLng()],'지도에서 고른 지점')});
 (()=>{const box=$i('map');let t=null,sx=0,sy=0;const stop=()=>{clearTimeout(t);t=null};
  box.addEventListener('touchstart',e=>{stop();if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;t=setTimeout(()=>{t=null;const r=box.getBoundingClientRect();const ll=map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(sx-r.left,sy-r.top));popAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}ptStart([ll.getLat(),ll.getLng()],'지도에서 고른 지점')},650)},{passive:true,capture:true});
  box.addEventListener('touchmove',e=>{if(t&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>10)stop()},{passive:true,capture:true});
  ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,stop,{passive:true,capture:true}))})();
-function tchHtml(rows,note){/* rows: [[라벨,[곳,자료곳,강사,설립자]],...] */
- if(!rows.some(([,t])=>t&&t[1]))return `<h2>강사<small>나이스 공개 자료</small></h2><p class="src">이 범위는 강사 수 자료를 아직 넣지 않았습니다.</p>`;
- return `<h2>강사<small>나이스 공개 자료</small></h2><table class="zt"><tr><th></th><th>강사</th><th>설립자</th></tr>${rows.map(([l,t])=>`<tr><td>${l}<br><small style="color:var(--muted)">자료 ${t[1].toLocaleString()} / ${t[0].toLocaleString()}곳</small></td><td><b>${t[2].toLocaleString()}명</b></td><td>${t[3].toLocaleString()}명</td></tr>`).join('')}</table><p class="src">${note}학원·교습소가 교육지원청에 등록한 강사·설립자 수를 더한 값입니다. 교습소의 교습자(운영자 본인)는 강사로 셉니다. 자료가 아직 없는 곳은 빠져 있습니다.</p>`}
-function showZone(z){const s=z.st,tot=s.aca+s.kyo,won=x=>x?(x/10000).toFixed(1)+'만 원':'-';const cats=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]);
- const Y=[];for(let y=2010;y<=2026;y++)Y.push([y,s.yr[y]||0]);const pre=Object.entries(s.yr).filter(([y])=>+y<2010).reduce((a,[,v])=>a+v,0),mx=Math.max(1,...Y.map(x=>x[1]));
- const sc=z.sch[ZR],sn=['초','중','고'].reduce((a,l)=>a+sc[l][0],0),ss=['초','중','고'].reduce((a,l)=>a+sc[l][1],0);
- zi.innerHTML=`<h2>${esc(z.name)}<small>${z.sido} ${esc(sh(z.sgg))}</small></h2>
-<div class="tiles"><span>학원<b>${s.aca.toLocaleString()}</b></span><span>교습소<b>${s.kyo.toLocaleString()}</b></span><span>면적(㎢)<b>${s.area}</b></span><span>1㎢당 학원<b>${s.dens.toLocaleString()}</b></span></div>
-<h2>분야 구성<small>학원·교습소 ${tot.toLocaleString()}곳</small></h2><div class="cbar">${cats.map(([c,n])=>`<i style="flex:${n};background:${CC[c]}" title="${c} ${n}곳"></i>`).join('')}</div><div class="cleg">${cats.slice(0,6).map(([c,n])=>`<span><i style="background:${CC[c]}"></i>${c} ${Math.round(n/tot*100)}%</span>`).join('')}</div>
-<h2>교습비 (월)<small>공개한 곳 ${s.fee.pub.toLocaleString()} / ${s.fee.n.toLocaleString()}곳</small></h2><table class="zt"><tr><td>보습·입시 가운데값</td><td><b>${won(s.fee.med_bs)}</b>${(v=>v?` <small class="ppm">(분당 ${v.toLocaleString()}원)</small>`:'')(s.fee.ppm_bs)}</td></tr><tr><td>보습·입시 가운데 절반</td><td>${won(s.fee.q1_bs)} ~ ${won(s.fee.q3_bs)}${s.fee.ppm_q1_bs?` <small class="ppm">(분당 ${s.fee.ppm_q1_bs}~${s.fee.ppm_q3_bs}원)</small>`:''}</td></tr><tr><td>전체 분야 가운데값</td><td>${won(s.fee.med)}${(v=>v?` <small class="ppm">(분당 ${v.toLocaleString()}원)</small>`:'')(s.fee.ppm)}</td></tr></table>
-<h2>주변 학교<span class="rsel">${['1','2','4'].map(k=>`<button data-k="${k}" aria-pressed="${k===ZR}">${k}km</button>`).join('')}</span></h2>
-<table class="zt"><tr><th>경계에서 ${ZR}km 안</th><th>학교</th><th>학생</th></tr>${['초','중','고'].map(l=>`<tr><td>${l==='초'?'초등학교':l==='중'?'중학교':'고등학교'}</td><td>${sc[l][0]}곳</td><td>${sc[l][1].toLocaleString()}명</td></tr>`).join('')}<tr><td><b>합계</b></td><td><b>${sn}곳</b></td><td><b>${ss.toLocaleString()}명</b></td></tr></table>${z.sch['4']['초'][2]?gTable(z):''}${z.tch?tchHtml([['학원가 안',z.tch['0']],[`경계에서 ${ZR}km 안`,z.tch[ZR]]],''):''}
-<h2>개원 연도별 수<small>지금 운영 중인 ${s.yr_n.toLocaleString()}곳</small></h2><div class="yrs">${Y.map(([y,n])=>`<div style="height:${n/mx*100}%" title="${y}년 ${n}곳"></div>`).join('')}</div><div class="yax"><span>2010</span><span>2018</span><span>2026</span></div>
-<p class="src">2009년 이전에 개원한 곳 ${pre.toLocaleString()}곳. 나이스 공개 자료에는 폐원한 곳이 빠져 있어, 폐원 추이는 별도 자료가 필요합니다.</p>
-<h2>학원이 많은 건물<small>상위 5곳</small></h2><ol>${s.bld.map(([a,n])=>`<li>${esc(a)} <small>${n}곳</small></li>`).join('')}</ol>
-<p class="src">경계는 보습·입시 학원·교습소와 독서실(분야 미기재 포함)의 밀집도로 자동 계산한 초안입니다(반경 150m 안에 25곳 이상 모인 덩어리 중 100곳 이상. 광역시·경기 외 학원가가 없던 시군은 200m·20곳·60곳 이상). 지도의 옅은 점선은 경계에서 4km 범위이고, 경계 밖 학원은 흐리게 표시합니다.</p>`;
- zi.querySelectorAll('.rsel button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});CZ=z;
- const gd=zi.querySelector('.gdet');if(gd){gd.addEventListener('toggle',()=>{GOPEN=gd.open;gd.querySelector('summary i').textContent=GOPEN?'▴':'▾'});gd.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
- zi.hidden=false}
+function tchHtml(rows){/* rows: [[라벨,[곳,자료곳,강사,설립자]],...] */
+ if(!rows.some(([,t])=>t&&t[1]))return `<div class="sec"><div class="sh"><h2>강사</h2></div><p class="empty">이 범위의 강사 수 자료는 아직 없습니다.</p></div>`;
+ return `<div class="sec"><div class="sh"><h2>강사</h2><small>나이스 공개 자료</small></div><table class="t"><tr><th></th><th class="r">자료 있는 곳</th><th class="r">강사</th><th class="r">설립자</th></tr>${rows.map(([l,t])=>`<tr><td>${l}</td><td class="r">${t[1].toLocaleString()}<small> / ${t[0].toLocaleString()}</small></td><td class="r"><b>${t[2].toLocaleString()}</b><small>명</small></td><td class="r">${t[3].toLocaleString()}<small>명</small></td></tr>`).join('')}</table>${UI.why('세는 기준','학원·교습소가 교육지원청에 등록한 강사·설립자 수를 더한 값입니다. 교습소의 교습자(운영자 본인)는 강사로 셉니다. 자료가 아직 없는 곳은 빠져 있습니다.')}</div>`}
+// 학원가 자세히: 단추 4개. 넣고 뺄 때는 이 목록만 고침
+const ZT=[['sum','요약',zSum],['stu','학생 수',z=>z.sch['4']['초'][2]?gTable(z):'<p class="empty">학년별 학생 수 자료가 아직 없습니다.</p>'],['tch','강사',z=>z.tch?tchHtml([['학원가 안',z.tch['0']],...['1','2','4'].filter(R=>z.tch[R]).map(R=>[R+"km 안",z.tch[R]])]):tchHtml([])],['bld','건물·개원',zBld]];
+let ZTV='sum';try{ZTV=sessionStorage.getItem('eduZt')||ZTV}catch(_){}
+const wonZ=x=>x?`${(x/10000).toFixed(1)}`:'-',man=' <small>만원</small>';
+function zSum(z){const s=z.st,f=s.fee,tot=s.aca+s.kyo,cats=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]),u=(l,v,t)=>`<div><small>${l}</small><b>${v}<small> ${t}</small></b></div>`;
+ const pm=(a,b)=>a?`${a.toLocaleString()}${b?'~'+b.toLocaleString():''}<small>원</small>`:'-',sc=z.sch[ZR],su=i=>['초','중','고'].reduce((a,l)=>a+sc[l][i],0);
+ return `<div class="sec"><div class="k4">${u('학원',s.aca.toLocaleString(),'곳')}${u('교습소',s.kyo.toLocaleString(),'곳')}${u('면적',s.area,'km²')}${u('1km²당 학원',s.dens.toLocaleString(),'곳')}</div></div>
+<div class="sec"><div class="sh"><h2>교습비 가운데값</h2><small>${f.pub===f.n?`${f.n.toLocaleString()}곳 모두 공개`:`공개 ${f.pub.toLocaleString()} / ${f.n.toLocaleString()}곳`}</small></div><table class="t"><tr><th></th><th class="r">월</th><th class="r">분당</th></tr><tr><td>보습·입시</td><td class="r"><b>${wonZ(f.med_bs)}</b>${man}</td><td class="r">${pm(f.ppm_bs)}</td></tr><tr><td><small>가운데 절반</small></td><td class="r">${wonZ(f.q1_bs)}~${wonZ(f.q3_bs)}${man}</td><td class="r">${pm(f.ppm_q1_bs,f.ppm_q3_bs)}</td></tr><tr><td>전체 분야</td><td class="r">${wonZ(f.med)}${man}</td><td class="r">${pm(f.ppm)}</td></tr></table></div>
+<div class="sec"><div class="sh"><h2>분야 구성</h2><small>합계 ${tot.toLocaleString()}곳</small></div>${cats.map(([c,n])=>`<div class="cat"><span>${c}</span><span class="bar"><i style="width:${n/tot*100}%"></i></span><span>${n.toLocaleString()}<small>곳 · ${Math.round(n/tot*100)}%</small></span></div>`).join('')}</div>
+<div class="sec"><div class="sh"><h2>주변 학교</h2><div class="seg s" id="zr" role="group" aria-label="경계에서 거리">${['1','2','4'].map(k=>`<button data-k="${k}" aria-pressed="${k===ZR}">${k}km</button>`).join('')}</div></div>
+<table class="t"><tr><th>경계에서 ${ZR}km 안</th><th class="r">학교</th><th class="r">학생</th></tr>${['초','중','고'].map(l=>`<tr><td>${l==='중'?'중학교':l+'등학교'}</td><td class="r">${sc[l][0]}<small>곳</small></td><td class="r">${sc[l][1].toLocaleString()}<small>명</small></td></tr>`).join('')}<tr class="sum first"><td>합계</td><td class="r">${su(0)}<small>곳</small></td><td class="r">${su(1).toLocaleString()}<small>명</small></td></tr></table></div>`}
+function zBld(z){const s=z.st,Y=[];for(let y=2010;y<=2026;y++)Y.push([y,s.yr[y]||0]);const pre=Object.entries(s.yr).filter(([y])=>+y<2010).reduce((a,[,v])=>a+v,0),mx=Math.max(1,...Y.map(x=>x[1]));
+ return `<div class="sec"><div class="sh"><h2>학원이 많은 건물</h2><small>상위 5곳</small></div><table class="t"><tr><th>건물</th><th class="r">학원·교습소</th></tr>${s.bld.map(([a,n])=>`<tr><td>${esc(a)}</td><td class="r"><b>${n}</b><small>곳</small></td></tr>`).join('')}</table></div>
+<div class="sec"><div class="sh"><h2>개원 연도</h2><small>지금 운영 중인 ${s.yr_n.toLocaleString()}곳</small></div><div class="yrs">${Y.map(([y,n])=>`<i style="height:${n/mx*100}%" title="${y}년 ${n}곳"></i>`).join('')}</div><div class="yax"><span>2010</span><span>2018</span><span>2026</span></div><p class="src">가장 많은 해 ${Y.filter(x=>x[1]===mx).map(x=>x[0]).join('·')}년 ${mx}곳 · 2009년 이전 ${pre.toLocaleString()}곳. 폐원한 곳은 나이스 공개 자료에 없어 빠져 있습니다.</p></div>
+<div class="sec">${UI.why('학원가 경계를 정한 방법','보습·입시 학원·교습소와 독서실(분야 미기재 포함)이 모인 정도로 자동 계산한 초안입니다. 반경 150m 안에 25곳 이상 모인 덩어리 가운데 100곳 이상인 곳이고, 광역시·경기 밖에서 학원가가 없던 시군은 200m·20곳·60곳 이상으로 낮췄습니다. 지도의 옅은 점선은 경계에서 4km 범위이고, 경계 밖 학원은 흐리게 보입니다.').replace('class="why"','class="why" style="margin:0"')}</div>`}
+function showZone(z){CZ=z;const T=ZT.find(t=>t[0]===ZTV)||ZT[0],top=zi.dataset.k===z.name+T[0]?zi.scrollTop:0;
+ $i('zseg').innerHTML=ZT.map(t=>`<button data-k="${t[0]}" aria-pressed="${t===T}">${t[1]}</button>`).join('');
+ zi.innerHTML=T[2](z);zi.dataset.k=z.name+T[0];view();zi.scrollTop=top;
+ zi.querySelectorAll('#zr button').forEach(b=>b.onclick=()=>{ZR=b.dataset.k;showZone(z)});
+ zi.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
+$i('zseg').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&CZ&&!CZ.pt){ZTV=b.dataset.k;try{sessionStorage.setItem('eduZt',ZTV)}catch(_){}showZone(CZ)}};
 const q=document.getElementById('q'),res=document.getElementById('results');
 let IDX=null,IDXP=null;
 function tagD(r,d){d.gone=(d.aca||[]).filter(x=>x.gone);d.aca=(d.aca||[]).filter(x=>!x.gone);d.gone.forEach(x=>x.__r=r);(d.aca||[]).forEach(x=>x.__r=r);(d.sch||[]).forEach(x=>x.__r=r);return d}
-function goLink(rec){const r=rec&&rec.__r;if(!r||(r===CUR&&!FQ))return '';return `<p style="margin:8px 0 0"><button type="button" class="rmgo" data-r="${esc(r)}" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#12263c;text-decoration:underline">${esc(rlabel(r))} 지도 열기 ›</button></p>`}
-function navLink(rec){if(!rec||!rec.ll)return '';const u='https://map.kakao.com/link/to/'+encodeURIComponent(String(rec.n).replace(/,/g,' '))+','+rec.ll[0]+','+rec.ll[1];return `<span class="navs"><a class="navgo" href="${u}" target="_blank" rel="noopener">길찾기</a><button type="button" class="navgo rvgo" data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}" title="이 자리 거리 사진(카카오 로드뷰) 보기">로드뷰</button><button type="button" class="navgo ptgo2" data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}" title="이 자리에서 1·2·4km 안 학생 수 보기">주변 학생</button></span>`}
-function navIn(h,x,tag){if(!x)return h;const re=tag==='h3'?/<h3>([\s\S]*?)<\/h3>/:/<dd class="ad">([\s\S]*?)<\/dd>/;return h.replace(re,(m,c)=>tag==='h3'?`<h3 class="adn"><span>${c}</span>${x}</h3>`:`<dd class="ad adn"><span>${c}</span>${x}</dd>`)}
-function afterH3(h,x){if(!x)return h;const i=h.indexOf('</h3>');return i<0?x+h:h.slice(0,i+5)+x+h.slice(i+5)}
-{const pa=popAca,ps=popSch,pg=popGroup;popAca=r=>navIn(pa(r),navLink(r),'dd')+goLink(r);popSch=x=>navIn(ps(x),navLink(x),'dd')+goLink(x);
- popGroup=l=>navIn(pg(l),l&&l[0]&&l[0].ll?navLink({n:roadPart(l[0].a),ll:l[0].ll}):'','h3')}
+function goLink(rec){const r=rec&&rec.__r;if(!r||(r===CUR&&!FQ))return '';return `<p style="margin-top:8px"><button type="button" class="txt rmgo" data-r="${esc(r)}">${esc(rlabel(r))} 지도 열기</button></p>`}
+function navLink(rec){if(!rec||!rec.ll)return '';const u='https://map.kakao.com/link/to/'+encodeURIComponent(String(rec.n).replace(/,/g,' '))+','+rec.ll[0]+','+rec.ll[1],d=`data-la="${rec.ll[0]}" data-lo="${rec.ll[1]}" data-n="${esc(rec.n)}"`;return `<div class="navs"><a class="btn" href="${u}" target="_blank" rel="noopener">${UI.ic('route')}길찾기</a><button type="button" class="btn rvgo" ${d} title="이 자리 거리 사진 보기">${UI.ic('eye')}로드뷰</button><button type="button" class="btn ptgo" ${d} title="이 자리에서 1·2·4km 안 학생 수 보기">${UI.ic('staff')}주변 학생</button></div>`}
 // 관리자 리포트(rpt.js)에 필요한 것만 밖으로 연결 (이 스크립트는 즉시실행 함수 안이라 전역이 아님)
-window.EDU={getPop:()=>popAca,setPop:f=>{popAca=f},setDetX:f=>{detX=f},admTok,admView,admCan,admRpc,admFresh,STC,zones:()=>ZONES,REPSEL,repOf,cat,catR,acaAll:()=>{const S=new Set;return Object.values(DATA).flatMap(x=>x&&x.aca||[]).filter(x=>!S.has(x)&&S.add(x))}};if(window.__eduQ)window.__eduQ.forEach(f=>f(window.EDU));
+window.EDU={addOwn:f=>OWN.push(f),admTok,admView,admCan,admRpc,admFresh,STC,zones:()=>ZONES,REPSEL,repOf,cat,catR,acaAll:()=>{const S=new Set;return Object.values(DATA).flatMap(x=>x&&x.aca||[]).filter(x=>!S.has(x)&&S.add(x))}};if(window.__eduQ)window.__eduQ.forEach(f=>f(window.EDU));
 function loadIdx(){if(!IDXP)IDXP=(ACC.on()?ACC.search():fetch('search_index.json?v=20261128c').then(r=>r.json())).then(j=>{IDX=j;return j}).catch(()=>{IDXP=null;return null});return IDXP}
 const KT=['학교','학원','교습소'],kOf=k=>k==='sch'?0:k==='aca'?1:2;
 function lkey(n,lat,lng){return n+'|'+Math.round(lat*1e4)+'|'+Math.round(lng*1e4)}
-function qLocal(v){if(!v)return[];const all=[...layers.sch.map(o=>[o,'sch',o.rec.n,'학교 · 재학생 '+o.rec.s.toLocaleString()+'명']),...layers.aca.map(o=>[o,'aca',o.rec.n,'학원 · '+o.rec.a+' '+(o.rec.f||'')]),...layers.kyo.map(o=>[o,'kyo',o.rec.n,'교습소 · '+o.rec.a+' '+(o.rec.f||'')])];
+function qLocal(v){if(!v)return[];const all=[...layers.sch.map(o=>[o,'sch',o.rec.n,'학교 · '+o.rec.s.toLocaleString()+'명']),...layers.aca.map(o=>[o,'aca',o.rec.n,'학원 · '+o.rec.a+' '+(o.rec.f||'')]),...layers.kyo.map(o=>[o,'kyo',o.rec.n,'교습소 · '+o.rec.a+' '+(o.rec.f||'')])];
   const ph=telQ(v);if(ph)return all.filter(x=>{const t=(x[0].rec.tel||'').replace(/\D/g,'');return telHit(t,ph)}).map(x=>[x[0],x[1],x[2],telTag(x[0].rec.tel,ph)+' · '+x[3]]);
   return all.filter(x=>(x[2]+' '+x[3]).includes(v))}
 function telQ(v){const d=v.replace(/[\s\-().]/g,'');return /^\d{4,}$/.test(d)?d:null}
@@ -764,11 +633,11 @@ const qact=document.getElementById('qact'),qshow=document.getElementById('qshow'
 function clearRM(){RM.forEach(o=>o.setMap(null));RM=[]}
 function drawRM(c){clearRM();const seen=new Set();[...layers.sch,...layers.aca,...layers.kyo].forEach(o=>{const r=o.rec;if(r.ll)seen.add(lkey(r.n,r.ll[0],r.ll[1]))});const pts=c.filter(p=>p.remote&&!seen.has(lkey(p.n,p.ll[0],p.ll[1])));const lab=pts.length<=80;pts.slice(0,3000).forEach(p=>{const el=document.createElement('div');el.className='rm'+(lab?'':' nolabel')+(p.t===0?' s':p.t===2?' k':'');el.title=p.n;el.innerHTML='<i></i><em>'+esc(p.n)+'</em>';el.onclick=e=>{e.stopPropagation();openRemote(p)};
   const o=new kakao.maps.CustomOverlay({position:LL(p.ll),content:el,yAnchor:.5,xAnchor:.5,zIndex:4});o.setMap(map);RM.push(o)})}
-async function openRemote(p){openPop(LL(p.ll),`<b>${esc(p.n)}</b><br><small>${KT[p.t]} · ${esc(rlabel(p.r))}</small><p style="margin:6px 0 0;font-size:12px;color:#5d6b66">정보 불러오는 중…</p>`);markSel(LL(p.ll),p.t);
+async function openRemote(p){const h=head('sak'[p.t],KT[p.t],esc(p.n));openPop(LL(p.ll),h+`<small>${esc(rlabel(p.r))} · 정보 불러오는 중…</small>`);markSel(LL(p.ll),p.t);
   try{if(!DATA[p.r])DATA[p.r]=await getData(p.r);const d=DATA[p.r];const k=lkey(p.n,p.ll[0],p.ll[1]);
    const rec=(p.t===0?d.sch:d.aca).find(x=>x.ll&&lkey(x.n,x.ll[0],x.ll[1])===k);
-   if(rec){rec.__r=rec.__r||p.r;openPop(LL(p.ll),p.t===0?popSch(rec):popAca(rec));markSel(LL(p.ll),p.t)}}catch(_){}}
-function fit(c){if(c.length===1){map.setLevel(4);map.setCenter(LL(c[0].ll));return}const b=new kakao.maps.LatLngBounds();c.forEach(p=>b.extend(LL(p.ll)));map.setBounds(b,innerWidth>640?70:130,40,innerWidth>640?60:110,innerWidth>640?360:40)}
+   if(rec){rec.__r=rec.__r||p.r;openPop(LL(p.ll),p.t===0?popSch(rec):popAca(rec));if(p.t===0)pop.rec=rec;markSel(LL(p.ll),p.t)}}catch(_){openPop(LL(p.ll),h+'<p class="err">정보를 불러오지 못했습니다. 다시 눌러 주세요.</p>');markSel(LL(p.ll),p.t)}}
+function fit(c){if(c.length===1){map.setLevel(4);map.setCenter(LL(c[0].ll));return}const b=new kakao.maps.LatLngBounds();c.forEach(p=>b.extend(LL(p.ll)));map.setBounds(b,mob()?120:70,50,mob()?90:70,40)}
 let PL=null,LB=false,FVOK=false;
 // 검색 결과 무리의 지역(시군)을 고름 — 그 지역 학원도 흐리게 함께 보이도록
 function clReg(c){const n={};c.forEach(p=>{if(R2A[p.r])n[p.r]=(n[p.r]||0)+1});const t=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:null}
@@ -777,19 +646,19 @@ async function keepFQ(r,after){const v=FQV,cl=CL;KQ=true;try{pick(r,false)}final
 function goCl(i){CI=i;const c=i<0?CL.flat():CL[i];const r=i<0?null:clReg(c);
  if(r&&!shown(r)){keepFQ(r,()=>{CI=i;apply();fit(c);updFQ()});return}
  drawRM(c);fit(c);updFQ()}
-function updFQ(){const v=q.value.trim();if(FQ){qact.hidden=false;qshow.className='on';qshow.textContent='전체 다시 보기';fqchip.hidden=false;
+function updFQ(){const v=q.value.trim();if(FQ){qact.hidden=false;qshow.textContent='검색 결과 끄기';fqchip.hidden=false;
    const tot=CL.reduce((a,c)=>a+c.length,0),cur=CI<0?tot:CL[CI].length;document.getElementById('fqtxt').textContent=`'${FQV}' ${cur}곳`+(CI<0?' (전국)':'');
    const ot=document.getElementById('fqot');const others=CL.map((c,i)=>[c,i]).filter(([c,i])=>i!==CI);
-   if(CL.length>1){ot.hidden=false;ot.innerHTML=(CI<0?'':'다른 지역 '+(tot-cur)+'곳: ')+others.slice(0,6).map(([c,i])=>`<button data-i="${i}">${esc(cname(c))} ${c.length}</button>`).join('')+(others.length>6?` <span>외 ${others.length-6}곳</span>`:'')+(CI<0?'':'<button data-i="-1">전국 보기</button>');
+   if(CL.length>1){ot.hidden=false;ot.innerHTML=(CI<0?'':'다른 지역 '+(tot-cur)+'곳: ')+others.slice(0,6).map(([c,i])=>`<button class="btn" data-i="${i}">${esc(cname(c))} ${c.length}</button>`).join('')+(others.length>6?` <span>외 ${others.length-6}곳</span>`:'')+(CI<0?'':'<button class="btn" data-i="-1">전국 보기</button>');
     ot.querySelectorAll('button').forEach(b=>b.onclick=()=>goCl(+b.dataset.i))}else ot.hidden=true;return}
-  fqchip.hidden=true;const n=v?qLocal(v).length+qRemote(v).length:0;qact.hidden=!n;qshow.className='';qshow.textContent=`지도에서 검색 결과 강조 (${n}곳)`+(IDX?'':'')}
+  fqchip.hidden=true;const n=v?qLocal(v).length+qRemote(v).length:0;qact.hidden=!n;qshow.textContent=`지도에 ${n.toLocaleString()}곳 표시`}
 async function showFQ(){const v=q.value.trim();if(!v)return;unmarkSel();await loadIdx();const loc=qLocal(v),rem=qRemote(v);if(!loc.length&&!rem.length)return;
   FQ=new Set(loc.map(x=>x[0].rec));FQV=v;closePop();apply();
   const pts=[...loc.map(x=>{const p=x[0].getPosition();return{n:x[2],ll:[p.getLat(),p.getLng()],r:x[0].rec.__r||'',local:true}}),...rem.map(p=>({...p,remote:true}))];
   pts.forEach(p=>{if(p.local&&!p.r)p.r=CUR||''});
   CL=clusters(pts);const c0=map.getCenter(),cy=c0.getLat(),cx=c0.getLng();
   const dist=c=>Math.min(...c.map(p=>(p.ll[0]-cy)**2+((p.ll[1]-cx)*.8)**2));
-  CL.sort((a,b)=>dist(a)-dist(b));goCl(0);if(innerWidth<=640)panel.classList.add('min')}
+  CL.sort((a,b)=>dist(a)-dist(b));goCl(0);mobClose()}
 function hideFQ(){if(!FQ)return;FQ=null;clearRM();CL=[];closePop();apply();updFQ();followView()}
 // 지도 가운데가 지금 고른 지역 밖이면 그 자리 지역으로 바꿈 (지도 위치는 그대로)
 async function followView(){if(ROAM||KP||LB||!FVOK)return;if(map.getLevel()>7)return;const c=map.getCenter(),la=c.getLat(),lo=c.getLng(),lv=map.getLevel();
@@ -804,9 +673,9 @@ qshow.onclick=()=>FQ?hideFQ():showFQ();document.getElementById('qgo').onclick=()
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();showFQ();q.blur()}});
 q.addEventListener('focus',loadIdx,{once:true});
 function qInput(){const v=q.value.trim();res.innerHTML='';unmarkSel();if(FQ&&v!==FQV)hideFQ();updFQ();if(!v||!cur)return;
-  const loc=qLocal(v);loc.slice(0,30).forEach(([o,k,t,sub])=>{const b=document.createElement('button');b.innerHTML=`${esc(t)}<br><small>${esc(sub.replace(/경상북도 |경북 /,''))}</small>`;b.onclick=()=>{const cb=document.getElementById('L-'+k);if(!cb.checked&&!FQ){cb.checked=true;apply()}map.setLevel(3);map.setCenter(o.getPosition());openPop(o.getPosition(),k==='sch'?popSch(o.rec):popAca(o.rec));markSel(o.getPosition(),k==='sch'?0:k==='kyo'?2:1);if(innerWidth<=640)panel.classList.add('min')};res.appendChild(b)});
+  const loc=qLocal(v);loc.slice(0,30).forEach(([o,k,t,sub])=>{const b=itBtn(k==='sch'?'s':k==='kyo'?'k':'a',t,[sub.replace(/경상북도 |경북 /,'')]);b.onclick=()=>{const cb=document.getElementById('L-'+k);if(!cb.checked&&!FQ){cb.checked=true;apply()}map.setLevel(3);map.setCenter(o.getPosition());openPop(o.getPosition(),k==='sch'?popSch(o.rec):popAca(o.rec));if(k==='sch')pop.rec=o.rec;markSel(o.getPosition(),k==='sch'?0:k==='kyo'?2:1);mobClose()};res.appendChild(b)});
   const rem=qRemote(v);if(rem.length){const h=document.createElement('div');h.className='rmh';h.textContent=`다른 지역 ${rem.length.toLocaleString()}곳`;res.appendChild(h);
-   rem.slice(0,Math.max(10,30-loc.length)).forEach(p=>{const b=document.createElement('button');b.innerHTML=`${esc(p.n)}<br><small>${p.m?esc(p.m)+' · ':''}${KT[p.t]} · ${esc(rlabel(p.r))}</small>`;b.onclick=()=>{map.setLevel(4);map.setCenter(LL(p.ll));openRemote(p);if(innerWidth<=640)panel.classList.add('min')};res.appendChild(b)})}
+   rem.slice(0,Math.max(10,30-loc.length)).forEach(p=>{const b=itBtn('sak'[p.t],p.n,[(p.m?p.m+' · ':'')+KT[p.t]+' · '+rlabel(p.r)]);b.onclick=()=>{map.setLevel(4);map.setCenter(LL(p.ll));openRemote(p);mobClose()};res.appendChild(b)})}
   else if(!IDX){loadIdx().then(()=>{if(q.value.trim()===v)qInput()})}
 }
 q.addEventListener('input',qInput);
@@ -814,46 +683,40 @@ let GOAT=0;function goRegion(r){if(!r||Date.now()-GOAT<800)return;GOAT=Date.now(
 function rmgo(e){const t=e.target.closest&&e.target.closest('.rmgo');if(!t)return;e.preventDefault();e.stopPropagation();goRegion(t.dataset.r)}
 document.addEventListener('click',rmgo,true);
 
-const panel=document.getElementById('panel'),tg=document.getElementById('tg');
-const ptab=document.getElementById('ptab');
-async function hardReload(){const t=document.createElement('div');t.id='rtoast';t.textContent='최신 버전으로 새로고침 중…';document.body.appendChild(t);
+async function hardReload(){const t=document.createElement('div');t.className='toast';t.textContent='최신 버전으로 새로고침 중…';document.body.appendChild(t);
  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),new Promise(r=>setTimeout(r,3000))]);
   if(window.caches)for(const k of await caches.keys())if(k.startsWith('edu-shell'))await caches.delete(k)}catch(_){}
  const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())}
-{const h=document.getElementById('ttl');let lp=null,long=false;
+document.querySelectorAll('.ttl').forEach(h=>{let lp=null,long=false;
  // 짧게 누르면 새로고침, 길게(0.8초) 누르면 관리자 화면
  const down=()=>{long=false;clearTimeout(lp);lp=setTimeout(()=>{long=true;location.href='admin.html'},800)},up=()=>clearTimeout(lp);
  h.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>h.addEventListener(ev,up));h.addEventListener('contextmenu',e=>e.preventDefault());
- h.onclick=()=>{if(!long)hardReload()};h.onkeydown=e=>{if(e.key==='Enter')hardReload()};
- try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.getElementById('admgo').hidden=false}catch(_){}}function away(on){panel.classList.toggle('away',on);ptab.hidden=!on;panel.style.transform=''}
-document.getElementById('hidep').onclick=()=>away(true);ptab.onclick=()=>away(false);
-(()=>{let x0=0,y0=0,dx=0,mode=0;// 0: 판단 전, 1: 가로 끌기, 2: 세로(스크롤)
- panel.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mode=0},{passive:true});
- panel.addEventListener('touchmove',e=>{const t=e.touches[0];const ddx=t.clientX-x0,ddy=t.clientY-y0;
-  if(mode===0&&(Math.abs(ddx)>10||Math.abs(ddy)>10))mode=Math.abs(ddx)>Math.abs(ddy)*1.3&&ddx<0?1:2;
-  if(mode===1){dx=Math.min(0,ddx);panel.classList.add('drag');panel.style.transform=`translateX(${dx}px)`}},{passive:true});
- panel.addEventListener('touchend',()=>{if(mode===1){panel.classList.remove('drag');if(dx<-60)away(true);else panel.style.transform=''}mode=0});
- let tx=0;ptab.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
- ptab.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(d>20){e.preventDefault();away(false)}});
-})();
-tg.onclick=()=>{panel.classList.toggle('min');tg.textContent=panel.classList.contains('min')?'▼':'▲';tg.title=tg.ariaLabel=panel.classList.contains('min')?'펼치기':'접기'};
-if(innerWidth<=640){panel.classList.add('min');tg.textContent='▼';tg.title=tg.ariaLabel='펼치기'}
+ h.onclick=()=>{if(!long)hardReload()}});
+try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))$i('admgo').hidden=false}catch(_){}
+{let x0=0,y0=0,mode=0;// 패널을 왼쪽으로 밀면 접힘 (0: 판단 전, 1: 가로, 2: 세로)
+ panel.addEventListener('touchstart',e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;mode=0}},{passive:true});
+ panel.addEventListener('touchmove',e=>{const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(!mode&&(Math.abs(dx)>10||Math.abs(dy)>10))mode=dx<0&&-dx>Math.abs(dy)*1.3?1:2},{passive:true});
+ panel.addEventListener('touchend',e=>{if(mode===1&&x0-e.changedTouches[0].clientX>60)fold(true)})}
+$i('hidep').onclick=()=>fold(true);$i('hgo').onclick=()=>fold(false);
+$i('pback').onclick=()=>{if(TABV==='pt')ptEnd();else{ZOPEN=false;view();const el=list.querySelector('tr.on');if(el)el.scrollIntoView({block:'center'})}};
+$i('ptsee').onclick=()=>show('pt');$i('ptoff').onclick=ptEnd;
+findTab((()=>{try{return sessionStorage.getItem('eduFt')}catch(_){}})()||'name');view();
 const DEF='학원가:중계동 은행사거리 학원가',DEF2=R2A['노원구']?'노원구':Object.keys(R2A)[0];
 let LASTV=null;try{LASTV=localStorage.getItem('eduLast')}catch(_){}
 const ADMST=ACC.on()&&ACC.start?ACC.start():null;
 const RQ=location.hash.startsWith('#rq=')?decodeURIComponent(location.hash.slice(4)):'';if(RQ)history.replaceState(null,'',location.pathname+location.search);
 const start=(RQ?'':decodeURIComponent(location.hash.slice(1)))||LASTV||ADMST||DEF;
 const AUTOLOC=!RQ&&!location.hash.slice(1)&&!LASTV&&!ADMST&&ACC.on();
-if(RQ)setTimeout(async()=>{q.value=RQ;try{await loadIdx()}catch(_){}qInput();const ex=[...res.querySelectorAll('button')].filter(b=>(b.firstChild&&b.firstChild.textContent||'').trim()===RQ);if(ex.length)ex[0].click();else document.getElementById('qgo').click()},1200); // 관리자 페이지에서 넘어옴: 이름이 똑같은 학원을 바로 열고 깜빡임 표시(없으면 검색 버튼과 같이 결과 보기) // 관리자 페이지 '학원 리포트' 검색에서 넘어옴
+if(RQ)setTimeout(async()=>{show('find');findTab('name');q.value=RQ;try{await loadIdx()}catch(_){}qInput();const ex=[...res.querySelectorAll('button')].filter(b=>b.dataset.n===RQ);if(ex.length)ex[0].click();else document.getElementById('qgo').click()},1200); // 관리자 페이지에서 넘어옴: 이름이 똑같은 학원을 바로 열고 깜빡임 표시(없으면 검색 버튼과 같이 결과 보기) // 관리자 페이지 '학원 리포트' 검색에서 넘어옴
 (ACC.on()?ACC.zones():fetch('zones.json?v=20261129g',{cache:'no-cache'}).then(x=>x.json())).then(j=>{ZONES=j.zones;ZMETA=j.meta||{};if(ZONES.length&&!ZONES.some(z=>z.a===ZTAB))ZTAB=ZONES[0].a}).catch(()=>{}).finally(()=>{let sr=start;
- if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(sr.startsWith('학원가:'))setMode('zone');pick(sr);if(AUTOLOC)startByLoc(sr)});
+ if(sr.startsWith('학원가:')){if(!ZONES.some(z=>'학원가:'+z.name===sr))sr=ZONES.some(z=>'학원가:'+z.name===DEF)?DEF:DEF2}else if(!(R2A[sr]||GRPS[sr]||(sr.startsWith('전체:')&&AREAS[sr.slice(3)])))sr=DEF2;if(!TABV)TABV=sr.startsWith('학원가:')?'zone':'reg';if(sr.startsWith('학원가:'))setMode('zone');pick(sr);view();if(AUTOLOC)startByLoc(sr)});
 function startByLoc(sr0){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(async p=>{const ll=[p.coords.latitude,p.coords.longitude];const idx=await loadIdx();if(!idx)return;
   let best=null,bd=25e6;const k=Math.cos(ll[0]*Math.PI/180);for(const w of idx.rows){const dy=(w[3]/1e4-ll[0])*111000,dx=(w[4]/1e4-ll[1])*111000*k,d=dx*dx+dy*dy;if(d<bd){bd=d;best=w}}
   if(best){const r=idx.regs[best[2]];if(r&&CUR===sr0&&r!==CUR&&(R2A[r]||GRPS[r]))pick(r)}},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
 }
 })();
 </script>
-<script src="rpt.js?v=15"></script>
+<script src="rpt.js?v=16"></script>
 <script>
 if('serviceWorker' in navigator){
  // 새 버전이 배포되면 앱을 다시 열지 않아도 자동으로 새로고침
@@ -863,21 +726,21 @@ if('serviceWorker' in navigator){
   const chk=()=>reg.update().catch(()=>{});setInterval(chk,10*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}).catch(()=>{}));
 }
-(()=>{const b=document.getElementById('inst');let ev=null;
+(()=>{const B=[...document.querySelectorAll('.inst')],vis=v=>B.forEach(b=>b.hidden=!v);let ev=null;
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(standalone)return;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- function help(html){let h=document.querySelector('.ihelp');if(h)h.remove();h=document.createElement('div');h.className='ihelp';h.innerHTML='<button aria-label="닫기">✕</button>'+html;h.firstChild.onclick=()=>h.remove();document.body.appendChild(h)}
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
- addEventListener('appinstalled',()=>{b.hidden=true;ev=null});
- if(ios)b.hidden=false;
- b.onclick=async()=>{
-  if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>({}));if(r.outcome==='accepted')b.hidden=true;ev=null;return}
+ function help(html){let h=document.querySelector('.ihelp');if(h)h.remove();h=document.createElement('div');h.className='ihelp';h.innerHTML=`<button class="ib" aria-label="닫기">${UI.ic('x')}</button>`+html;h.firstChild.onclick=()=>h.remove();document.body.appendChild(h)}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;vis(true)});
+ addEventListener('appinstalled',()=>{vis(false);ev=null});
+ if(ios)vis(true);
+ const go=async()=>{
+  if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>({}));if(r.outcome==='accepted')vis(false);ev=null;return}
   if(ios){help('<b>아이폰 설치</b><br>사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르세요.<br><small>사파리에서만 설치할 수 있습니다.</small><div id="pairc"></div>');
    if(window.ACC&&ACC.on()){const pc=document.getElementById('pairc');pc.innerHTML='<br><small>연결 코드 받는 중…</small>';
-    ACC.pairCode().then(c=>{pc.innerHTML='<br>설치한 앱을 처음 열면 아래 <b>연결 코드</b>를 넣어 주세요 (15분 유효).<div style="font-size:22px;font-weight:800;letter-spacing:2px;margin:6px 0">'+c+'</div>'}).catch(()=>{pc.innerHTML='<br><small>연결 코드를 받지 못했습니다. 다시 눌러 주세요.</small>'})}}
+    ACC.pairCode().then(c=>{pc.innerHTML='<br>설치한 앱을 처음 열면 아래 <b>연결 코드</b>를 넣어 주세요 (15분 유효).<div class="code">'+c+'</div>'}).catch(()=>{pc.innerHTML='<br><small>연결 코드를 받지 못했습니다. 다시 눌러 주세요.</small>'})}}
   else help('<b>앱 설치</b><br>브라우저 메뉴(⋮ 또는 ≡)에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가 → 앱</b>을 누르세요.');
- };
+ };B.forEach(b=>b.onclick=go);
 })();
 </script>
 </body>

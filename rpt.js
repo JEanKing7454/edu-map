@@ -7,11 +7,10 @@ const AA_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc
 // - 강사 이름은 관리자 RPC(admin_staff)로만 받음. 리포트 창은 저장·공유되지 않음
 // - 홈페이지·블로그 화면은 워드프레스 mShots(무료, 키 없음)로 그때그때 캡처한 이미지를 보여 줌
 (window.EDU?f=>f(window.EDU):f=>(window.__eduQ=window.__eduQ||[]).push(f))(H=>{
-const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const canPr=()=>!H.admCan||H.admCan('rptprint');const pa=H.getPop();let RREC=null;
-const RL=[];const btn=r=>{let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<div class="rptw"><button type="button" class="rptgo" data-ri="'+i+'">A4 리포트</button></div>'};
- H.setPop(r=>{const h=pa(r);if(!admView()||!r||!r.n)return h;RREC=r;return h+btn(r)});
- if(H.setDetX)H.setDetX(r=>(!admView()||!r||!r.n)?'':btn(r));
-const st=document.createElement('style');st.textContent='.rptw{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #f2b48a}.pop button.rptgo,.pop .gl button.rptgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:auto;cursor:pointer;font-size:12px;font-weight:700;color:#fff;background:#e8772e;border:1px solid #e8772e;border-radius:999px;padding:3px 12px}.pop button.rptgo:hover,.pop .gl button.rptgo:hover{background:#c95f1c}.pop button.rptgo::before{content:"";width:9px;height:11px;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box}';document.head.appendChild(st);
+const {admTok,admRpc,admFresh,STC,REPSEL,repOf}=H;const admView=H.admCan?()=>H.admCan('rpt'):(H.admView||admTok);const canSt=()=>!H.admCan||H.admCan('staff');const canPr=()=>!H.admCan||H.admCan('rptprint');let RREC=null;
+const RL=[];
+ // 정보창 아래 관리자 단추 자리에 'A4 리포트'를 끼워 넣음
+ H.addOwn(r=>{if(!admView()||!r||!r.n)return '';RREC=r;let i=RL.indexOf(r);if(i<0){RL.push(r);i=RL.length-1}return '<button type="button" class="btn own rptgo" data-ri="'+i+'">A4 리포트</button>'});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rptgo');if(!b)return;const rr=RL[+b.dataset.ri]||RREC;if(!rr)return;e.preventDefault();e.stopPropagation();openReport(rr)},true);
 
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,7 +42,7 @@ async function openReport(r){
  // 새 창(팝업)은 휴대폰·설치 앱에서 막히거나 안 보여서, 같은 페이지 위 전체 화면으로 띄움
  const old=document.getElementById('rptov');if(old)old.remove();
  const ov=document.createElement('div');ov.id='rptov';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#1e2a3a;display:flex;flex-direction:column;overflow:hidden';
- ov.innerHTML='<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#12263c;color:#fff;font:700 14px sans-serif"><span>A4 리포트</span><button type="button" id="rptx" style="all:unset;cursor:pointer;padding:6px 14px;border:1px solid #fff;border-radius:999px;font-size:13px">닫기 ✕</button></div><iframe title="A4 리포트" style="flex:1;border:0;width:1px;min-width:100%;background:#fff"></iframe>';
+ ov.innerHTML='<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:#fff;border-bottom:1px solid #e4e9f0"><h1>A4 리포트</h1><button type="button" id="rptx" class="btn">닫기</button></div><iframe title="A4 리포트" style="flex:1;border:0;width:1px;min-width:100%;background:#fff"></iframe>';
  const np=!canPr();document.documentElement.classList.toggle('rptnp',np);
  document.body.appendChild(ov);const fr=ov.querySelector('iframe');const close=()=>{ov.remove();document.documentElement.classList.remove('rptnp');removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc);ov.querySelector('#rptx').onclick=close;
  const w=fr.contentWindow;
