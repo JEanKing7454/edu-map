@@ -18,25 +18,26 @@ const LG={
 const KN={fee:'교습비',staff:'강사 명단',new:'신규',gone:'목록에서 빠짐',rename:'이름 변경',move:'이전',tel:'전화',new_nogeo:'신규'};
 const KO=['fee','staff','new','gone','rename','move','tel'];
 const SDO=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
-const st={q:'',k:null,d:null,sd:null,of:null,rg:null,off:0,rows:[],total:0,ds:[]}; // sd 시·도 이름, of 교육지원청(예 sb:북부), rg 시·군·구('?'=미확인)
+const st={q:'',k:null,d:null,sd:null,of:null,rg:null,zn:null,off:0,rows:[],total:0,ds:[]}; // sd 시·도 이름, of 교육지원청(예 sb:북부), rg 시·군·구('?'=미확인), zn 학원가 이름
 const sec=document.getElementById('vNat');sec.innerHTML=`<div class="pg seg" role="group" aria-label="범위"><button data-go="aca" aria-pressed="true">전국</button><button data-go="aca/zone" aria-pressed="false">은행사거리</button></div><div class="card">
-<div class="fl reg3"><select class="in" id="natS" aria-label="시·도"></select><select class="in" id="natO" aria-label="교육지원청"></select><select class="in" id="natR" aria-label="시·군·구"></select></div>
+<div class="fl reg3"><select class="in" id="natS" aria-label="시·도"></select><select class="in" id="natO" aria-label="교육지원청"></select><select class="in" id="natR" aria-label="시·군·구"></select><select class="in" id="natZ" aria-label="학원가"></select></div>
 <div class="fl"><input class="in" type="search" id="natQ" placeholder="학원, 강사 이름 찾기" aria-label="학원, 강사 이름 찾기" autocomplete="off"><select class="in" id="natD" aria-label="회차"></select></div>
 <div class="fl"><div class="chips" id="natK" role="group" aria-label="종류"></div></div>
 <div class="fl"><small id="natInfo"></small><div class="g"><small id="natSel"></small><button class="btn" id="natClr" hidden>선택 해제</button><button class="btn" id="natPr" hidden>선택 인쇄</button><button class="btn" id="natXs" hidden>선택 엑셀</button><button class="btn" id="natXa">${UI.ic('save')}전체 엑셀</button></div></div>
 <div id="natList"></div><div class="cf" id="natMoreW" hidden><button class="btn wide" id="natMore">더 보기</button></div></div>`;
 const man=v=>v==null?'-':(v/10000).toFixed(1)+'만원';
 // 한눈에 표의 숫자를 누르면 그 회차(d)·종류(k)로 엶
-let ON=false;window.natOpen=(d,k)=>{if(ON&&!d&&!k)return;if(d||k){st.d=d||null;st.k=k||null;st.sd=st.of=st.rg=null;st.q='';$('natQ').value=''}ON=true;loadMeta()};
+let ON=false;window.natOpen=(d,k)=>{if(ON&&!d&&!k)return;if(d||k){st.d=d||null;st.k=k||null;st.sd=st.of=st.rg=st.zn=null;st.q='';$('natQ').value=''}ON=true;loadMeta()};
 async function loadMeta(){
   let m;try{m=await rpc('admin_natlog_meta')}catch(e){ON=false;$('natList').innerHTML=FAIL('natRe');$('natRe').onclick=()=>natOpen();return}
   st.ds=[...new Set(m.map(x=>x.d))];st.cnt=null;menus();go();
 }
 // 지역 풀다운: 시·도 → 교육지원청 → 시·군·구 (목록은 관리자 지역표 BY). 숫자는 서버가 센 값으로, 자기 조건만 빼고 나머지 조건을 모두 적용한 건수. 고른 칸에는 숫자를 뺌(건수는 아래에 나옴, 휴대폰에서 잘림)
 const CODE=Object.fromEntries(Object.entries(SHORT).map(([c,n])=>[n,c]));
+const EH='중계동 은행사거리 학원가',zs=z=>z.replace(/ 학원가/,'');
 const offs=()=>Object.entries((st.sd&&BY[CODE[st.sd]])||{});
 const regsOf=()=>st.rg?[st.rg]:st.of?(offs().find(o=>o[0]===st.of)||[,[]])[1]:null;
-const args=off=>({p_q:st.q||null,p_kind:st.k,p_d:st.d,p_sido:st.sd,p_regs:regsOf(),p_off:off});
+const args=off=>({p_q:st.q||null,p_kind:st.k,p_d:st.d,p_sido:st.sd,p_regs:regsOf(),p_off:off,p_zone:st.zn});
 function menus(){
   const C=st.cnt,n=c=>C?` (${(c||0).toLocaleString()})`:'',rc=(sd,rs)=>C?C.rc.reduce((a,[s,r,c])=>a+((!sd||s===sd)&&(!rs||rs.includes(r))?c:0),0):0,sum=o=>Object.values(o||{}).reduce((a,c)=>a+c,0);
   const op=(v,t,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(t)}</option>`,rp=(v,t,c,on)=>op(v,t+(on?'':n(c)),on),O=offs(),nm=(a,b)=>a.localeCompare(b,'ko');
@@ -44,6 +45,10 @@ function menus(){
   $('natO').innerHTML=op('',st.sd?'교육지원청 전체':'교육지원청',!st.of)+O.slice().sort((a,b)=>nm(a[0],b[0])).map(([o,rs])=>rp(o,oname(o),rc(st.sd,rs),st.of===o)).join('');
   const L=O.filter(o=>!st.of||o[0]===st.of).flatMap(o=>o[1]).sort((a,b)=>nm(sh(a),sh(b))),un=rc(st.sd,['?']);
   $('natR').innerHTML=op('',st.sd?'시·군·구 전체':'시·군·구',!st.rg)+L.map(r=>rp(r,sh(r),rc(st.sd,[r]),st.rg===r)).join('')+(st.sd&&!st.of&&(un||st.rg==='?')?rp('?','주소 미확인',un,st.rg==='?'):'');
+  // 학원가: 고른 지역 안의 것만(학원가를 고른 동안은 전국을 보여 다른 학원가로 바로 옮김). 은행사거리는 매일 따로 점검해 이 목록에 다 없으므로 은행사거리 탭으로 보냄
+  const Z=(C?C.zc:[]).filter(([,s,r])=>st.zn||(!st.sd||s===st.sd)&&(st.rg?r===st.rg:!st.of||regsOf().includes(r))),zo=([z,,,c])=>z===EH?op(z,zs(z)+' (매일 점검)',false):rp(z,zs(z),c,st.zn===z),by=(a,b)=>b[3]-a[3]||nm(a[0],b[0]);
+  $('natZ').innerHTML=op('',Z.length?'학원가':'학원가 없음',!st.zn)+(st.sd&&!st.zn?Z.sort(by).map(zo).join(''):SDO.map(s=>[s,Z.filter(z=>z[1]===s).sort(by)]).filter(x=>x[1].length).map(([s,l])=>`<optgroup label="${s}">${l.map(zo).join('')}</optgroup>`).join(''));
+  $('natZ').disabled=!Z.length;
   $('natO').disabled=$('natR').disabled=!st.sd;
   $('natD').innerHTML=op('',`전체 회차 (${st.ds.length}회${C?` · ${sum(C.dc).toLocaleString()}건`:''})`,!st.d)+st.ds.map(d=>op(d,d+(C?` (${(C.dc[d]||0).toLocaleString()}건)`:''),st.d===d)).join('');
   $('natK').innerHTML=[null,...KO].map(k=>`<button data-k="${k||''}" class="chip" aria-pressed="${(st.k||null)===k}">${k?KN[k]:'전체'}${C?` <small>${(k?C.kc[k]||0:sum(C.kc)).toLocaleString()}</small>`:''}</button>`).join('');
@@ -57,6 +62,7 @@ async function go(more){
   if(my!==seq)return;
   st.cnt=r;menus();st.total=r.total;st.rows=st.rows.concat(r.rows);st.off=st.rows.length;
   $('natInfo').textContent=st.total?`${st.total.toLocaleString()}건${st.total>st.rows.length?` 중 ${st.rows.length.toLocaleString()}건 표시`:''}`:'';
+  if(st.zn&&r.ng)$('natInfo').textContent+=`${st.total?' · ':''}${sh(st.rg)} 신규 중 위치를 모르는 ${r.ng}건은 학원가에 못 넣음`;
   render();
 }
 const SEL=new Set();const key=x=>x.d+'|'+x.k+'|'+x.id;
@@ -82,7 +88,7 @@ const PICK=new Map();
 function selInfo(){st.rows.forEach(x=>{if(SEL.has(key(x)))PICK.set(key(x),x)});for(const k of [...PICK.keys()])if(!SEL.has(k))PICK.delete(k);
   $('natSel').textContent=SEL.size?`${SEL.size}건 선택`:'';$('natPr').hidden=$('natXs').hidden=$('natClr').hidden=!SEL.size}
 const picked=()=>[...PICK.values()].sort((a,b)=>b.d.localeCompare(a.d)||a.sd.localeCompare(b.sd)||(a.reg||'').localeCompare(b.reg||'')||(a.n||'').localeCompare(b.n||''));
-const where=()=>st.rg==='?'?st.sd+' 주소 미확인':st.rg?st.sd+' '+sh(st.rg):st.of?st.sd+' '+oname(st.of):st.sd||'';
+const where=()=>st.zn||st.rg==='?'?st.sd+' 주소 미확인':st.rg?st.sd+' '+sh(st.rg):st.of?st.sd+' '+oname(st.of):st.sd||'';
 async function allRows(){const out=[];let off=0;$('natInfo').textContent='전체를 모으는 중…';
   for(;;){const r=await rpc('admin_natlog_r',args(off));out.push(...r.rows);off+=r.rows.length;if(!r.rows.length||off>=r.total||off>=20000)break}
   $('natInfo').textContent=`${st.total.toLocaleString()}건`;return out}
@@ -100,10 +106,13 @@ const err=e=>{$('natInfo').textContent=e.message||String(e)};
 let tm;$('natQ').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value.trim();go()},350)};
 $('natQ').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);st.q=e.target.value.trim();go()}};
 $('natD').onchange=e=>{st.d=e.target.value||null;menus();go()};
-$('natS').onchange=e=>{st.sd=e.target.value||null;st.of=st.rg=null;menus();go()};
-$('natO').onchange=e=>{st.of=e.target.value||null;st.rg=null;const o=offs().find(x=>x[0]===st.of);if(o&&o[1].length===1)st.rg=o[1][0];menus();go()};
+$('natS').onchange=e=>{st.sd=e.target.value||null;st.of=st.rg=st.zn=null;menus();go()};
+$('natO').onchange=e=>{st.of=e.target.value||null;st.rg=st.zn=null;const o=offs().find(x=>x[0]===st.of);if(o&&o[1].length===1)st.rg=o[1][0];menus();go()};
 // 시·군·구를 바로 골라도 그 교육지원청이 함께 골라짐
-$('natR').onchange=e=>{st.rg=e.target.value||null;const o=st.rg&&offs().find(x=>x[1].includes(st.rg));if(o)st.of=o[0];else if(st.of&&offs().find(x=>x[0]===st.of)[1].length===1)st.of=null;menus();go()};
+$('natR').onchange=e=>{st.zn=null;st.rg=e.target.value||null;const o=st.rg&&offs().find(x=>x[1].includes(st.rg));if(o)st.of=o[0];else if(st.of&&offs().find(x=>x[0]===st.of)[1].length===1)st.of=null;menus();go()};
+// 학원가를 고르면 그 학원가가 있는 시·군·구까지 함께 맞춤(목록은 학원가 경계 기준)
+$('natZ').onchange=e=>{const z=e.target.value;if(z===EH){menus();location.hash='#aca/zone';return}
+  st.zn=z||null;const x=z&&st.cnt.zc.find(x=>x[0]===z);if(x){st.sd=x[1];st.rg=x[2];const o=offs().find(o=>o[1].includes(x[2]));st.of=o?o[0]:null}menus();go()};
 $('natMore').onclick=()=>go(true);
 $('natPr').onclick=()=>doPrint(picked());$('natXs').onclick=()=>xlsx(picked(),'선택').catch(err);
 $('natXa').onclick=async()=>{try{await xlsx(await allRows(),[where(),st.d||'전체'].filter(Boolean).join('_'))}catch(e){err(e)}};
