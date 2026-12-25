@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ui.css?v=201">
-<link rel="stylesheet" href="admin.css?v=201">
-<script src="ui.js?v=201"></script>
+<link rel="stylesheet" href="ui.css?v=202">
+<link rel="stylesheet" href="admin.css?v=202">
+<script src="ui.js?v=202"></script>
 </head>
 <body class="out">
 <script>UI.splash('관리자')</script>
@@ -222,7 +222,7 @@ function kpiStatus(s){
   const stall=!s.last_sync||Date.now()-new Date(s.last_sync)>20*6e4,bad=stall||+s.sync_errors>0;
   $('kSync').textContent=stall?'멈춤':bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className=bad?'bad':'ok';
   fixShow(bad,stall);
-  $('kSyncS').textContent=`${s.last_sync?fmt(s.last_sync):'기록 없음'} · 지역 ${s.regions}곳`;
+  $('kSyncS').innerHTML=`<span class="nw">${s.last_sync?fmt(s.last_sync):'기록 없음'}</span> · <span class="nw">지역 ${s.regions}곳</span>`;
   const m=String(s.db_size||'').match(/([\d.]+)\s*(kB|MB|GB)/);if(!m){$('kDb').textContent=s.db_size||'확인 못 함';return}
   const mb=+m[1]*({kB:1/1024,MB:1,GB:1024}[m[2]]),pc=Math.min(100,mb/5);
   $('kDb').innerHTML=`${Math.round(mb)} <small>/ 500MB</small>`;$('kDb').title=Math.round(pc)+"% 사용";const b=$('kDbBar');b.style.width=pc+'%';b.style.background=pc>=90?'var(--red)':pc>=70?'var(--amber)':'';
@@ -230,7 +230,7 @@ function kpiStatus(s){
 function kpiLinks(){
   const live=LINKS.filter(l=>/live|soon/.test(lst(l)));
   const exp=live.filter(l=>lst(l)==='soon').length,idle=live.filter(l=>!l.last_used_at).length;
-  $('kLink').innerHTML=`${live.length} <small>/ ${LINKS.length} 사용 중</small>`;$('kLinkS').textContent=`30일 안 만료 ${exp} · 안 열림 ${idle}`;
+  $('kLink').innerHTML=`${live.length} <small>/ ${LINKS.length} 사용 중</small>`;$('kLinkS').innerHTML=`<span class="nw">30일 안 만료 ${exp}</span> · <span class="nw">안 열림 ${idle}</span>`;
 }
 function nextRun(base,stepDays){const t=new Date(base).getTime(),st=stepDays*864e5;let n=t;while(n<Date.now())n+=st;return new Date(n)}
 // 은행사거리 점검 예약(한국 시간 22:53): 2027-01-10까지 매일, 그 뒤 매월 1·4·7…31일
@@ -381,13 +381,20 @@ function regSummary(l){
     for(const [o,rs] of offs){if(rs.length>1&&rs.every(r=>set.has(r)))parts.push(SHORT[s]+' '+oname(o));else rs.filter(r=>set.has(r)).forEach(r=>parts.push(SHORT[s]+' '+sh(r)))}}
   return parts.join(', ')||'(지역 없음)';
 }
+// 목록 한 줄용: 시도마다 '전체' 또는 시군구 수. 한 곳뿐이면 이름 그대로
+function regShort(l){
+  const full=regSummary(l);if(l.all||!full.includes(', '))return full;
+  const set=new Set(l.regs),p=[];
+  for(const s of ORDER){if(!BY[s])continue;const all=Object.values(BY[s]).flat(),n=all.filter(r=>set.has(r)).length;if(n)p.push(SHORT[s]+(n===all.length?' 전체':` ${n}곳`))}
+  return p.slice(0,2).join(' · ')+(p.length>2?` 외 ${p.length-2}개 시도`:'');
+}
 let LF='all';
 const lst=l=>l.revoked?'off':l.expires_at&&new Date(l.expires_at)<new Date()?'exp':l.expires_at&&new Date(l.expires_at)<Date.now()+30*864e5?'soon':'live';
 function state(l){const k=lst(l);if(k==='off')return '<span class="tag">사용 중지</span>';if(k==='exp')return '<span class="tag">기간 끝남</span>';
   if(k==='soon'){const n=Math.ceil((new Date(l.expires_at)-Date.now())/864e5);return `<span class="tag a">${n<=1?'내일까지':n+'일 뒤 만료'}</span>`}return '<span class="tag g">사용 중</span>'}
-const admTag=l=>l.adm?` <span class="tag o">관리자 권한${Array.isArray(l.admp)&&l.admp.length<ADMP.length?` ${l.admp.length}/${ADMP.length}`:''}</span>`:'';
+const admTag=l=>{if(!l.adm)return '';const n=Array.isArray(l.admp)&&l.admp.length<ADMP.length?`${l.admp.length}/${ADMP.length}`:'';return `<span class="tag o" title="관리자 권한 ${n||'전부'}" aria-label="관리자 권한 ${n||'전부'}">${UI.ic('admin',16)}${n}</span>`};
 function linkTable(L,full){const last=l=>l.last_used_at?fmt(l.last_used_at):'아직 안 열림';
-  return `<table class="t"><thead><tr><th>받는 사람</th><th class="hs">지역</th>${full?'<th class="hs lgw">시작 지역</th>':''}<th class="r hs">기기</th><th class="r hs">최근 사용</th>${full?'<th class="r hs lgw">기한</th>':''}<th class="r">상태</th></tr></thead><tbody>${L.map(l=>`<tr class="go" data-go="link/${esc(l.id)}"${/off|exp/.test(lst(l))?' style="color:var(--ink3)"':''}><td><a href="#link/${esc(l.id)}" style="color:inherit;text-decoration:none"><b>${esc(l.label)}</b></a>${admTag(l)}<small class="sub">${esc(regSummary(l))} · 기기 ${l.devices.length}/${l.max_devices} · ${last(l)}</small></td><td class="hs">${esc(regSummary(l))}</td>${full?`<td class="hs lgw">${l.start?esc(sh(l.start)):'자동'}</td>`:''}<td class="r hs">${l.devices.length}/${l.max_devices}</td><td class="r hs"${l.last_used_at?'':' style="color:var(--ink3)"'}>${last(l)}</td>${full?`<td class="r hs lgw">${l.expires_at?fmtD(l.expires_at)+'까지':'없음'}</td>`:''}<td class="r">${state(l)}</td></tr>`).join('')}</tbody></table>`}
+  return `<table class="t lk"><thead><tr><th>받는 사람</th><th>지역</th>${full?'<th class="hs lgw">시작 지역</th>':''}<th class="r hs">기기</th><th class="r hs">최근 사용</th>${full?'<th class="r hs lgw">기한</th>':''}<th class="r">상태</th></tr></thead><tbody>${L.map(l=>`<tr class="go" data-go="link/${esc(l.id)}"${/off|exp/.test(lst(l))?' style="color:var(--ink3)"':''}><td class="n"><div><a href="#link/${esc(l.id)}" title="${esc(l.label)}">${esc(l.label)}</a>${admTag(l)}</div></td><td class="a" title="${esc(regSummary(l))}">${esc(regShort(l))}</td>${full?`<td class="hs lgw">${l.start?esc(sh(l.start)):'자동'}</td>`:''}<td class="r hs">${l.devices.length}/${l.max_devices}</td><td class="r hs"${l.last_used_at?'':' style="color:var(--ink3)"'}>${last(l)}</td>${full?`<td class="r hs lgw">${l.expires_at?fmtD(l.expires_at)+'까지':'없음'}</td>`:''}<td class="r">${state(l)}</td></tr>`).join('')}</tbody></table>`}
 function renderHome(){
   $('hAll').textContent=`전체 ${LINKS.length}`;kpiLinks();badge();
   // 한눈에: 최근에 쓴 순서로 6개
@@ -475,7 +482,7 @@ function renderPicker(){
   // 고른 지역 줄: 시도마다 하나, 누르면 그 시도로 옮김
   $('selSum').innerHTML=all?'<span class="tag b">전국 전체</span>':!SEL.size?'<small>아직 고른 지역이 없습니다.</small>':ORDER.map(sd=>{if(!BY[sd])return '';const offs=Object.entries(BY[sd]),rs=offs.flatMap(o=>o[1]),on=rs.filter(r=>SEL.has(r));if(!on.length)return '';
      const names=[];for(const [o,os] of offs){if(os.length>1&&os.every(r=>SEL.has(r)))names.push(offn(o)+' 전체');else os.filter(r=>SEL.has(r)).forEach(r=>names.push(sh(r)))}
-     return `<button type="button" class="chip" style="height:auto;min-height:28px;white-space:normal;padding-top:3px;padding-bottom:3px" data-s="${sd}"><span><b>${esc(SHORT[sd])}</b> ${on.length===rs.length?'전체 '+rs.length+'곳':esc(names.join(', '))}</span></button>`}).join('');
+     return `<button type="button" class="chip" style="height:auto;min-height:var(--h);white-space:normal;padding-top:3px;padding-bottom:3px" data-s="${sd}"><span><b>${esc(SHORT[sd])}</b> ${on.length===rs.length?'전체 '+rs.length+'곳':esc(names.join(', '))}</span></button>`}).join('');
 }
 $('selSum').onclick=e=>{const b=e.target.closest('button[data-s]');if(b){STAB=b.dataset.s;$('fFind').value='';renderPicker()}};
 $('fSido').onchange=()=>{STAB=$('fSido').value;$('fFind').value='';renderPicker()};$('fFind').oninput=renderPicker;
