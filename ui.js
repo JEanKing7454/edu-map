@@ -1,6 +1,6 @@
 // A-Atlas EduMap 공통: 버전, 메뉴 목록, 아이콘 한 벌. 메뉴를 넣고 뺄 때는 아래 MAP·ADMIN 목록만 고칩니다.
 window.UI=(()=>{
-const VER='v2.0.0';
+const VER='v2.0.1',DAY='12/25'; // 버전과 반영한 날(시작 화면에 나옴)
 // 지도 앱 메뉴 [id, 이름, 아이콘]
 const MAP=[['reg','지역','region'],['zone','학원가','zone'],['find','찾기','find'],['layer','레이어','layer']];
 // 관리자 메뉴 [id, 이름, 아이콘, 접은 화면 이름]. id는 주소 뒤 #에 붙고, 접은 화면은 앞 4개와 '전체'
@@ -32,4 +32,10 @@ const ic=(n,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 2
 const icons=(root=document)=>root.querySelectorAll('i[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic,+e.dataset.s||16)});
 // 설명 접기: 13px 한 줄보다 긴 안내는 이 안에 넣음
 const why=(t,h)=>`<details class="why"><summary>${ic('info',14)}${t}</summary><p>${h}</p></details>`;
-return {VER,MAP,ADMIN,ic,icons,why}})();
+// 시작 화면: 첫 화면이 준비되면 open()으로 걷음. 15초 넘게 걸리면 다시 열기를 보임
+let sp=null,late=0;
+function splash(name){sp=document.createElement('div');sp.className='splash';sp.setAttribute('role','status');
+  sp.innerHTML=`<div class="card"><img src="icons/icon-192.png" width="48" height="48" alt=""><h1>A-Atlas Edu<b>M</b>ap${name?' '+name:''}</h1><p><span class="spin"></span>EduMap을 열고 있습니다.</p><small>EduMap ${VER} · ${DAY} 반영</small></div>`;
+  document.body.appendChild(sp);late=setTimeout(()=>{if(!sp)return;const p=sp.querySelector('p');p.innerHTML='오래 걸리고 있습니다. <button class="txt">다시 열기</button>';p.lastChild.onclick=()=>location.reload()},15000)}
+function open(){if(!sp)return;clearTimeout(late);const e=sp;sp=null;e.classList.add('off');setTimeout(()=>e.remove(),200)}
+return {splash,open,VER,MAP,ADMIN,ic,icons,why}})();
