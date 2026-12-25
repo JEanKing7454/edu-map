@@ -67,6 +67,8 @@ body.rvmode #map{cursor:crosshair}body.fxmode #map,body.fxmode #map *{cursor:def
 .rvbar{position:absolute;z-index:3;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px;justify-content:space-between;pointer-events:none}.rvt{min-width:0;height:36px;padding:0 12px;border-radius:8px;background:#fff;font-size:13px;font-weight:600;line-height:36px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rvbar .ib{pointer-events:auto;width:36px;height:36px;background:#fff;color:var(--ink)}
 @media (max-width:899px){#rvw{left:var(--left);width:auto;top:auto;height:54%}.rvbar{top:10px}}
+/* 폴드: 패널 옆 지도가 좁아 검색 결과 칸을 지도 폭에 맞추고 내 위치 단추 위에 둠 */
+@media (min-width:560px) and (max-width:759px){body:not(.pc) #fqchip{left:calc(var(--left) + var(--pan) + 8px);right:8px;transform:none;width:auto;max-width:none;bottom:calc(76px + var(--sab))}}
 @media (max-width:559px){#rvw{bottom:calc(54px + var(--sab))}}
 
 /* 접은 화면: 패널은 위에서 펼침 */

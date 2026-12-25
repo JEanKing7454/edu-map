@@ -233,7 +233,7 @@ function fmList(){const out=document.getElementById('fres');out.innerHTML='';
 // 관리자 단추: rpt.js(A4 리포트)가 OWN에 끼워 넣음
 const OWN=[];
 function acaFoot(r){const o=r.of,nis=o&&o.src==='나이스',[y,m]=String(o&&o.d||'').split('.');
- const st=nis&&o.id&&r.__r&&admCan('staff')?`<button type="button" class="btn own stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">강사 명단</button>`:'',b=st+OWN.map(f=>f(r)).join(''),s=o&&o.c&&o.c.length&&y?`<small>${nis?'나이스':'교육지원청'} ${esc(y)}년 ${+m}월</small>`:'';
+ const st=nis&&o.id&&r.__r&&admCan('staff')?`<button type="button" class="btn own stgo" data-r="${esc(r.__r)}" data-id="${esc(o.id)}">${UI.ic('admin',16)}강사 명단</button>`:'',b=st+OWN.map(f=>f(r)).join(''),s=o&&o.c&&o.c.length&&y?`<small>${nis?'나이스':'교육지원청'} ${esc(y)}년 ${+m}월</small>`:'';
  return b||s?`<div class="pf">${b}${s}</div><div class="stl"></div>`:''}
 function acaDetail(r,sub){return `${r.gone?`<p class="tag r" style="margin-bottom:8px">폐업 추정 · ${goneD(r.gone)} 나이스 목록에서 빠짐</p>`:''}<dl class="kv"><dt>주소</dt><dd>${adr(r.a)}</dd><dt>분야</dt><dd>${fTxt(r)}</dd>${telRow(r.tel)}${tchRow(r)}${lkHtml(r)}${fmHtml(r)}</dl>${feeBlock(r)}${acaFoot(r)}`}
 function popAca(r){return head(KP2[r.k]||'a',esc(r.k)+(fShort(r)?' · '+esc(fShort(r)):''),esc(r.n),r.fm&&r.fm.length&&admCan('fam')?'<span class="tag o">같은 계열</span>':'')+navLink(r)+acaDetail(r)+goLink(r)}
@@ -390,11 +390,11 @@ kakao.maps.event.addListener(map,'click',ev=>{if(!FXM)return;const s=FXM;FXM=nul
 /* 관리자: 설립자·강사 명단 (나이스 공개 자료, 관리자만 서버에서 받음 · 기기에 저장 안 함) */
 async function admRpc(fn,args){if(!admTok()&&admLink())return ACC.view(fn,args);const t=await admFresh();if(!t)throw new Error('login');const r=await fetch('https://enruijclegpmjamwmqym.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_oaCsqN8CoNJh0d7ZSxh9TQ_vzB9mBpV',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(m||r.status)}const tx=await r.text();return tx?JSON.parse(tx):null}
 const STC={};
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('.pf').nextElementSibling;if(box.innerHTML){box.innerHTML='';b.textContent='강사 명단';return}b.textContent='명단 닫기';box.textContent='불러오는 중…';
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.stgo');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('.pf').nextElementSibling;if(box.innerHTML){box.innerHTML='';b.lastChild.data='강사 명단';return}b.lastChild.data='명단 닫기';box.textContent='불러오는 중…';
  try{const rg=b.dataset.r;if(!STC[rg])STC[rg]=await admRpc('admin_staff',{p_reg:rg})||{};const it=STC[rg][b.dataset.id];const l=it&&it.s||[];
   const grp={};l.forEach(([k,n])=>(grp[k]=grp[k]||[]).push(n));const ks=Object.keys(grp).sort((x,y)=>(x==='강사')-(y==='강사'));
   box.innerHTML=l.length?ks.map(k=>`<small>${esc(k)} ${grp[k].length}명</small><div class="g">${grp[k].map(n=>`<span title="${esc(n)}">${esc(n)}</span>`).join('')}</div>`).join('')+stChg(it):'<small>명단이 아직 없습니다.</small>'}
- catch(err){box.innerHTML='<span class="err">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요.':err.message==='not_admin'?'관리자 계정이 아닙니다.':'명단을 불러오지 못했습니다. 단추를 다시 눌러 주세요.')+'</span>';b.textContent='강사 명단'}
+ catch(err){box.innerHTML='<span class="err">'+(err.message==='login'?'관리자 화면에서 다시 로그인해 주세요.':err.message==='not_admin'?'관리자 계정이 아닙니다.':'명단을 불러오지 못했습니다. 단추를 다시 눌러 주세요.')+'</span>';b.lastChild.data='강사 명단'}
  box.scrollIntoView({block:'nearest'})},true);
 function goneD(v){const m=typeof v==='string'&&v.match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:'2026년 12월'}
 function goneList(){const out=document.getElementById('gres');out.innerHTML='';const rs=new Set([...layers.aca,...layers.kyo,...layers.sch].map(o=>o.rec.__r));const L=[...rs].flatMap(r=>DATA[r]&&DATA[r].gone||[]).filter(r=>r.ll).sort((a,b)=>(a.__r||'').localeCompare(b.__r||'','ko')||a.n.localeCompare(b.n,'ko'));const h=document.createElement('div');h.className='rmh';h.textContent=L.length?`지금 지역에서 나이스 공개 목록에서 빠진 곳 ${L.length}곳 (${goneD(L.map(x=>x.gone).filter(v=>typeof v==='string').sort().pop()||1)} 확인). 휴원일 수도 있습니다.`:'지금 지역에는 공개 목록에서 빠진 곳이 없습니다.';out.appendChild(h);
