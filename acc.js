@@ -43,21 +43,19 @@ const MSG={
   kakao:['외부 브라우저로 여는 중입니다','카카오톡 안에서는 앱으로 설치할 수 없어 크롬·사파리로 엽니다. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.']};
 function gate(code){const [t,d]=MSG[code]||['열 수 없습니다','잠시 뒤 다시 열어 주세요. ('+code+')'];
   const g=document.createElement('div');g.id='accgate';
-  g.innerHTML=`<style>#accgate{position:fixed;inset:0;z-index:999;background:#12263c;color:#fff;display:grid;place-items:center;padding:24px;font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
-#accgate .b{max-width:360px;width:100%}#accgate h2{font-size:19px;margin:12px 0 6px}#accgate p{margin:0 0 14px;color:#d6dde6}
-#accgate input{width:100%;box-sizing:border-box;font:inherit;padding:11px;border-radius:8px;border:0;margin:6px 0}
-#accgate button,#accgate a.btn{display:block;width:100%;box-sizing:border-box;text-align:center;font:inherit;font-weight:700;padding:11px;border-radius:8px;border:0;background:#e8772e;color:#fff;text-decoration:none;margin-top:6px;cursor:pointer}
-#accgate small{color:#aab6c4}#accgate .e{color:#ffb4a8;min-height:1.2em;font-size:13px}</style>
-<div class="b"><img src="icons/icon-192.png" width="56" height="56" alt="" style="border-radius:12px"><h2>${esc(t)}</h2><p>${esc(d)}</p><div id="accx"></div></div>`;
+  g.innerHTML=`<style>#accgate{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#accgate .b{max-width:380px;width:100%;padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}#accgate h1{margin:14px 0 6px}#accgate p{color:var(--ink2)}#accx:not(:empty){margin-top:14px}
+#accgate .in,#accgate .btn{width:100%;margin-top:8px}#accgate .err{min-height:20px;margin-top:4px}</style>
+<div class="b"><img src="icons/icon-192.png" width="40" height="40" alt="" style="border-radius:10px;display:block"><h1>${esc(t)}</h1><p>${esc(d)}</p><div id="accx"></div></div>`;
   document.body.appendChild(g);const x=g.querySelector('#accx');
-  if(code==='kakao'){const ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);x.innerHTML=`<a class="btn" href="${esc(ext)}">외부 브라우저로 열기</a>`;setTimeout(()=>{location.href=ext},300)}
+  if(code==='kakao'){const ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);x.innerHTML=`<a class="btn pri" href="${esc(ext)}">외부 브라우저로 열기</a>`;setTimeout(()=>{location.href=ext},300)}
   if(code==='need'||(code==='invalid'&&standalone)){
-    x.innerHTML=`<small>${standalone?'브라우저에서 받은 <b>연결 코드</b>(8자리)나 받으신 링크를 붙여 넣어 주세요.':'받으신 링크를 붙여 넣어도 됩니다.'}</small><input id="accin" placeholder="연결 코드 또는 링크" autocomplete="off" autocapitalize="characters"><div class="e" id="acce"></div><button id="accgo">연결하기</button>`;
+    x.innerHTML=`<small>${standalone?'브라우저에서 받은 <b>연결 코드</b>(8자리)나 받으신 링크를 붙여 넣어 주세요.':'받으신 링크를 붙여 넣어도 됩니다.'}</small><input class="in" id="accin" placeholder="연결 코드 또는 링크" autocomplete="off" autocapitalize="characters"><div class="err" id="acce" role="alert"></div><button class="btn pri" id="accgo">연결하기</button>`;
     x.querySelector('#accgo').onclick=async()=>{const v=x.querySelector('#accin').value.trim(),e=x.querySelector('#acce');e.textContent='';
       const mm=v.match(/#k=([A-Za-z0-9_-]{20,})/);if(mm){ls.set('eduK',mm[1]);location.reload();return}
       try{const t2=await rpc('edu_pair_use',{p_code:v,p_device:dev,p_kind:standalone?'pwa':'browser'});ls.set('eduK',t2);location.reload()}
       catch(err){e.textContent=err.net?'인터넷 연결을 확인해 주세요.':/bad_code/.test(err.message)?'코드가 맞지 않거나 시간이 지났습니다. 브라우저에서 새 코드를 받아 주세요.':(MSG[err.message]||[err.message])[0]}}}
-  if(code==='offline'){x.innerHTML='<button onclick="location.reload()">다시 시도</button>'}
+  if(code==='offline'){x.innerHTML='<button class="btn pri" onclick="location.reload()">다시 시도</button>'}
 }
 
 // ---- 시작 ----

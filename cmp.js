@@ -54,22 +54,22 @@ const cres=document.getElementById('cres'),csel=document.getElementById('csel'),
 let SEL=[],HITS=[];
 const nrm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const tcount=x=>{const o=x.of||{};return o.tc!=null?+o.tc+(o.fi?0:+(o.fd||0)):+(o.ta||0)};
-function drawSel(){csel.innerHTML=SEL.map((x,i)=>`<span class="badge ok" style="font-size:13px;padding:3px 10px;margin:4px 6px 0 0">${E(x.n)} <a href="#" data-i="${i}" style="color:inherit;text-decoration:none;margin-left:4px">✕</a></span>`).join('');cgo.disabled=SEL.length<2;cmsg.textContent=SEL.length<2?'2~3곳을 담아 주세요':`${SEL.length}곳 비교`}
-csel.onclick=e=>{const a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();SEL.splice(+a.dataset.i,1);drawSel()};
+function drawSel(){csel.innerHTML=SEL.map((x,i)=>`<button class="chip" aria-pressed="true" data-i="${i}" title="빼기">${E(x.n)}${UI.ic('x',12)}</button>`).join('');cgo.disabled=SEL.length<2;cmsg.textContent=SEL.length<2?'2~3곳을 담아 주세요':`${SEL.length}곳 비교`}
+csel.onclick=e=>{const a=e.target.closest('[data-i]');if(!a)return;SEL.splice(+a.dataset.i,1);drawSel()};
 async function search(){const v=cq.value.trim();if(!v){cres.innerHTML='';return}
-  let D;try{cres.innerHTML='<div class="muted">자료 받는 중…</div>';D=await load()}catch(e){cres.innerHTML='<div class="err">자료를 받지 못했습니다: '+E(e.message||e)+'</div>';return}
+  let D;try{cres.innerHTML='<p class="empty">불러오는 중</p>';D=await load()}catch(e){cres.innerHTML=FAIL('cRe');document.getElementById('cRe').onclick=search;return}
   const dg=v.replace(/[\s\-().]/g,''),ph=/^\d{4,}$/.test(dg)?dg:null,q=nrm(v);
   HITS=D.aca.filter(x=>ph?String(x.tel||'').replace(/\D/g,'').endsWith(ph):(nrm(x.n).includes(q)||nrm(x.al).includes(q))).slice(0,12);
-  cres.innerHTML=HITS.length?HITS.map((x,i)=>`<div class="lrow cr" data-i="${i}"><div class="t">${E(x.n)}</div><div class="muted">${E(x.k)}${tcount(x)?' · '+tcount(x)+'명':''}</div><div class="m">${E(x.f||(x.fe?x.fe+' (추정)':'분야 미기재'))} · ${E(x.a)}</div></div>`).join(''):'<div class="muted">은행사거리 학원가 안에서 찾지 못했습니다</div>'}
+  cres.innerHTML=HITS.length?'<div class="pick">'+HITS.map((x,i)=>`<button class="hit" data-i="${i}"><b>${E(x.n)}</b> <small style="display:inline">${E(x.k)}${tcount(x)?' · 강사 '+tcount(x)+'명':''}</small><small>${E(x.f||(x.fe?x.fe+' (추정)':'분야 미기재'))} · ${E(x.a)}</small></button>`).join('')+'</div>':'<p class="empty">은행사거리 학원가 안에서 찾지 못했습니다.</p>'}
 let qt=0;cq.oninput=()=>{clearTimeout(qt);qt=setTimeout(search,250)};cq.onfocus=()=>{load().catch(()=>{})};
-cres.onclick=e=>{const r=e.target.closest('.lrow');if(!r)return;const x=HITS[+r.dataset.i];if(!x||SEL.includes(x))return;if(SEL.length>=MAX){cmsg.textContent=`최대 ${MAX}곳까지 비교합니다`;return}SEL.push(x);drawSel();cq.value='';cres.innerHTML='';cq.focus()};
+cres.onclick=e=>{const r=e.target.closest('.hit');if(!r)return;const x=HITS[+r.dataset.i];if(!x||SEL.includes(x))return;if(SEL.length>=MAX){cmsg.textContent=`최대 ${MAX}곳까지 비교합니다`;return}SEL.push(x);drawSel();cq.value='';cres.innerHTML='';cq.focus()};
 cgo.onclick=()=>openCmp(SEL.slice());
 drawSel();
 
 // ---- 비교 리포트 ----
 // 새 창(팝업) 대신 관리자 페이지 위에 전체 화면 층을 띄우고 그 안에 A4 비교표를 그림 (팝업 차단·무반응 방지)
 function overlay(){let ov=document.getElementById('cmpOv');if(ov)ov.remove();ov=document.createElement('div');ov.id='cmpOv';
- ov.innerHTML='<style>#cmpOv{position:fixed;inset:0;z-index:9999;background:#181E27;display:flex;flex-direction:column}#cmpOv .cb{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0F172A;color:#fff}#cmpOv .cb b{flex:1;font-size:14px}#cmpOv .cb button{font:inherit;font-weight:700;padding:6px 14px;border-radius:8px;border:0;cursor:pointer}#cmpOv .pr{background:#10B981;color:#fff}#cmpOv .cl{background:#334155;color:#fff}#cmpOv iframe{flex:1;border:0;width:100%;background:#181E27}#cmpOv .ld{position:absolute;inset:48px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#E2E8F0;font-size:15px}#cmpOv .sp{width:42px;height:42px;border:4px solid #334155;border-top-color:#10B981;border-radius:50%;animation:cmpsp 1s linear infinite}@keyframes cmpsp{to{transform:rotate(360deg)}}#cmpOv .er{color:#FCA5A5;max-width:520px;text-align:center}</style><div class="cb"><b>학원 비교 리포트</b><button type="button" class="pr" disabled>인쇄 / PDF 저장</button><button type="button" class="cl">닫기</button></div><iframe title="비교 리포트"></iframe><div class="ld"><div class="sp"></div><div class="st">비교 리포트를 만드는 중…</div></div>';
+ ov.innerHTML='<style>#cmpOv{position:fixed;inset:0;z-index:99;background:#e9edf2;display:flex;flex-direction:column}#cmpOv .hd{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:#fff;border-bottom:1px solid var(--line)}#cmpOv .hd h1{flex:1}#cmpOv iframe{flex:1;border:0;width:100%;background:#e9edf2}#cmpOv .ld{position:absolute;inset:52px 0 0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2)}#cmpOv .er{color:var(--red);max-width:520px;text-align:center}</style><div class="hd"><h1>학원 비교 리포트</h1><button type="button" class="btn pri pr" disabled>인쇄·PDF 저장</button><button type="button" class="btn cl">닫기</button></div><iframe title="비교 리포트"></iframe><div class="ld"><span class="spin"></span><div class="st">비교 리포트를 만드는 중…</div></div>';
  document.body.appendChild(ov);ov.querySelector('.cl').onclick=()=>ov.remove();
  const st=t=>{const e=ov.querySelector('.st');if(e)e.textContent=t};const done=()=>{const l=ov.querySelector('.ld');if(l)l.remove();ov.querySelector('.pr').disabled=false};
  const fail=m=>{const l=ov.querySelector('.ld');if(l)l.innerHTML='<div class="er">비교 리포트를 만들지 못했습니다.<br>'+E(m)+'</div>'};

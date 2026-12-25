@@ -1,0 +1,35 @@
+// A-Atlas EduMap 공통: 버전, 메뉴 목록, 아이콘 한 벌. 메뉴를 넣고 뺄 때는 아래 MAP·ADMIN 목록만 고칩니다.
+window.UI=(()=>{
+const VER='v2.0.0';
+// 지도 앱 메뉴 [id, 이름, 아이콘]
+const MAP=[['reg','지역','region'],['zone','학원가','zone'],['find','찾기','find'],['layer','레이어','layer']];
+// 관리자 메뉴 [id, 이름, 아이콘, 접은 화면 이름]. id는 주소 뒤 #에 붙고, 접은 화면은 앞 4개와 '전체'
+const ADMIN=[['home','한눈에','home','한눈에'],['link','개인 링크','link','링크'],['aca','학원 변동','check','학원'],['staff','강사 변동','staff','강사'],['cmp','학원 비교','cmp','비교'],['foi','정보공개청구','doc','청구']];
+const I={
+home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+region:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+zone:'<path d="M4 20V9l6-3v14M10 20V4l10 4v12M3 20h18M14 11h2M14 15h2"/>',
+find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+layer:'<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.3L12 20.8l8.5-4.5"/>',
+admin:'<path d="M12 3.5l7 2.6v5.2c0 4.4-2.9 7.6-7 9.2-4.1-1.6-7-4.8-7-9.2V6.1z"/><circle cx="12" cy="10.5" r="1.8"/><path d="M12 12.3v3"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+staff:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5M16 5.7a3.2 3.2 0 0 1 0 5.6M17 14.3c2 .6 3.2 2.2 3.5 4.7"/>',
+check:'<path d="M9 4.5h6v3H9zM15 6h3v14H6V6h3M9 14l2.2 2.2L15.5 12"/>',
+cmp:'<path d="M12 4v16M5 7h4v10H5zM15 7h4v10h-4z"/>',
+doc:'<path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 16h5"/>',
+back:'<path d="M14.5 5.5L8 12l6.5 6.5"/>',next:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',down:'<path d="M6 9.5l6 6 6-6"/>',up:'<path d="M6 14.5l6-6 6 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3.5 3.5 0 0 0 0-7h-4a3 3 0 0 1 0-5h6"/>',
+eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+me:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+fold:'<path d="M5 4.5v15M19 12H9M13 8l-4 4 4 4"/>',out:'<path d="M14 4.5H5.5v15H14M10 12h10M16.5 8.5L20 12l-3.5 3.5"/>',
+map:'<path d="M9 4.5L3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7zM9 4.5V17M15 7v12.5"/>',
+info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+grid:'<rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/>',
+save:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',print:'<path d="M7 8V4h10v4M7 17H4.5V8h15v9H17M7 14h10v6H7z"/>'};
+const ic=(n,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+// 마크업의 <i data-ic="이름" data-s="크기"></i> 자리에 아이콘을 넣음
+const icons=(root=document)=>root.querySelectorAll('i[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic,+e.dataset.s||16)});
+// 설명 접기: 13px 한 줄보다 긴 안내는 이 안에 넣음
+const why=(t,h)=>`<details class="why"><summary>${ic('info',14)}${t}</summary><p>${h}</p></details>`;
+return {VER,MAP,ADMIN,ic,icons,why}})();
