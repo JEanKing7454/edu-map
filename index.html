@@ -175,7 +175,7 @@ function repOf(o){const c=(o&&o.c||[]).filter(x=>x&&x[0]!=null);const reg=c.filt
  const sel=o&&o.id&&REPSEL[o.id];const m=sel?c.find(x=>repKey(x)===sel&&+x[1]>0&&+x[2]>0):null;return {rep:m||auto,man:!!m,reg,gl}}
 // 정보창 교습비 표: 대표 과정 먼저, 8개가 넘으면 6개만 보이고 단추로 펼침
 const won1=f=>+f>=10000?`<b>${(f/10000).toFixed(1)}</b><small>만원</small>`:`<b>${(+f).toLocaleString()}</b><small>원</small>`;
-function feeBlock(r){const o=r.of;if(!(o&&o.c&&o.c.length))return r.fee&&r.fee.trim()?`<dl class="kv" style="margin-top:8px"><dt>교습비</dt><dd>${feeHtml(r.fee)}</dd></dl>`:'';
+function feeBlock(r){const o=r.of;if(!(o&&o.c&&o.c.length))return r.fee&&r.fee.trim()?`<dl class="kv" style="margin-top:8px"><dt>교습비</dt><dd>${feeHtml(r.fee)}</dd></dl>`:r.nf?'<dl class="kv" style="margin-top:8px"><dt>교습비</dt><dd>비공개 <small>나이스에 공개하지 않음</small></dd></dl>':'';
  const RP=repOf(o).rep,oc=RP?[RP,...o.c.filter(x=>x!==RP)]:o.c,per=o.c.some(x=>x[3]);const SX=o.sx&&o.sd&&admCan('fee')?new Map(o.sx.map(([i,v])=>[o.c[i],v])):null;
  const cut=oc.length>8?6:oc.length;
  const tr=(cc,i)=>{const [s,f,mi,p,x]=cc,ox=SX&&SX.has(cc),l=[p?esc(p):'',x?`기타 ${(+x).toLocaleString()}원`:''].filter(Boolean).join(' · ');
