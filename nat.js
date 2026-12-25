@@ -4,7 +4,16 @@
 const LG={
   tag:(k,KN)=>`<span class="tag ${({staff:'b',fee:'a',gone:'r',new:'g',new_nogeo:'g',back:'g'})[k]||''}">${KN[k]||esc(k)}</span>`,
   name:x=>`<td class="n">${esc(x.n)}${x.k==='gone'?'':`<a href="./#rq=${encodeURIComponent(x.n||'')}">지도</a>`}</td>`,
-  cell:(L,c)=>{const h=L.map(esc);return `<td class="${c}" data-l="${c==='b4'?'전':'후'}"><div>${h.length<=4?h.join('<br>'):h.slice(0,3).join('<br>')+`<details><summary>${h.length-3}줄 더</summary>${h.slice(3).join('<br>')}</details>`}</div></td>`}};
+  // 전후 비교표. 교습비는 과정마다 한 줄(바뀐 과정만, 많으면 접음), 강사는 빠짐·들어옴, 나머지는 전·후. ba=[전 줄들, 후 줄들]
+  cmp:(x,ba)=>{const T=(h,R)=>`<table class="cmp${h.length>2?' c3':''}">${h[1]?`<tr>${h.map(t=>`<th>${t}</th>`).join('')}</tr>`:''}${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    if(x.k==='fee'){const m=v=>v==null?'-':(v/10000).toFixed(1)+'만원',O=new Map((x.o||[]).map(r=>[r[0],r])),W=new Map((x.w||[]).map(r=>[r[0],r]));
+      const c=r=>`<b>${m(r[1])}</b> <small>${[r[2]+'분',r[3]&&esc(r[3]),r[4]&&'기타 '+m(r[4])].filter(Boolean).map((t,i,l)=>`<span class="nw">${t}${i<l.length-1?' ·':''}</span>`).join(' ')}</small>`;
+      const all=[...new Set([...O.keys(),...W.keys()])].sort((p,q)=>p.localeCompare(q,'ko',{numeric:true})),ch=all.filter(k=>JSON.stringify(O.get(k))!==JSON.stringify(W.get(k)));
+      const R=(ch.length?ch:all).map(k=>[esc(k),O.has(k)?c(O.get(k)):'<span class="in-c">새 과정</span>',W.has(k)?c(W.get(k)):'<span class="out-c">없어짐</span>']),n=R.length>6?5:R.length;
+      return T(['과정','전','후'],R.slice(0,n))+(R.length>n?`<details><summary>과정 ${R.length-n}개 더 보기</summary>${T(['','',''],R.slice(n))}</details>`:'')}
+    if(x.k==='staff'){const o=x.o||[],w=x.w||[],n=l=>l.map(([r,m])=>`<span class="nw">${esc(m)}${r==='강사'||r==='교습자'?'':`(${esc(r)})`}</span>`).join(', ')||'-';
+      return T([`<span${o.length?' class="out-c"':''}>빠짐 ${o.length}명</span>`,`<span${w.length?' class="in-c"':''}>들어옴 ${w.length}명</span>`],[[n(o),n(w)]])}
+    return T(['전','후'],[ba.map(l=>l.map(esc).join('<br>'))])}};
 (function(){
 const KN={fee:'교습비',staff:'강사 명단',new:'신규',gone:'목록에서 빠짐',rename:'이름 변경',move:'이전',tel:'전화',new_nogeo:'신규'};
 const KO=['fee','staff','new','gone','rename','move','tel'];
@@ -53,8 +62,8 @@ function ba(x){
   if(x.k==='gone')return [['공개 목록에 있음'],['목록에서 빠짐 (폐원·휴원 가능)']];
   if(x.k==='tel')return [['-'],['전화번호 바뀜']];return [[''],['']]}
 function render(){
-  $('natList').innerHTML=st.rows.length?`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th><th>회차</th><th>지역</th><th>학원</th><th>종류</th><th>전</th><th>후</th></tr></thead><tbody>${st.rows.map((x,i)=>{const [B,A]=ba(x);
-    return `<tr class="${SEL.has(key(x))?'on':''}"><td class="s"><input type="checkbox" class="ck" data-i="${i}" aria-label="${esc(x.n)} 선택" ${SEL.has(key(x))?'checked':''}></td><td class="wh nw">${md(x.d)}<span class="m2"> · ${esc(x.sd)} ${esc(x.reg)}</span></td><td class="wh r2 nw">${esc(x.sd)}<br><small>${esc(x.reg)}</small></td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td>${LG.cell(B,'b4')}${LG.cell(A,'af')}</tr>`}).join('')}</tbody></table>`:'<p class="empty">해당하는 변동이 없습니다.</p>';
+  $('natList').innerHTML=st.rows.length?`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th><th>회차</th><th>지역</th><th>학원</th><th>종류</th><th>전후 비교</th></tr></thead><tbody>${st.rows.map((x,i)=>{
+    return `<tr class="${SEL.has(key(x))?'on':''}"><td class="s"><input type="checkbox" class="ck" data-i="${i}" aria-label="${esc(x.n)} 선택" ${SEL.has(key(x))?'checked':''}></td><td class="wh nw">${md(x.d)}<span class="m2"> · ${esc(x.sd)} ${esc(x.reg)}</span></td><td class="wh r2 nw">${esc(x.sd)}<br><small>${esc(x.reg)}</small></td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,ba(x))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">해당하는 변동이 없습니다.</p>';
   $('natMoreW').hidden=st.rows.length>=st.total;
   $('natList').querySelectorAll('tbody input').forEach(c=>c.onchange=()=>{const x=st.rows[+c.dataset.i];c.checked?SEL.add(key(x)):SEL.delete(key(x));c.closest('tr').classList.toggle('on',c.checked);selInfo()});
   const all=$('natAll');if(all)all.onchange=()=>{st.rows.forEach(x=>all.checked?SEL.add(key(x)):SEL.delete(key(x)));render()};selInfo();
