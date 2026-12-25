@@ -110,6 +110,7 @@ main.wide{max-width:1180px}
 .bigbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#2c5a86);border-radius:6px}
 .cstrip.idle .bigbar i,.cstrip.idle .cs-sub .bar i{background:#8a95a3}
 .cs-sub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13px;margin-top:9px}.cs-sub .lab{color:var(--muted)}.cs-sub .bar{margin:0;height:6px;grid-column:1/-1}.cs-sub .bar i{background:#2c5a86}
+.fx-l{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.fx-l li{padding:7px 0;border-top:1px solid var(--line)}.fx-l small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.fx-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-b a{align-self:center;font-size:14px}
 .cs-ft{font-size:12px;color:var(--muted);margin-top:7px}
 .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer}
 .lrow:hover{background:#12263c0a}
@@ -295,6 +296,7 @@ input.tg.s{width:50px;height:26px;border-radius:13px}input.tg.s::before{width:20
     <div class="kpi"><div class="k">DB 사용량 (무료 500MB)</div><div class="v" id="kDb">…</div><div class="bar"><i id="kDbBar" style="width:0"></i></div></div>
     <div class="kpi"><div class="k">다음 자동 점검</div><div class="v" id="kNext">…</div><div class="s" id="kNextS"></div></div>
   </div>
+  <div class="cstrip" id="fixBox" hidden aria-live="polite"></div>
   <div class="cstrip" id="coll" hidden aria-live="polite"></div>
   <div class="dash">
     <div class="col">
@@ -467,7 +469,11 @@ async function loadList(){
   if(location.hash==='#zl'&&window.zlOpen)zlOpen('');
 }
 function kpiStatus(s){
-  const bad=+s.sync_errors>0;$('kSync').textContent=bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className='v '+(bad?'bad':'ok');$('kSync').closest('.kpi').classList.add(bad?'k-bad':'k-ok');
+  // 동기화는 5분마다 돈다. 마지막 성공이 20분 넘게 지났으면 개별 오류 수보다 '멈춤'이 먼저
+  const stall=!s.last_sync||Date.now()-new Date(s.last_sync)>20*6e4,bad=stall||+s.sync_errors>0;
+  $('kSync').textContent=stall?'멈춤':bad?`오류 ${s.sync_errors}건`:'정상';$('kSync').className='v '+(bad?'bad':'ok');
+  const kc=$('kSync').closest('.kpi').classList;kc.toggle('k-bad',bad);kc.toggle('k-ok',!bad);
+  fixShow(bad,stall);
   $('kSyncS').textContent=`마지막 ${fmt(s.last_sync)} · 지역 ${s.regions}곳`;
   const m=String(s.db_size||'').match(/([\d.]+)\s*(kB|MB|GB)/);if(!m){$('kDb').textContent=s.db_size||'?';return}
   const mb=+m[1]*({kB:1/1024,MB:1,GB:1024}[m[2]]),pc=Math.min(100,mb/5);
@@ -494,6 +500,60 @@ function kpiNext(){
   $('kNext').textContent=md(w);$('kNextS').textContent=`은행사거리 ${z.daily?'매일(1/10까지)':'3일마다'} · 전국 주간 ${md(n)}`;
 }
 
+// 동기화 오류 수정 (v1.45.0): 원인별 조치는 서버 admin_sync_fix(), 결과 확인은 admin_sync_check()
+// 원인: [이름, 자동 조치, 그래도 안 될 때 안내]
+const FX={
+  lost:['응답을 잃은 요청','놓아 주고 다시 요청','다시 요청해도 응답이 사라집니다. DB가 자꾸 다시 켜지는지 확인이 필요합니다.'],
+  worker:['통신 담당이 멈춤','통신 담당을 다시 켜고 요청','통신 담당(pg_net)이 다시 켜지지 않습니다.'],
+  idle:['예약 작업이 돌지 않음','예약 작업을 확인하고 바로 요청','예약 작업(pg_cron)이 돌지 않습니다.'],
+  net:['시간 초과·서버 일시 오류','다시 요청','깃허브 응답이 계속 늦거나 오류입니다. 잠시 뒤 한 번 더 눌러 보고, 그래도 같으면 AI 도움을 받으세요.'],
+  load:['파일을 읽지 못함','파일을 처음부터 다시 받기','파일 내용이나 형식이 잘못된 것으로 보여 자료를 고쳐야 합니다.'],
+  missing:['파일이 저장소에 없음','다시 확인','파일이 지워졌거나 이름이 바뀌었습니다.'],
+  key:['깃허브 열쇠(토큰) 문제','다시 확인','토큰이 만료됐거나 권한이 없습니다. 새 토큰을 넣어야 합니다.'],
+  wait:['응답 기다리는 중','기다리기','시간 안에 응답이 오지 않았습니다. 몇 분 뒤 다시 확인해 주세요.']};
+let FXRUN=false,FXTXT='';
+const fxHead=(t,st)=>`<div class="cs-h"><span class="nm">${t}</span>${st||''}</div>`;
+const fxList=(L,f)=>`<ul class="fx-l">${L.map(f).join('')}</ul>`;
+function fixShow(bad,stall){
+  const b=$('fixBox');if(FXRUN||b.dataset.done)return;b.hidden=!bad;if(!bad)return;
+  b.innerHTML=fxHead(stall?'데이터 동기화가 멈췄습니다':'동기화 오류가 있습니다')+'<div class="cs-ft">원인을 찾아 알맞은 조치를 하고, 다시 받아지는지 확인합니다. 학원 자료는 지우지 않습니다.</div><div class="fx-b"><button class="acc" id="bFix">오류 수정</button></div>';
+  $('bFix').onclick=fixRun;
+}
+async function fixRun(){
+  if(FXRUN)return;FXRUN=true;const b=$('fixBox'),run='<span class="st run"><span class="spin" aria-hidden="true"></span>수정 중</span>';
+  b.hidden=false;b.innerHTML=fxHead('원인을 찾는 중',run);
+  let F,C=null,err=null;
+  try{F=await rpc('admin_sync_fix')}catch(e){
+    FXRUN=false;b.innerHTML=fxHead('오류 수정을 시작하지 못했습니다')+`<div class="cs-ft">${esc(msg(e))}</div><div class="fx-b"><button class="acc" id="bFix">다시 시도</button></div>`;$('bFix').onclick=fixRun;return}
+  const cs=Object.entries(F.causes||{}).filter(([k])=>k!=='wait'),did=cs.map(([k,n])=>({k,n}));
+  if(F.cron_fixed&&!did.some(x=>x.k==='idle'))did.push({k:'idle',n:F.cron_fixed});
+  const steps=did.length?fxList(did,x=>`<li><b>${FX[x.k][0]}</b> ${x.n}건 → ${FX[x.k][1]}</li>`):'<div class="cs-ft">지금은 고칠 오류가 없어 전체를 한 번 다시 확인합니다.</div>';
+  // 응답은 1분마다 거둔다. 기다리는 요청이 없어지면 끝, 길어도 8분
+  const end=Date.now()+8*60e3;
+  for(;;){
+    try{C=await rpc('admin_sync_check',{p_since:F.since});err=null}catch(e){err=e}
+    const w=C?C.left.filter(x=>x.cause==='wait'||x.cause==='worker').reduce((a,x)=>a+x.n,0):null,left=C?C.left.reduce((a,x)=>a+x.n,0):null;
+    if((C&&!err&&!w)||Date.now()>end)break;
+    b.innerHTML=fxHead('오류를 고치는 중',run)+steps+`<div class="cs-ft">${C?`다시 받기 ${Math.max(0,C.total-left).toLocaleString()} / ${C.total.toLocaleString()}개`:'확인하는 중'} · 보통 2~5분 걸립니다</div>`;
+    await new Promise(z=>setTimeout(z,10e3));
+  }
+  FXRUN=false;b.dataset.done=1;const L=C&&!err?C.left:null;
+  if(L&&!L.length)b.innerHTML=fxHead('오류를 모두 고쳤습니다','<span class="st run">✓ 정상</span>')+steps;
+  else{
+    const rows=L||[{cause:'wait',n:'?',files:[],err:msg(err||'')}],fx=x=>FX[x.cause]||FX.net;
+    FXTXT=['[에듀맵 데이터 동기화 오류] 자동 수정으로 풀리지 않았습니다. 원인을 찾아 고쳐 주세요.',`수정 시각: ${fmt(F.since)} · 마지막 성공: ${C?fmt(C.last_sync):'확인 못 함'}`,
+      `한 조치: ${did.map(x=>`${FX[x.k][0]} ${x.n}건(${x.k})`).join(', ')||'전체 다시 요청'}${F.worker?` · pg_net ${F.worker}`:''} · 예약 작업 복구 ${F.cron_fixed||0}건`,'남은 문제:',
+      ...rows.map(x=>`- ${fx(x)[0]}(${x.cause}) ${x.n}건 · 상태 ${x.status??'-'}${x.err?` · ${x.err}`:''}${x.files.length?` · ${x.files.join(', ')}${x.n>x.files.length?' 외':''}`:''}`),'참고: 프로젝트 파일 edu-map/sql_동기화멈춤복구.sql'].join('\n');
+    const u=C&&/^https:\/\/claude\.ai\//.test(C.ai_url||'')?C.ai_url:'';
+    b.innerHTML=fxHead('자동으로 고치지 못한 것이 있습니다','<span class="st stop"><span class="sq"></span>도움 필요</span>')
+      +fxList(rows,x=>`<li><b>${fx(x)[0]}</b> ${x.n}건<br>${fx(x)[2]}<small>${esc(x.files.join(', '))}${x.n>x.files.length?' 외':''}${x.err?` · ${esc(x.err)}`:''}</small></li>`)
+      +`<div class="fx-b"><button class="acc" id="bAi">AI에게 보낼 내용 복사</button><button id="bFix">다시 시도</button>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Claude 열기</a>`:''}</div><div class="cs-ft">복사한 뒤 Claude를 열어 붙여 넣으면 이어서 고칩니다.</div>`;
+    $('bFix').onclick=()=>{delete b.dataset.done;fixRun()};
+    $('bAi').onclick=async()=>{try{await navigator.clipboard.writeText(FXTXT);$('bAi').textContent='복사했습니다'}catch(_){prompt('아래 내용을 복사해 주세요',FXTXT)}};
+  }
+  rpc('admin_status').then(kpiStatus).catch(()=>{});loadColl();
+}
+
 // 돌아가는 수집기 (v1.41.0): PC 수집기가 10분마다 올리는 heartbeat → 서버가 5분마다 가져옴 → admin_collector()
 const CS_W=0.4; // 전화번호 검색(s2)은 보통 학원 수의 약 40% → 지역 하나의 일 = 이름 검색 1 + 전화 검색 0.4
 function zFrac(p,C){
@@ -510,10 +570,10 @@ async function loadColl(){
   clearTimeout(collT);collT=setTimeout(loadColl,5*60e3);
   let d;try{d=await rpc('admin_collector')}catch(_){return}
   const box=$('coll'),hb=d&&d.hb,plan=d&&d.plan;if(!hb||!plan||!plan.zones){box.hidden=true;return}
-  const Z=plan.zones,TOT=Z.reduce((a,z)=>a+z[1],0),now=Date.now()/1e3,age=(now-hb.updated_epoch)/60,last=String(hb.last_line||'');
+  const Z=plan.zones,TOT=Z.reduce((a,z)=>a+z[1],0),now=Date.now()/1e3,age=(now-hb.updated_epoch)/60,last=String(hb.last_line||''),fin=/^(CHAIN_EXIT 0|WATCHDOG_END)/.test(last);
   const at=zDone(Z,hb.zone,hb.progress);
   let st,cls;
-  if(/^(CHAIN_EXIT 0|WATCHDOG_END)/.test(last)){st='<span class="st done">✓ 모두 끝남</span>';cls='idle'}
+  if(fin){st='<span class="st done">✓ 모두 끝남</span>';cls='idle'}
   else if(age>30){st='<span class="st lost"><span class="dt"></span>PC 연락 없음</span>';cls='idle'}
   else if(!hb.chain_alive&&/^STOPPED_BLOCK/.test(last)){st='<span class="st wait"><span class="pz"><i></i><i></i></span>네이버 차단 · 60분 쉬는 중</span>';cls='idle'}
   else if(!hb.chain_alive||hb.log_age_min>=45){st='<span class="st stop"><span class="sq"></span>멈춤</span>';cls='idle'}
@@ -521,23 +581,23 @@ async function loadColl(){
   const nf=n=>Math.round(n).toLocaleString('ko-KR'),zn=z=>esc(String(z).replace(/ 학원가 밖$/,''));
   let main='',sub='',eta='';
   if(at){
-    const done=/^(CHAIN_EXIT 0|WATCHDOG_END)/.test(last)?TOT:at.before+at.f*at.C,pc=done/TOT*100;
-    main=`<div class="cs-main"><span class="pct">${pc.toFixed(1)}%</span><span class="of">학원 <b>${nf(done)}</b> / ${nf(TOT)}곳 · 지역 ${at.i} / ${Z.length}</span></div><div class="bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc.toFixed(1)}"><i style="width:${pc.toFixed(1)}%"></i></div>`;
+    const done=fin?TOT:at.before+at.f*at.C,pc=done/TOT*100;
+    main=`<div class="cs-main"><span class="pct">${pc.toFixed(1)}%</span><span class="of">학원 <b>${nf(done)}</b> / ${nf(TOT)}곳 · 지역 ${fin?Z.length:at.i} / ${Z.length}</span></div><div class="bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc.toFixed(1)}"><i style="width:${pc.toFixed(1)}%"></i></div>`;
     let m,what='준비';const p=String(hb.progress||'');
     if(m=p.match(/^s1 (\d+) \/ (\d+)/))what=`이름 검색 ${nf(+m[1])} / ${nf(+m[2])}곳`;
     else if(m=p.match(/^s2 (\d+) \/ (\d+)/))what=`전화번호 검색 ${nf(+m[1])} / ${nf(+m[2])}곳`;
     else if(/^phone stage/.test(p))what='전화번호 검색 준비';else if(/^done /.test(p))what='마무리 중';
     const zp=Math.round(at.f*100);
-    sub=`<div class="cs-sub"><span class="lab">지금</span><span><b>${zn(hb.zone)}</b> (학원가 밖) ${what}</span><b>${zp}%</b><div class="bar"><i style="width:${zp}%"></i></div></div>`;
+    if(!fin)sub=`<div class="cs-sub"><span class="lab">지금</span><span><b>${zn(hb.zone)}</b> (학원가 밖) ${what}</span><b>${zp}%</b><div class="bar"><i style="width:${zp}%"></i></div></div>`;
     // 끝나는 때 예상: 최근 48시간 기록의 진행 속도
     const H=(d.hist||[]).filter(x=>x.e>=hb.updated_epoch-48*3600),h0=H[0];
     if(h0&&hb.updated_epoch-h0.e>=3*3600){const a0=zDone(Z,h0.z,h0.p);if(a0){const d0=a0.before+a0.f*a0.C,rate=(done-d0)/((hb.updated_epoch-h0.e)/86400);
       if(rate>0&&done<TOT){const end=new Date((hb.updated_epoch+(TOT-done)/rate*86400)*1e3);eta=` · 최근 하루 약 ${nf(Math.round(rate/100)*100)}곳 → 끝나는 때 약 ${end.getMonth()+1}/${end.getDate()}`}}}
-    const nx=Z.slice(at.i+1,at.i+3).map(z=>zn(z[0]));if(nx.length)eta=` · 다음 지역 ${nx.join(' → ')}`+eta;
+    const nx=Z.slice(at.i+1,at.i+3).map(z=>zn(z[0]));if(!fin&&nx.length)eta=` · 다음 지역 ${nx.join(' → ')}`+eta;
   }else main=`<div class="cs-main"><span class="of">${esc(hb.zone||'')} · ${esc(hb.progress||'')}</span></div>`;
   const ut=new Date(hb.updated_epoch*1e3),hm=`${String(ut.getHours()).padStart(2,'0')}:${String(ut.getMinutes()).padStart(2,'0')}`,ag=age<1?'방금':age<90?Math.round(age)+'분 전':Math.round(age/60)+'시간 전';
   box.className='cstrip'+(cls?' '+cls:'');
-  box.innerHTML=`<div class="cs-h"><span class="nm">${esc(plan.name||'수집기')}</span>${st}</div>${main}${sub}<div class="cs-ft">마지막 확인 ${hm} (${ag})${eta}</div>`;
+  box.innerHTML=`<div class="cs-h"><span class="nm">${esc(plan.name||'수집기')}</span>${st}</div>${main}${sub}<div class="cs-ft">${fin?`${ut.getMonth()+1}/${ut.getDate()} ${hm}에 끝남`:`마지막 확인 ${hm} (${ag})${eta}`}</div>`;
   box.hidden=false;
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('coll').hidden)loadColl()});
