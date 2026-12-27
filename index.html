@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ui.css?v=220">
 <link rel="stylesheet" href="map.css?v=241">
-<script src="ui.js?v=241"></script>
+<script src="ui.js?v=242"></script>
 </head>
 <body>
 <script>UI.splash()</script>
@@ -135,20 +135,18 @@ function growBase(el){el.style.marginBottom=el.style.maxHeight='';el._want=0;el.
 function growSet(el,want){if(want!=null)el._want=want;if(el.classList.contains('fold'))return;const css=()=>{el.style.marginBottom=el._h-el.offsetHeight+'px'};css();
  const room=document.getElementById('map').getBoundingClientRect().bottom-8-el.getBoundingClientRect().top;el.style.maxHeight=`min(max(min(540px,70vh),${el._want||0}px),${Math.max(180,Math.floor(room))}px)`;css()}
 function growPop(el){growBase(el);new ResizeObserver(()=>{if(pop&&pop.a===el&&el.offsetHeight!==el._h)growSet(el)}).observe(el)}
-// 접기·펼치기: 제자리 창은 아래 끝(학원 위)을 고정해 위로 접힘/펼침.
-// 끌어서 옮겨 둔 창은 위 끝(제목줄)을 고정해 아래로 펼치고, 지도 밖으로 나가면 화면 안으로 당김
+// 접기·펼치기: 제목줄은 있던 자리에 두고 내용만 위로 접힘, 펼치면 그 자리에서 아래로. 펼친 창이 지도 아래로 넘치면 그만큼만 위로 당김
 function popXY(el){const [x,y]=(el.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0);return [x,y]}
-function foldPop(el,on){on=on??!el.classList.contains('fold');const [tx,ty]=popXY(el),moved=tx||ty,top0=el.getBoundingClientRect().top;
- el.classList.toggle('fold',on);growBase(el);const b=el.querySelector('.fd');b.innerHTML=UI.ic(on?'down':'up');b.title=b.ariaLabel=on?'펼치기':'위로 접기';el.scrollTop=0;if(!(pop&&pop.a===el))return;pop.setMap(null);pop.setMap(map);popTop();
- if(!moved){if(!on)requestAnimationFrame(()=>fitPop(pop.getPosition(),el));return}
- requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),box=document.getElementById('map').getBoundingClientRect();let dy=top0-r.top;
-  const over=r.bottom+dy-(box.bottom-8);if(over>0)dy-=over;if(r.top+dy<box.top+8)dy=box.top+8-r.top;el.style.translate=`${tx}px ${ty+dy}px`})}
+function foldPop(el,on){on=on??!el.classList.contains('fold');el.classList.toggle('fold',on);const b=el.querySelector('.fd');b.innerHTML=UI.ic(on?'down':'up');b.title=b.ariaLabel=on?'펼치기':'위로 접기';el.scrollTop=0;
+ el.style.maxHeight='';el.style.marginBottom=el._h-el.offsetHeight+'px';if(on)return;
+ const r=el.getBoundingClientRect(),box=document.getElementById('map').getBoundingClientRect(),T=box.top+(mob()?68:8),dy=Math.max(Math.min(0,box.bottom-8-r.bottom),T-r.top);
+ if(r.bottom>box.bottom-8||r.top<T){const [tx,ty]=popXY(el);el.style.translate=`${tx}px ${ty+dy}px`}growSet(el,0)}
 // 정보창 끌어서 옮기기: 위쪽 머리(종류·이름)나 접힌 창을 끌면 됨. 5px 넘게 움직이면 클릭(펼치기)으로 보지 않음
 function dragPop(el){let st=null;el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.x,.fd,a,button,input,select,summary'))return;if(!el.classList.contains('fold')&&!e.target.closest('.hd,h3'))return;const [x0,y0]=popXY(el);st={x:e.clientX,y:e.clientY,x0,y0,mv:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
  el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.mv&&Math.hypot(dx,dy)<5)return;if(!st.mv){st.mv=true;el.classList.add('drag')}e.preventDefault();el.style.translate=`${st.x0+dx}px ${st.y0+dy}px`},{passive:false});
  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.mv){el._dragAt=Date.now();popAt=Date.now();el.classList.remove('drag')}st=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 // 정보창은 항상 다른 표시(학교 이름표 등) 위에: 카카오가 감싸는 칸의 층 번호를 직접 올림
-function popTop(){if(pop){pop.setZIndex(50);const w=pop.a&&pop.a.parentElement;if(w&&w.id!=='map')w.style.zIndex=50}}
+function popTop(){if(pop){pop.setZIndex(50);const w=pop.a&&pop.a.parentElement;if(w&&w.id!=='map'){w.style.zIndex=50;w.style.pointerEvents='none';pop.a.style.pointerEvents='auto'}}}
 function fitPop(ll,el){const pt=map.getProjection().containerPointFromCoords(ll);const box=document.getElementById('map');const W=box.clientWidth,H=box.clientHeight;const ph=el.offsetHeight+42,pw=el.offsetWidth/2,m=mob(),R=m?8:W<pw*2+110?8:56,T=m?68:56;
  let tx=pt.x,ty=pt.y;if(pt.x-pw<8)tx=pw+8;if(tx+pw>W-R)tx=Math.max(pw+4,W-R-pw);if(pt.y-ph<T)ty=ph+T;if(ty>H-20)ty=Math.max(Math.min(ph+8,H-4),H-20);
  if(tx!==pt.x||ty!==pt.y)map.panBy(pt.x-tx,pt.y-ty)}
