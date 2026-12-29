@@ -38,7 +38,7 @@ function render(){
   const cnt=r=>KO.map(k=>[k,r.items.filter(x=>x.k===k).length]).filter(([,n])=>n).map(([k,n])=>`${KN[k]} ${n}`).join(', ')||'변동 없음';
   const rows=pick(),byD=!SO.S.length||SO.S[0][0]==='d';
   $('zlInfo').textContent=`${rows.length.toLocaleString()}건`;
-  $('zlList').innerHTML=(rows.length?SO.bar()+`<table class="t lg-t"><thead><tr>${['d','n','k','c'].map(k=>SO.th(k)).join('')}</tr></thead><tbody>${rows.map(([r,x],i)=>{
+  $('zlList').innerHTML=(rows.length?SO.bar()+`<table class="t lg-t"><thead><tr>${['d','n','k','c'].map(k=>SO.th(k,'h-'+k)).join('')}</tr></thead><tbody>${rows.map(([r,x],i)=>{
     return `<tr class="${byD&&i&&rows[i-1][0]!==r?'r0':''}"><td class="wh nw">${md(r.d)} 점검${r.from?`<small><span class="m2"> · </span>${md(r.from)} 대비</small>`:''}</td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,txt(x).map(t=>t.split('\n')))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">조건에 맞는 변동이 없습니다.</p>')
     +(RR.length?`<div class="cf"><details class="why" style="margin:0"><summary>${UI.ic('info',14)}회차별 요약 ${RR.length}회</summary><p>${RR.map(r=>`${md(r.d)}: ${cnt(r)}`).join('<br>')}</p></details></div>`:'');SO.bind($('zlList'));
 }

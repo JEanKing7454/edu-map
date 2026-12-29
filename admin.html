@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ui.css?v=220">
-<link rel="stylesheet" href="admin.css?v=250">
-<script src="ui.js?v=250"></script>
+<link rel="stylesheet" href="admin.css?v=251">
+<script src="ui.js?v=251"></script>
 </head>
 <body class="out">
 <script>UI.splash('관리자')</script>
@@ -194,7 +194,7 @@ const DIR=d=>d<0?'내림차순':'오름차순';
 function mkSort(key,cols,def,sel,go){const T={S:[]},col=k=>cols.find(c=>c[0]===k),at=k=>T.S.findIndex(v=>v[0]===k);
   try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(v.every(([k,d],i)=>col(k)&&(d===1||d===-1)&&v.findIndex(x=>x[0]===k)===i))T.S=v}catch(_){}
   const [A,B]=sel.map($),op=cols.flatMap(([k,t,d])=>[d,-d].map(x=>`<option value="${k},${x}">${t} ${DIR(x)}</option>`)).join('');
-  A.innerHTML=`<option value="">정렬: 기본(${def})</option>${op}`;B.innerHTML=`<option value="">2순위 정렬 없음</option>${op}`;
+  A.innerHTML=`<option value="">정렬: 기본 순서</option>${op}`;B.innerHTML=`<option value="">2순위 정렬 없음</option>${op}`;
   A.setAttribute('aria-label','1순위 정렬');B.setAttribute('aria-label','2순위 정렬');
   const sync=()=>{A.value=(T.S[0]||'').toString();B.value=(T.S[1]||'').toString();B.disabled=!T.S.length};
   T.set=v=>{T.S=v;try{localStorage.setItem(key,JSON.stringify(v))}catch(_){}sync();go()};
@@ -219,7 +219,7 @@ async function scLoad(){const g=$('scReg').value;$('scBody').innerHTML='<p class
   try{if(!SCC[g])SCC[g]=await rpc('admin_staff',{p_reg:g})||{}}catch(e){$('scBody').innerHTML=FAIL('scRe');$('scRe').onclick=scLoad;return}
   if($('scReg').value!==g)return;
   const ms=[...new Set(Object.values(SCC[g]).flatMap(e=>(e.c||[]).map(x=>x[0])))].sort().reverse();
-  $('scYm').innerHTML=ms.length?ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}">${y}년 ${+mm}월${m==='2026-12'?' (12/4 첫 수집 대비)':' (전월 대비)'}</option>`}).join(''):'<option value="">기록 없음</option>';scRender()}
+  $('scYm').innerHTML=ms.length?ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}">${y}년 ${+mm}월${m==='2026-12'?' (12/4 대비)':' (전월 대비)'}</option>`}).join(''):'<option value="">기록 없음</option>';scRender()}
 function scRender(){const g=$('scReg').value,ym=$('scYm').value,q=$('scQ').value.trim(),D=SCC[g]||{};const box=$('scBody');
   if(!ym){box.innerHTML='<p class="empty">이 지역은 아직 변동 기록이 없습니다.</p>';return}
   let tot=0,pin=0,pout=0;const rows=[];
@@ -238,6 +238,8 @@ function scRender(){const g=$('scReg').value,ym=$('scYm').value,q=$('scQ').value
     ns.nextSibling.onclick=()=>{const id=tr.dataset.id,on=!SCOPEN.has(id);on?SCOPEN.add(id):SCOPEN.delete(id);tr.classList.toggle('op',on);const b=ns.nextSibling;b.textContent=on?'접기':'모두 보기';b.setAttribute('aria-expanded',on)}})}
 const SCCOL=[['n','학원명',1],['k','구분',1],['out','퇴사',-1],['in','입사',-1],['now','현재',-1],['pct','변동률',-1],['d','확인일자',-1]];
 let SCS;
+/* 폴드를 접거나 펴면 '모두 보기' 단추를 다시 정함 */
+let scW=innerWidth,scT;addEventListener('resize',()=>{if(innerWidth===scW)return;scW=innerWidth;clearTimeout(scT);scT=setTimeout(()=>{if(SCS&&!$('vStaff').hidden&&SCC[$('scReg').value])scRender()},200)});
 const scPct=r=>Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100);
 const SCVAL={n:r=>r.e.n,k:r=>r.e.k||'',out:r=>r.no,in:r=>r.ni,now:r=>(r.e.s||[]).length,pct:scPct,d:r=>r.x[6]||''};
 async function loadList(){
@@ -554,7 +556,7 @@ addEventListener('DOMContentLoaded',()=>boot().catch(e=>{view('vLogin');$('lerr'
 </script>
 <script src="foi.js?v=1"></script>
 <script src="cmp.js?v=4"></script>
-<script src="nat.js?v=7"></script>
-<script src="zl.js?v=7"></script>
+<script src="nat.js?v=8"></script>
+<script src="zl.js?v=8"></script>
 </body>
 </html>

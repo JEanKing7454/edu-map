@@ -50,10 +50,10 @@ main{max-width:1240px;padding:16px 28px 32px}
 @media (max-width:559px){.cmp small{display:block;line-height:17px}}
 .lg-t details .cmp tr:first-child td{border-top:1px solid var(--line2)}
 .lg-t tr.r0:not(:first-child)>td{border-top-color:#b9c5d3}
-@media (max-width:899px){.lg-t,.lg-t>tbody,.lg-t>thead{display:block}.lg-t thead tr{display:flex;align-items:center;padding:6px 16px;background:#f7f9fb}.lg-t thead th{display:none}.lg-t thead th.s{display:flex;gap:8px;align-items:center;padding:0!important}
+@media (max-width:639px){.lg-t,.lg-t>tbody,.lg-t>thead{display:block}.lg-t thead tr{display:flex;align-items:center;padding:6px 16px;background:#f7f9fb}.lg-t thead th{display:none}.lg-t thead th.s{display:flex;gap:8px;align-items:center;padding:0!important}
 .lg-t>tbody>tr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;padding:9px 16px;border-top:1px solid var(--line2)}.lg-t>tbody>tr.on{background:var(--blue-bg)}.lg-t>tbody>tr>td{padding:0!important;border:0;background:none!important}.lg-t .n{min-width:0;order:1;flex:0 1 auto;max-width:calc(100% - 110px)}.lg-t .s{order:0}.lg-t .kd{order:2}.lg-t .wh{order:3;width:100%;font-size:12px;color:var(--ink3)}.lg-t .wh.r2{display:none}.lg-t .cp{order:4;width:100%;margin-top:6px}}
-@media (max-width:899px){.lg-t thead:not(:has(.s)){display:none}}
-@media (min-width:900px){.lg-t thead th.s span,.lg-t .wh .m2{display:none}.lg-t .wh small{display:block}}
+@media (max-width:639px){.lg-t thead:not(:has(.s)){display:none}}
+@media (min-width:640px){.lg-t thead th.s span,.lg-t .wh .m2{display:none}.lg-t .wh small{display:block}}
 
 /* 강사 변동 */
 .k4{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 16px;padding:0 16px 12px}.k4 small{display:block}.k4 b{font-size:15px;line-height:22px;white-space:nowrap}.k4 b small{display:inline}
@@ -61,7 +61,7 @@ main{max-width:1240px;padding:16px 28px 32px}
 #wBody td:first-child{overflow-wrap:anywhere;min-width:84px}
 .nm td{background:#fafbfd;font-size:13px;color:var(--ink2);border-top:0}.t .tri{position:absolute;left:14px;top:calc(50% - 7px);color:var(--ink3)}.t tr.op .tri .ic{transform:rotate(90deg)}
 
-/* 표: 숫자 아래 이름. 좁으면(900px 미만) 학원마다 묶음 + 정렬은 고르는 칸으로 */
+/* 표: 숫자 아래 이름. 좁으면(640px 미만) 학원마다 묶음 + 정렬은 고르는 칸으로 */
 .sc-t{table-layout:fixed}.sc-t td{vertical-align:top;overflow-wrap:anywhere}.sc-t tr.go{cursor:auto}.sc-t tr.go:hover td{background:none}.sc-t i{display:none;font-style:normal;font-weight:450;font-size:12px;color:var(--ink3);margin-right:4px}
 .sc-t .c-n{width:17%}.sc-t td.c-n{font-weight:600}.sc-t .c-k{width:82px}.sc-t .c-out,.sc-t .c-in{width:19%}.sc-t .c-pct{width:92px}.sc-t .c-d{width:112px}
 .sc-t td.c-out b{color:var(--red)}.sc-t td.c-in b{color:var(--green)}.sc-t td.c-pct.big{color:var(--red);font-weight:650}
@@ -69,10 +69,18 @@ main{max-width:1240px;padding:16px 28px 32px}
 .t th .so{all:unset;display:inline-flex;align-items:center;gap:2px;cursor:pointer;border-radius:4px}.t th .so:hover,.t th .so.on{color:var(--blue)}.t th .so.on{font-weight:650}.t th .so:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #scBody .scb,#natList .scb,#zlList .scb{display:flex;gap:10px;align-items:center;padding:0 16px 10px;font-size:12px;color:var(--ink2)}.scb b{color:var(--blue)}.scb .txt{font-size:12px}
 .so em{font-style:normal;font-size:12px;line-height:16px;min-width:16px;text-align:center;border-radius:8px;background:var(--blue);color:#fff}.so svg{fill:#b9c5d3;margin-left:2px}.so svg .a{fill:var(--blue)}
-@media (min-width:900px){.fl .scs{display:none}}@media (max-width:899px){.fl .scs{flex:1 1 40%}#scBody .scb,#natList .scb,#zlList .scb{display:none}}@media (max-width:639px){.fl #natD.in,.fl #zlD.in{flex-basis:100%}}@media (min-width:900px) and (pointer:coarse){.t th .so{min-height:44px}}
-@media (max-width:899px){.sc-t,.sc-t tbody{display:block}.sc-t thead{display:none}.sc-t i{display:inline}.sc-t tr.go{display:flex;flex-wrap:wrap;gap:3px 10px;padding:11px 16px;border-top:1px solid var(--line2)}.sc-t tr.go td{display:block;width:auto;height:auto;padding:0!important;border:0}
+@media (min-width:640px){.fl .scs{display:none}}@media (max-width:639px){.fl .scs{flex:1 1 40%}#scBody .scb,#natList .scb,#zlList .scb{display:none}}@media (max-width:639px){.fl #natD.in,.fl #zlD.in{flex-basis:100%}}@media (min-width:640px) and (pointer:coarse){.t th .so{min-height:44px}}
+@media (max-width:639px){.sc-t,.sc-t tbody{display:block}.sc-t thead{display:none}.sc-t i{display:inline}.sc-t tr.go{display:flex;flex-wrap:wrap;gap:3px 10px;padding:11px 16px;border-top:1px solid var(--line2)}.sc-t tr.go td{display:block;width:auto;height:auto;padding:0!important;border:0}
 .sc-t td.c-n{flex:0 1 auto;max-width:calc(100% - 60px);font-size:14px}.sc-t td.c-k{color:var(--ink3);font-size:12px}.sc-t td.c-pct{order:1}.sc-t td.c-d{order:2}.sc-t tr.go td.c-out,.sc-t tr.go td.c-in,.sc-t tr.go td.c-now{order:3;width:100%}.sc-t .ns{margin-top:0}}
 @media (max-width:559px){.sc-t tr.go:before{content:'';order:1;width:100%}.sc-t td.c-pct,.sc-t td.c-d{order:2}}
+/* 폴드 세로·작은 태블릿(640~899px): 표를 그대로 두고 칸 폭과 여백만 줄임. 정렬 순위 번호는 제목 아래 줄로 */
+@media (min-width:640px) and (max-width:899px){#scBody .t th,#scBody .t td,#natList .lg-t>thead th,#natList .lg-t>tbody>tr>td,#zlList .lg-t>thead th,#zlList .lg-t>tbody>tr>td{padding-left:4px;padding-right:4px}#scBody .t tr>:first-child,#natList .lg-t>*>tr>:first-child,#zlList .lg-t>*>tr>:first-child{padding-left:14px}#scBody .t tr>:last-child,#natList .lg-t>*>tr>:last-child,#zlList .lg-t>*>tr>:last-child{padding-right:12px}
+.t th .so{flex-wrap:wrap;align-content:center;row-gap:0}.t th:has(.so){white-space:normal}
+.sc-t .c-n{width:18%}.sc-t .c-k{width:48px}.sc-t .c-out{width:17%}.sc-t .c-in{width:16%}.sc-t .c-pct{width:56px}.sc-t .c-d{width:74px}.sc-t tr:not(.op) .c-now .ns{-webkit-line-clamp:5}
+.lg-t{table-layout:fixed}.lg-t th.s{width:38px}.lg-t .h-d{width:48px}#zlList .lg-t .h-d{width:92px}.lg-t .h-r{width:58px}.lg-t .h-n{width:19%}.lg-t .h-k{width:70px}.lg-t .kd .tag{white-space:normal;height:auto}.lg-t .n{min-width:0}.lg-t .cp{width:auto}.lg-t .cmp small{display:block;line-height:17px}.lg-t .wh.r2{white-space:normal}
+#scReg.in{flex:0 1 130px}#scYm.in{flex:0 1 190px}#scQ.in{flex:1 1 150px}}
+@media (max-width:639px){#scReg.in{flex:1 1 90px}#scYm.in{flex:1 1 170px}}
+@media (max-width:899px){.lg-t .cmp .nw{white-space:normal}}/* 긴 법인 이름이 옆 칸을 덮지 않게 */
 
 /* 링크 수정 */
 .f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line2);align-items:start}.f>b{line-height:var(--h);font-weight:600;white-space:nowrap}.f .line{flex-wrap:wrap}
@@ -100,6 +108,6 @@ input.ck:indeterminate,input.sw:indeterminate{background-color:#9db7de;border-co
 
 #natPrint{display:none}
 /* 손가락: 표 안 숫자·링크·펼치기도 44px */
-@media (pointer:coarse){.t td:has(>.num){padding-top:0;padding-bottom:0}.num{display:inline-block;min-width:36px;line-height:44px}.lg-t .n a{display:inline-block;padding:12px 10px;margin:-12px -6px -12px 0}.lg-t details summary{padding:12px 0;font-size:13px}.lg-t .s,.lg-t .n{position:relative;z-index:1;overflow:visible}.lg-t .s{padding-right:4px!important}@media (max-width:899px){.lg-t>tbody>tr{padding:14px 16px}.lg-t thead tr{min-height:44px}}.pm label,.pick .hit{min-height:48px}}
+@media (pointer:coarse){.t td:has(>.num){padding-top:0;padding-bottom:0}.num{display:inline-block;min-width:36px;line-height:44px}.lg-t .n a{display:inline-block;padding:12px 10px;margin:-12px -6px -12px 0}.lg-t details summary{padding:12px 0;font-size:13px}.lg-t .s,.lg-t .n{position:relative;z-index:1;overflow:visible}.lg-t .s{padding-right:4px!important}@media (max-width:639px){.lg-t>tbody>tr{padding:14px 16px}.lg-t thead tr{min-height:44px}}.pm label,.pick .hit{min-height:48px}}
 @media print{body{padding:0}body>*:not(#natPrint){display:none!important}#natPrint{display:block;font:10pt/1.4 var(--font);color:#000}#natPrint h1{font-size:14pt;margin:0}#natPrint p{margin:2px 0 8px;color:#555;font-size:9pt}
 #natPrint table{border-collapse:collapse;width:100%}#natPrint th,#natPrint td{border:1px solid #999;padding:3px 5px;vertical-align:top;font-size:9pt;text-align:left}#natPrint th{background:#eee}#natPrint tr{break-inside:avoid}@page{size:A4 landscape;margin:10mm}}

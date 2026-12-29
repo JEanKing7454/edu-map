@@ -82,7 +82,7 @@ function ba(x){
   if(x.k==='gone')return [['공개 목록에 있음'],['목록에서 빠짐 (폐원·휴원 가능)']];
   if(x.k==='tel')return [['-'],['전화번호 바뀜']];return [[''],['']]}
 function render(){
-  $('natList').innerHTML=st.rows.length?SO.bar()+`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th>${['d','r','n','k','c'].map(k=>SO.th(k)).join('')}</tr></thead><tbody>${st.rows.map((x,i)=>{
+  $('natList').innerHTML=st.rows.length?SO.bar()+`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th>${['d','r','n','k','c'].map(k=>SO.th(k,'h-'+k)).join('')}</tr></thead><tbody>${st.rows.map((x,i)=>{
     return `<tr class="${SEL.has(key(x))?'on':''}"><td class="s"><input type="checkbox" class="ck" data-i="${i}" aria-label="${esc(x.n)} 선택" ${SEL.has(key(x))?'checked':''}></td><td class="wh nw">${md(x.d)}<span class="m2"> · ${esc(x.sd)} ${esc(x.reg)}</span></td><td class="wh r2 nw">${esc(x.sd)}<br><small>${esc(x.reg)}</small></td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,ba(x))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">해당하는 변동이 없습니다.</p>';
   SO.bind($('natList'));$('natMoreW').hidden=st.rows.length>=st.total;
   $('natList').querySelectorAll('tbody input').forEach(c=>c.onchange=()=>{const x=st.rows[+c.dataset.i];c.checked?SEL.add(key(x)):SEL.delete(key(x));c.closest('tr').classList.toggle('on',c.checked);selInfo()});
