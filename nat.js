@@ -2,6 +2,8 @@
 // 강사 이름이 들어 있어 관리자 RPC(admin_natlog*)로만 읽음.
 // 전국·은행사거리 명단이 함께 쓰는 표 칸
 const LG={
+  // 바뀐 개수(전후 비교 칸 정렬): 교습비는 바뀐 과정 수, 강사는 빠짐+들어옴 인원, 나머지는 1. 서버 admin_natlog_s 의 계산과 같아야 함
+  cnt:x=>{if(x.k==='staff')return (x.o||[]).length+(x.w||[]).length;if(x.k!=='fee')return 1;const O=new Map((x.o||[]).map(r=>[r[0],JSON.stringify(r)])),W=new Map((x.w||[]).map(r=>[r[0],JSON.stringify(r)]));return [...new Set([...O.keys(),...W.keys()])].filter(k=>O.get(k)!==W.get(k)).length},
   tag:(k,KN)=>`<span class="tag ${({staff:'b',fee:'a',gone:'r',new:'g',new_nogeo:'g',back:'g'})[k]||''}">${KN[k]||esc(k)}</span>`,
   name:x=>`<td class="n">${esc(x.n)}${x.k==='gone'?'':`<a href="./#rq=${encodeURIComponent(x.n||'')}">지도</a>`}</td>`,
   // 전후 비교표. 교습비는 과정마다 한 줄(바뀐 과정만, 많으면 접음), 강사는 빠짐·들어옴, 나머지는 전·후. ba=[전 줄들, 후 줄들]
@@ -21,7 +23,7 @@ const SDO=['서울','부산','대구','인천','광주','대전','울산','세�
 const st={q:'',k:null,d:null,sd:null,of:null,rg:null,zn:null,off:0,rows:[],total:0,ds:[]}; // sd 시·도 이름, of 교육지원청(예 sb:북부), rg 시·군·구('?'=미확인), zn 학원가 이름
 const sec=document.getElementById('vNat');sec.innerHTML=`<div class="pg seg" role="group" aria-label="범위"><button data-go="aca" aria-pressed="true">전국</button><button data-go="aca/zone" aria-pressed="false">은행사거리</button></div><div class="card">
 <div class="fl reg3"><select class="in" id="natS" aria-label="시·도"></select><select class="in" id="natO" aria-label="교육지원청"></select><select class="in" id="natR" aria-label="시·군·구"></select><select class="in" id="natZ" aria-label="학원가"></select></div>
-<div class="fl"><input class="in" type="search" id="natQ" placeholder="학원, 강사 이름 찾기" aria-label="학원, 강사 이름 찾기" autocomplete="off"><select class="in" id="natD" aria-label="회차"></select></div>
+<div class="fl"><input class="in" type="search" id="natQ" placeholder="학원, 강사 이름 찾기" aria-label="학원, 강사 이름 찾기" autocomplete="off"><select class="in" id="natD" aria-label="회차"></select><select class="in scs" id="natS1"></select><select class="in scs" id="natS2"></select></div>
 <div class="fl"><div class="chips" id="natK" role="group" aria-label="종류"></div></div>
 <div class="fl"><small id="natInfo"></small><div class="g"><small id="natSel"></small><button class="btn" id="natClr" hidden>선택 해제</button><button class="btn" id="natPr" hidden>선택 인쇄</button><button class="btn" id="natXs" hidden>선택 엑셀</button><button class="btn" id="natXa">${UI.ic('save')}전체 엑셀</button></div></div>
 <div id="natList"></div><div class="cf" id="natMoreW" hidden><button class="btn wide" id="natMore">더 보기</button></div></div>`;
@@ -37,7 +39,9 @@ const CODE=Object.fromEntries(Object.entries(SHORT).map(([c,n])=>[n,c]));
 const EH='중계동 은행사거리 학원가',zs=z=>z.replace(/ 학원가/,'');
 const offs=()=>Object.entries((st.sd&&BY[CODE[st.sd]])||{});
 const regsOf=()=>st.rg?[st.rg]:st.of?(offs().find(o=>o[0]===st.of)||[,[]])[1]:null;
-const args=off=>({p_q:st.q||null,p_kind:st.k,p_d:st.d,p_sido:st.sd,p_regs:regsOf(),p_off:off,p_zone:st.zn});
+const args=off=>({p_q:st.q||null,p_kind:st.k,p_d:st.d,p_sido:st.sd,p_regs:regsOf(),p_off:off,p_zone:st.zn,p_sort:SO.S.map(([k,d])=>k+(d<0?'-':'+')).join(',')||null});
+// 정렬은 서버가 전체 결과에 적용(화면에는 100건씩). r 지역(시·도, 시·군·구), c 바뀐 개수
+const SO=mkSort('natSort',[['d','회차',-1],['r','지역',1],['n','학원',1],['k','종류',1],['c','전후 비교',-1]],'최근 회차, 지역 순',['natS1','natS2'],()=>go());
 function menus(){
   const C=st.cnt,n=c=>C?` (${(c||0).toLocaleString()})`:'',rc=(sd,rs)=>C?C.rc.reduce((a,[s,r,c])=>a+((!sd||s===sd)&&(!rs||rs.includes(r))?c:0),0):0,sum=o=>Object.values(o||{}).reduce((a,c)=>a+c,0);
   const op=(v,t,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(t)}</option>`,rp=(v,t,c,on)=>op(v,t+(on?'':n(c)),on),O=offs(),nm=(a,b)=>a.localeCompare(b,'ko');
@@ -58,7 +62,7 @@ let seq=0;
 async function go(more){
   if(!more){st.off=0;st.rows=[]}
   const my=++seq;$('natInfo').textContent='불러오는 중';
-  let r;try{r=await rpc('admin_natlog_r',args(st.off))}catch(e){$('natInfo').textContent='';$('natList').innerHTML=FAIL('natRe');$('natRe').onclick=()=>go(more);return}
+  let r;try{r=await rpc('admin_natlog_s',args(st.off))}catch(e){$('natInfo').textContent='';$('natList').innerHTML=FAIL('natRe');$('natRe').onclick=()=>go(more);return}
   if(my!==seq)return;
   st.cnt=r;menus();st.total=r.total;st.rows=st.rows.concat(r.rows);st.off=st.rows.length;
   $('natInfo').textContent=st.total?`${st.total.toLocaleString()}건${st.total>st.rows.length?` 중 ${st.rows.length.toLocaleString()}건 표시`:''}`:'';
@@ -78,9 +82,9 @@ function ba(x){
   if(x.k==='gone')return [['공개 목록에 있음'],['목록에서 빠짐 (폐원·휴원 가능)']];
   if(x.k==='tel')return [['-'],['전화번호 바뀜']];return [[''],['']]}
 function render(){
-  $('natList').innerHTML=st.rows.length?`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th><th>회차</th><th>지역</th><th>학원</th><th>종류</th><th>전후 비교</th></tr></thead><tbody>${st.rows.map((x,i)=>{
+  $('natList').innerHTML=st.rows.length?SO.bar()+`<table class="t lg-t"><thead><tr><th class="s"><input type="checkbox" class="ck" id="natAll" aria-label="보이는 줄 모두 선택"><span>보이는 줄 모두 선택</span></th>${['d','r','n','k','c'].map(k=>SO.th(k)).join('')}</tr></thead><tbody>${st.rows.map((x,i)=>{
     return `<tr class="${SEL.has(key(x))?'on':''}"><td class="s"><input type="checkbox" class="ck" data-i="${i}" aria-label="${esc(x.n)} 선택" ${SEL.has(key(x))?'checked':''}></td><td class="wh nw">${md(x.d)}<span class="m2"> · ${esc(x.sd)} ${esc(x.reg)}</span></td><td class="wh r2 nw">${esc(x.sd)}<br><small>${esc(x.reg)}</small></td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,ba(x))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">해당하는 변동이 없습니다.</p>';
-  $('natMoreW').hidden=st.rows.length>=st.total;
+  SO.bind($('natList'));$('natMoreW').hidden=st.rows.length>=st.total;
   $('natList').querySelectorAll('tbody input').forEach(c=>c.onchange=()=>{const x=st.rows[+c.dataset.i];c.checked?SEL.add(key(x)):SEL.delete(key(x));c.closest('tr').classList.toggle('on',c.checked);selInfo()});
   const all=$('natAll');if(all)all.onchange=()=>{st.rows.forEach(x=>all.checked?SEL.add(key(x)):SEL.delete(key(x)));render()};selInfo();
 }
@@ -90,7 +94,7 @@ function selInfo(){st.rows.forEach(x=>{if(SEL.has(key(x)))PICK.set(key(x),x)});f
 const picked=()=>[...PICK.values()].sort((a,b)=>b.d.localeCompare(a.d)||a.sd.localeCompare(b.sd)||(a.reg||'').localeCompare(b.reg||'')||(a.n||'').localeCompare(b.n||''));
 const where=()=>st.zn||st.rg==='?'?st.sd+' 주소 미확인':st.rg?st.sd+' '+sh(st.rg):st.of?st.sd+' '+oname(st.of):st.sd||'';
 async function allRows(){const out=[];let off=0;$('natInfo').textContent='전체를 모으는 중…';
-  for(;;){const r=await rpc('admin_natlog_r',args(off));out.push(...r.rows);off+=r.rows.length;if(!r.rows.length||off>=r.total||off>=20000)break}
+  for(;;){const r=await rpc('admin_natlog_s',args(off));out.push(...r.rows);off+=r.rows.length;if(!r.rows.length||off>=r.total||off>=20000)break}
   $('natInfo').textContent=`${st.total.toLocaleString()}건`;return out}
 function doPrint(L){
   let pv=document.getElementById('natPrint');if(!pv){pv=document.createElement('div');pv.id='natPrint';document.body.appendChild(pv)}

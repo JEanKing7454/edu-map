@@ -5,11 +5,14 @@ const KN={staff:'강사 명단',fee:'교습비',rename:'이름 변경',new:'신�
 const KO=['staff','fee','rename','new','gone','move','tel','back'];
 const st={d:'',k:'',q:'',data:null};
 const sec=document.getElementById('vZl');sec.innerHTML=`<div class="pg seg" role="group" aria-label="범위"><button data-go="aca" aria-pressed="false">전국</button><button data-go="aca/zone" aria-pressed="true">은행사거리</button></div><div class="card">
-<div class="fl"><input class="in" type="search" id="zlQ" placeholder="학원, 강사 이름 찾기" aria-label="학원, 강사 이름 찾기" autocomplete="off"><select class="in" id="zlD" aria-label="회차"></select></div>
+<div class="fl"><input class="in" type="search" id="zlQ" placeholder="학원, 강사 이름 찾기" aria-label="학원, 강사 이름 찾기" autocomplete="off"><select class="in" id="zlD" aria-label="회차"></select><select class="in scs" id="zlS1"></select><select class="in scs" id="zlS2"></select></div>
 <div class="fl"><div class="chips" id="zlK" role="group" aria-label="종류"></div></div>
 <div class="fl"><small id="zlInfo"></small><div class="g"><button class="btn" id="zlX">${UI.ic('save')}엑셀</button></div></div>
 <div id="zlList"><p class="empty">불러오는 중</p></div></div>`;
 const man=v=>v==null?'-':(v/10000).toFixed(1)+'만원';
+const SO=mkSort('zlSort',[['d','점검일',-1],['n','학원',1],['k','종류',1],['c','전후 비교',-1]],'최근 점검 순',['zlS1','zlS2'],()=>render());
+const VAL={d:v=>v[0].d,n:v=>v[1].n||'',k:v=>KN[v[1].k]||v[1].k,c:v=>LG.cnt(v[1])};
+const pick=()=>{const q=st.q.toLowerCase(),L=[];((st.data&&st.data.rounds)||[]).filter(r=>!st.d||r.d===st.d).forEach(r=>r.items.forEach(x=>{if((!st.k||x.k===st.k)&&hit(x,q))L.push([r,x])}));return SO.S.length?L.sort(SO.cmp(VAL,()=>0)):L}; // 순위가 같으면 원래 순서(최근 점검 먼저)
 async function load(){
   if(st.data)return;
   const {data,error}=await sb.rpc('admin_zonelog');
@@ -33,16 +36,16 @@ function render(){
   $('zlK').innerHTML=['',...KO.filter(k=>RR.some(r=>r.items.some(x=>x.k===k)))].map(k=>`<button data-k="${k}" class="chip" aria-pressed="${st.k===k}">${k?KN[k]:'전체'} <small>${c(k)}</small></button>`).join('');
   $('zlK').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.k=b.dataset.k;render()});
   const cnt=r=>KO.map(k=>[k,r.items.filter(x=>x.k===k).length]).filter(([,n])=>n).map(([k,n])=>`${KN[k]} ${n}`).join(', ')||'변동 없음';
-  const rows=[];RR.forEach(r=>{r.items.filter(x=>(!st.k||x.k===st.k)&&hit(x,q)).forEach((x,i)=>rows.push([r,x,i===0]))});
+  const rows=pick(),byD=!SO.S.length||SO.S[0][0]==='d';
   $('zlInfo').textContent=`${rows.length.toLocaleString()}건`;
-  $('zlList').innerHTML=(rows.length?`<table class="t lg-t"><thead><tr><th>점검일</th><th>학원</th><th>종류</th><th>전후 비교</th></tr></thead><tbody>${rows.map(([r,x,f])=>{
-    return `<tr class="${f?'r0':''}"><td class="wh nw">${md(r.d)} 점검${r.from?`<small><span class="m2"> · </span>${md(r.from)} 대비</small>`:''}</td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,txt(x).map(t=>t.split('\n')))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">조건에 맞는 변동이 없습니다.</p>')
-    +(RR.length?`<div class="cf"><details class="why" style="margin:0"><summary>${UI.ic('info',14)}회차별 요약 ${RR.length}회</summary><p>${RR.map(r=>`${md(r.d)}: ${cnt(r)}`).join('<br>')}</p></details></div>`:'');
+  $('zlList').innerHTML=(rows.length?SO.bar()+`<table class="t lg-t"><thead><tr>${['d','n','k','c'].map(k=>SO.th(k)).join('')}</tr></thead><tbody>${rows.map(([r,x],i)=>{
+    return `<tr class="${byD&&i&&rows[i-1][0]!==r?'r0':''}"><td class="wh nw">${md(r.d)} 점검${r.from?`<small><span class="m2"> · </span>${md(r.from)} 대비</small>`:''}</td>${LG.name(x)}<td class="kd">${LG.tag(x.k,KN)}</td><td class="cp">${LG.cmp(x,txt(x).map(t=>t.split('\n')))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">조건에 맞는 변동이 없습니다.</p>')
+    +(RR.length?`<div class="cf"><details class="why" style="margin:0"><summary>${UI.ic('info',14)}회차별 요약 ${RR.length}회</summary><p>${RR.map(r=>`${md(r.d)}: ${cnt(r)}`).join('<br>')}</p></details></div>`:'');SO.bind($('zlList'));
 }
 let XL=null;$('zlX').onclick=async()=>{try{
   if(!XL)XL=await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>no(new Error('엑셀 도구를 불러오지 못했습니다'));document.head.appendChild(sc)});
-  const q=st.q.toLowerCase(),aoa=[['점검일','비교 기준','학원','종류','전','후','나이스 번호']];
-  ((st.data&&st.data.rounds)||[]).filter(r=>!st.d||r.d===st.d).forEach(r=>r.items.filter(x=>(!st.k||x.k===st.k)&&hit(x,q)).forEach(x=>{const [a,b]=txt(x);aoa.push([r.d,r.from||'',x.n,KN[x.k]||x.k,a,b,x.id])}));
+  const aoa=[['점검일','비교 기준','학원','종류','전','후','나이스 번호']];
+  pick().forEach(([r,x])=>{const [a,b]=txt(x);aoa.push([r.d,r.from||'',x.n,KN[x.k]||x.k,a,b,x.id])});
   const ws=XL.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:11},{wch:11},{wch:28},{wch:10},{wch:60},{wch:60},{wch:24}];ws['!autofilter']={ref:'A1:G'+aoa.length};
   const wb=XL.utils.book_new();XL.utils.book_append_sheet(wb,ws,'은행사거리');XL.writeFile(wb,`은행사거리변동_${st.d||'전체'}_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.xlsx`)
 }catch(e){alert(e.message||e)}};
