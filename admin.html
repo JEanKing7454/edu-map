@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ui.css?v=220">
-<link rel="stylesheet" href="admin.css?v=240">
-<script src="ui.js?v=242"></script>
+<link rel="stylesheet" href="admin.css?v=250">
+<script src="ui.js?v=250"></script>
 </head>
 <body class="out">
 <script>UI.splash('관리자')</script>
@@ -90,9 +90,9 @@
 <section id="vZl" hidden></section>
 
 <section id="vStaff" hidden><div class="card">
-  <div class="fl"><select class="in" id="scReg" aria-label="지역"></select><select class="in" id="scYm" aria-label="달"></select><input class="in" type="search" id="scQ" placeholder="학원 이름 찾기" aria-label="학원 이름 찾기" autocomplete="off"></div>
+  <div class="fl"><select class="in" id="scReg" aria-label="지역"></select><select class="in" id="scYm" aria-label="달"></select><input class="in" type="search" id="scQ" placeholder="학원 이름 찾기" aria-label="학원 이름 찾기" autocomplete="off"><select class="in" id="scSort" aria-label="정렬"></select></div>
   <div id="scBody"></div>
-  <div class="cf"><details class="why" style="margin:0"><summary><i data-ic="info" data-s="14"></i>숫자 읽는 법</summary><p>변동이 많은 순서이고, 줄을 누르면 이름이 펼쳐집니다. 퇴사는 등록 누락일 수도 있습니다. 학원 사이 이동은 자동으로 잇지 않으며, 이름은 최근 6개월만 보관합니다.</p></details></div>
+  <div class="cf"><details class="why" style="margin:0"><summary><i data-ic="info" data-s="14"></i>숫자 읽는 법</summary><p>제목을 누르면 그 칸으로 정렬되고, 다시 누르면 순서가 거꾸로 됩니다. 현재는 지금 등록된 명단이고, 변동률은 (퇴사 + 입사) ÷ 전월 인원이며 절반 이상 바뀐 곳은 빨갛게 보입니다. 확인일자는 변동을 처음 확인한 점검 날짜입니다. 퇴사는 등록 누락일 수도 있습니다. 학원 사이 이동은 자동으로 잇지 않으며, 이름은 최근 6개월만 보관합니다.</p></details></div>
 </div></section>
 
 <section id="vCmp" hidden><div class="card" style="max-width:720px">
@@ -188,14 +188,15 @@ async function boot(){
   await loadList();
 }
 
-/* 강사 월간 변동: admin_staff(지역) 의 각 학원 c=[[월,전월,이번,입사,퇴사,크게변동]] (diff_staff.py) */
+/* 강사 월간 변동: admin_staff(지역) 의 각 학원 c=[[월,전월,이번,입사,퇴사,크게변동,확인일자]] (diff_staff.py) */
 const SCC={};let SCOPEN=new Set;
 const FAIL=id=>`<p class="empty">불러오지 못했습니다. <button class="txt" id="${id}">다시 열기</button></p>`;
 function scInit(){const sel=$('scReg');if(sel.options.length)return;
   sel.innerHTML=REG.map(r=>`<option value="${esc(r.reg)}">${esc(SHORT[r.sido]||r.sido)} ${esc(sh(r.reg))}</option>`).join('');
   let last='';try{last=localStorage.getItem('scReg')||''}catch(_){}
   sel.value=REG.some(r=>r.reg===last)?last:(REG.some(r=>r.reg==='노원구')?'노원구':REG[0].reg);
-  sel.onchange=()=>{try{localStorage.setItem('scReg',sel.value)}catch(_){}SCOPEN=new Set;scLoad()};$('scYm').onchange=scRender;$('scQ').oninput=scRender;scLoad()}
+  sel.onchange=()=>{try{localStorage.setItem('scReg',sel.value)}catch(_){}SCOPEN=new Set;scLoad()};$('scYm').onchange=scRender;$('scQ').oninput=scRender;
+  $('scSort').innerHTML=SCCOL.flatMap(([k,t,d])=>[d,-d].map(x=>`<option value="${k},${x}">${t} ${k==='d'?(x<0?'최근 순':'오래된 순'):d>0?(x>0?'가나다순':'거꾸로'):x<0?(k==='pct'?'높은 순':'많은 순'):(k==='pct'?'낮은 순':'적은 순')}</option>`)).join('');$('scSort').onchange=e=>{const [k,d]=e.target.value.split(',');scSet(k,+d)};scLoad()}
 async function scLoad(){const g=$('scReg').value;$('scBody').innerHTML='<p class="empty">불러오는 중</p>';
   try{if(!SCC[g])SCC[g]=await rpc('admin_staff',{p_reg:g})||{}}catch(e){$('scBody').innerHTML=FAIL('scRe');$('scRe').onclick=scLoad;return}
   if($('scReg').value!==g)return;
@@ -206,12 +207,26 @@ function scRender(){const g=$('scReg').value,ym=$('scYm').value,q=$('scQ').value
   let tot=0,pin=0,pout=0;const rows=[];
   for(const [id,e] of Object.entries(D)){tot+=(e.s||[]).length;const x=(e.c||[]).find(v=>v[0]===ym);if(!x)continue;
     const ni=Array.isArray(x[3])?x[3].length:x[3],no=Array.isArray(x[4])?x[4].length:x[4];pin+=ni;pout+=no;rows.push({id,e,x,ni,no})}
-  rows.sort((a,b)=>b.x[5]-a.x[5]||(b.ni+b.no)-(a.ni+a.no)||a.e.n.localeCompare(b.e.n));
-  const prev=tot-pin+pout,F=q?rows.filter(r=>r.e.n.includes(q)):rows,L=F.slice(0,300);
+  const prev=tot-pin+pout,F=q?rows.filter(r=>r.e.n.includes(q)):rows;scSort(F);const L=F.slice(0,300);
   const nm=l=>l.map(([k,n])=>esc(n)+(k==='강사'?'':` <small>(${esc(k)})</small>`)).join(', ');
-  box.innerHTML=`<div class="k4"><div><small>강사 합계</small><b>${prev.toLocaleString()} → ${tot.toLocaleString()}</b></div><div><small>입사</small><b class="in-c">${pin.toLocaleString()}명</b></div><div><small>퇴사</small><b class="out-c">${pout.toLocaleString()}명</b></div><div><small>변동 있는 학원</small><b>${rows.length.toLocaleString()}곳</b></div></div>`+
-  (L.length?`<table class="t"><thead><tr><th>학원</th><th class="hs">구분</th><th class="r">전월 → 이번</th><th class="r">입사</th><th class="r">퇴사</th><th class="r hs">변동률</th></tr></thead><tbody>${L.map(r=>{const op=SCOPEN.has(r.id);return `<tr class="go${op?' op':''}" data-id="${esc(r.id)}" tabindex="0" aria-expanded="${op}"><td><span class="tri">${UI.ic('next',14)}</span>${esc(r.e.n)}</td><td class="hs">${esc(r.e.k||'')}</td><td class="r">${r.x[1]} → ${r.x[2]}</td><td class="r in-c">${r.ni}</td><td class="r out-c">${r.no}</td><td class="r hs">${r.x[5]?'크게 바뀜':Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100)+'%'}</td></tr>`+(op?`<tr class="nm"><td colspan="6">${!Array.isArray(r.x[3])?'이름을 아직 받지 못했습니다. 잠시 뒤 새로고침해 주세요.':[r.ni?`<b class="in-c">입사</b> ${nm(r.x[3])}`:'',r.no?`<b class="out-c">퇴사</b> ${nm(r.x[4])}`:''].filter(Boolean).join('<br>')}</td></tr>`:'')}).join('')}</tbody></table>${F.length>L.length?`<p class="cf">위 ${L.length}곳만 보입니다 (전체 ${F.length}곳). 학원 이름으로 찾아 주세요.</p>`:''}`:'<p class="empty">맞는 학원이 없습니다.</p>');
-  box.querySelectorAll('tr.go').forEach(tr=>{tr.onclick=()=>{const id=tr.dataset.id;SCOPEN.has(id)?SCOPEN.delete(id):SCOPEN.add(id);scRender()};tr.onkeydown=e=>{if(e.key==='Enter'){tr.click()}}})}
+  const cell=(c,t,n,l)=>`<td class="${c}"><b><i>${t}</i>${n}</b>${Array.isArray(l)&&l.length?`<div class="ns">${nm(l)}</div>`:''}</td>`;
+  const [sk,sd]=SCSORT,arr=k=>sk===k?UI.ic(sd<0?'down':'up',14):'';
+  box.innerHTML=`<div class="k4"><div><small>강사 합계</small><b>${prev.toLocaleString()} → ${tot.toLocaleString()}</b></div><div><small>퇴사</small><b class="out-c">${pout.toLocaleString()}명</b></div><div><small>입사</small><b class="in-c">${pin.toLocaleString()}명</b></div><div><small>변동 있는 학원</small><b>${rows.length.toLocaleString()}곳</b></div></div>`+
+  (L.length?`<table class="t sc-t"><thead><tr>${SCCOL.map(([k,t])=>`<th class="c-${k}" aria-sort="${sk===k?(sd<0?'descending':'ascending'):'none'}"><button type="button" class="${sk===k?'on':''}" data-k="${k}">${t}${arr(k)}</button></th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr class="go${SCOPEN.has(r.id)?' op':''}" data-id="${esc(r.id)}"><td class="c-n">${esc(r.e.n)}</td><td class="c-k">${esc(r.e.k||'')}</td>${cell('c-out',"퇴사",r.no,r.x[4])}${cell('c-in',"입사",r.ni,r.x[3])}${cell('c-now',"현재",(r.e.s||[]).length,r.e.s)}<td class="c-pct${r.x[5]?' big':''}"><i>변동률</i>${scPct(r)}%</td><td class="c-d"><i>확인</i>${r.x[6]?`${+r.x[6].slice(5,7)}/${+r.x[6].slice(8)}`:'-'}</td></tr>`).join('')}</tbody></table>${F.length>L.length?`<p class="cf">위 ${L.length}곳만 보입니다 (전체 ${F.length}곳). 학원 이름으로 찾아 주세요.</p>`:''}`:'<p class="empty">맞는 학원이 없습니다.</p>');
+  $('scSort').value=SCSORT.join();
+  box.querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;scSet(k,sk===k?-sd:SCCOL.find(c=>c[0]===k)[2]);box.querySelector(`th button[data-k="${k}"]`).focus()});
+  /* 현재 명단이 길어 접힌 줄에만 '모두 보기' */
+  box.querySelectorAll('tr.go').forEach(tr=>{const ns=tr.querySelector('.c-now .ns');if(!ns)return;const op=tr.classList.contains('op');if(!op&&ns.scrollHeight<=ns.clientHeight+1)return;
+    ns.insertAdjacentHTML('afterend',`<button type="button" class="txt" aria-expanded="${op}">${op?'접기':'모두 보기'}</button>`);
+    ns.nextSibling.onclick=()=>{const id=tr.dataset.id,on=!SCOPEN.has(id);on?SCOPEN.add(id):SCOPEN.delete(id);tr.classList.toggle('op',on);const b=ns.nextSibling;b.textContent=on?'접기':'모두 보기';b.setAttribute('aria-expanded',on)}})}
+/* 제목을 누르면 그 칸으로 정렬, 다시 누르면 거꾸로. [칸, 제목, 처음 눌렀을 때 방향(-1 큰 것부터)] */
+const SCCOL=[['n','학원명',1],['k','구분',1],['out','퇴사',-1],['in','입사',-1],['now','현재',-1],['pct','변동률',-1],['d','확인일자',-1]];
+let SCSORT=['out',-1];try{const v=(localStorage.getItem('scSort')||'').split(',');if(SCCOL.some(c=>c[0]===v[0])&&/^-?1$/.test(v[1]))SCSORT=[v[0],+v[1]]}catch(_){}
+const scPct=r=>Math.round((r.ni+r.no)/Math.max(r.x[1],1)*100);
+const SCVAL={n:r=>r.e.n,k:r=>r.e.k||'',out:r=>r.no,in:r=>r.ni,now:r=>(r.e.s||[]).length,pct:scPct,d:r=>r.x[6]||''};
+function scSort(l){const [k,d]=SCSORT,v=SCVAL[k],cp=(a,b)=>typeof a==='number'?a-b:a.localeCompare(b,'ko');
+  l.sort((a,b)=>d*cp(v(a),v(b))||(b.ni+b.no)-(a.ni+a.no)||a.e.n.localeCompare(b.e.n,'ko'))}
+function scSet(k,d){SCSORT=[k,d];try{localStorage.setItem('scSort',SCSORT.join())}catch(_){}scRender()}
 async function loadList(){
   LINKS=await rpc('admin_links');menu();badge();READY=true;route();
   rpc('admin_status').then(kpiStatus).catch(()=>{$('kSync').textContent=$('kDb').textContent='확인 못 함'});
