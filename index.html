@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ui.css?v=220">
-<link rel="stylesheet" href="map.css?v=241">
-<script src="ui.js?v=251"></script>
+<link rel="stylesheet" href="map.css?v=253">
+<script src="ui.js?v=253"></script>
 </head>
 <body>
 <script>UI.splash()</script>
@@ -121,20 +121,21 @@ async function geocodeAll(d,pre){if(d._done)return;const items=[...d.aca,...d.sc
   msg.style.display='none';d._done=1}
 let cur=null,layers={sch:[],aca:[],kyo:[]},bndPoly=[],GLAY=[],PTL=[],pop=null,DATA={};
 const LL=a=>new kakao.maps.LatLng(a[0],a[1]);
-function closePop(){document.body.classList.remove('po');if(pop){pop.setMap(null);pop=null}} // 깜빡임(선택 표시)은 정보창을 닫아도 남김 — 다른 학원을 고르거나 새로 검색할 때 지움
+// 창 요소는 POPEL에 따로 둠. 카카오 객체에 한두 글자 이름(pop.a 등)으로 붙이면 카카오 내부 값과 겹쳐 지도가 먹통이 됨(2027-01-01)
+let POPEL=null;function closePop(){document.body.classList.remove('po');if(pop){pop.setMap(null);pop=null}POPEL=null} // 깜빡임(선택 표시)은 정보창을 닫아도 남김 — 다른 학원을 고르거나 새로 검색할 때 지움
 // 검색에서 고른 곳 표시 (다른 지역 결과는 지도에 점이 없어서 따로 표시)
 let SELM=null;function unmarkSel(){if(SELM){SELM.setMap(null);SELM=null}}
 function selAt(ll){if(!SELM)return false;const p=SELM.getPosition();return Math.abs(p.getLat()-ll.getLat())<1e-6&&Math.abs(p.getLng()-ll.getLng())<1e-6}
 function markSel(ll,t){unmarkSel();const el=document.createElement('div');el.className='selm'+(t===0?' s':t===2?' k':'');el.innerHTML='<b></b><i></i>';SELM=new kakao.maps.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:45});SELM.setMap(map);SELM.setZIndex(45)}
 let POPF=false;function popEnd(){closePop();if(POPF){POPF=false;fold(false)}} // 폴드처럼 좁으면 정보창을 여는 동안 패널을 접어 둠
-function openPop(ll,html,list){closePop();if(!mob()&&!FOLD&&document.getElementById('map').clientWidth<400){fold(true);POPF=true}document.body.classList.add('po');if(!selAt(ll))unmarkSel();const el=document.createElement('div');el.className='pop';el.innerHTML=`<button class="ib x" aria-label="닫기" title="닫기">${UI.ic('x')}</button><button class="ib fd" aria-label="위로 접기" title="위로 접기">${UI.ic('up')}</button>`+html;pinHead(el);tap(el.querySelector('.x'),popEnd);tap(el.querySelector('.fd'),()=>foldPop(el));el.querySelectorAll('.rmgo').forEach(b=>tap(b,()=>goRegion(b.dataset.r)));el.addEventListener('click',e=>{const rb=e.target.closest('.rvgo');if(rb){e.stopPropagation();popAt=Date.now();rvOpen(+rb.dataset.la,+rb.dataset.lo,rb.dataset.n);return}const b=e.target.closest('.ptgo');if(b){e.stopPropagation();closePop();ptStart([+b.dataset.la,+b.dataset.lo],b.dataset.n)}});['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));pop=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:50});pop.a=el;pop.setMap(map);popTop();dragPop(el);el.addEventListener('click',e=>{if(el._dragAt&&Date.now()-el._dragAt<350){e.stopPropagation();e.preventDefault();popAt=Date.now();return}if(el.classList.contains('fold')&&!e.target.closest('.x,.fd')){e.stopPropagation();popAt=Date.now();foldPop(el,false)}},true);growPop(el);if(list)bindGroup(el,list);requestAnimationFrame(()=>fitPop(ll,el))}
+function openPop(ll,html,list){closePop();if(!mob()&&!FOLD&&document.getElementById('map').clientWidth<400){fold(true);POPF=true}document.body.classList.add('po');if(!selAt(ll))unmarkSel();const el=document.createElement('div');el.className='pop';el.innerHTML=`<button class="ib x" aria-label="닫기" title="닫기">${UI.ic('x')}</button><button class="ib fd" aria-label="위로 접기" title="위로 접기">${UI.ic('up')}</button>`+html;pinHead(el);tap(el.querySelector('.x'),popEnd);tap(el.querySelector('.fd'),()=>foldPop(el));el.querySelectorAll('.rmgo').forEach(b=>tap(b,()=>goRegion(b.dataset.r)));el.addEventListener('click',e=>{const rb=e.target.closest('.rvgo');if(rb){e.stopPropagation();popAt=Date.now();rvOpen(+rb.dataset.la,+rb.dataset.lo,rb.dataset.n);return}const b=e.target.closest('.ptgo');if(b){e.stopPropagation();closePop();ptStart([+b.dataset.la,+b.dataset.lo],b.dataset.n)}});['mousedown','touchstart','pointerdown','wheel','dblclick'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));pop=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:50});POPEL=el;pop.setMap(map);popTop();dragPop(el);el.addEventListener('click',e=>{if(el._dragAt&&Date.now()-el._dragAt<350){e.stopPropagation();e.preventDefault();popAt=Date.now();return}if(el.classList.contains('fold')&&!e.target.closest('.x,.fd')){e.stopPropagation();popAt=Date.now();foldPop(el,false)}},true);growPop(el);if(list)bindGroup(el,list);requestAnimationFrame(()=>fitPop(ll,el))}
 // 머리(종류·이름)와 닫기·접기 단추를 한 칸으로 묶어, 내용을 내려도 창 위에 고정
 function pinHead(el){const t=document.createElement('div');t.className='top';el.prepend(t);t.append(...el.querySelectorAll(':scope>.x,:scope>.fd,:scope>.hd,:scope>h3'));el.style.setProperty('--toph','52px');new ResizeObserver(()=>el.style.setProperty('--toph',t.offsetHeight-10+'px')).observe(t);el.addEventListener('scroll',()=>t.classList.toggle('sc',el.scrollTop>2),{passive:true})}
 // 창은 아래 끝(학원 점 위)에 매달려 있어 내용이 늘면 위로 자람 → 늘어난 만큼 아래 여백을 빼서 위 끝을 고정하고 아래로만 늘어나게 함. 지도 아래 끝을 넘으면 창 안에서 내려 봄
 function growBase(el){el.style.marginBottom=el.style.maxHeight='';el._want=0;el._h=el.offsetHeight}
 function growSet(el,want){if(want!=null)el._want=want;if(el.classList.contains('fold'))return;const css=()=>{el.style.marginBottom=el._h-el.offsetHeight+'px'};css();
  const room=document.getElementById('map').getBoundingClientRect().bottom-8-el.getBoundingClientRect().top;el.style.maxHeight=`min(max(min(540px,70vh),${el._want||0}px),${Math.max(180,Math.floor(room))}px)`;css()}
-function growPop(el){growBase(el);new ResizeObserver(()=>{if(pop&&pop.a===el&&el.offsetHeight!==el._h)growSet(el)}).observe(el)}
+function growPop(el){growBase(el);new ResizeObserver(()=>{if(POPEL===el&&el.offsetHeight!==el._h)growSet(el)}).observe(el)}
 // 접기·펼치기: 제목줄은 있던 자리에 두고 내용만 위로 접힘, 펼치면 그 자리에서 아래로. 펼친 창이 지도 아래로 넘치면 그만큼만 위로 당김
 function popXY(el){const [x,y]=(el.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0);return [x,y]}
 function foldPop(el,on){on=on??!el.classList.contains('fold');el.classList.toggle('fold',on);const b=el.querySelector('.fd');b.innerHTML=UI.ic(on?'down':'up');b.title=b.ariaLabel=on?'펼치기':'위로 접기';el.scrollTop=0;
@@ -146,7 +147,7 @@ function dragPop(el){let st=null;el.addEventListener('pointerdown',e=>{if(e.butt
  el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.mv&&Math.hypot(dx,dy)<5)return;if(!st.mv){st.mv=true;el.classList.add('drag')}e.preventDefault();el.style.translate=`${st.x0+dx}px ${st.y0+dy}px`},{passive:false});
  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.mv){el._dragAt=Date.now();popAt=Date.now();el.classList.remove('drag')}st=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 // 정보창은 항상 다른 표시(학교 이름표 등) 위에: 카카오가 감싸는 칸의 층 번호를 직접 올림
-function popTop(){if(pop){pop.setZIndex(50);const w=pop.a&&pop.a.parentElement;if(w&&w.id!=='map'){w.style.zIndex=50;w.style.pointerEvents='none';pop.a.style.pointerEvents='auto'}}}
+function popTop(){if(pop){pop.setZIndex(50);const w=POPEL&&POPEL.parentElement;if(w&&w.id!=='map'&&w.children.length===1){/* 이 창만 감싼 칸일 때만. 모든 점이 함께 든 칸이면 점이 다 안 눌리게 됨 */w.style.zIndex=50;w.style.pointerEvents='none';POPEL.style.pointerEvents='auto'}}}
 function fitPop(ll,el){const pt=map.getProjection().containerPointFromCoords(ll);const box=document.getElementById('map');const W=box.clientWidth,H=box.clientHeight;const ph=el.offsetHeight+42,pw=el.offsetWidth/2,m=mob(),R=m?8:W<pw*2+110?8:56,T=m?68:56;
  let tx=pt.x,ty=pt.y;if(pt.x-pw<8)tx=pw+8;if(tx+pw>W-R)tx=Math.max(pw+4,W-R-pw);if(pt.y-ph<T)ty=ph+T;if(ty>H-20)ty=Math.max(Math.min(ph+8,H-4),H-20);
  if(tx!==pt.x||ty!==pt.y)map.panBy(pt.x-tx,pt.y-ty)}
@@ -570,7 +571,7 @@ $i('L-grd').addEventListener('change',e=>setGrade(e.target.checked?5:null));$i('
 let ZPREV=null,ZINPREV=null;
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
 async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZIN}ZIN=r=>!!r.ll&&hav(p,r.ll)<=4000;PTL.forEach(o=>o.setMap(null));PTL=[];
- const c=document.createElement('div');c.className='ptc';const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
+ const c=document.createElement('div');c.className='ptc';c.innerHTML='<button class="ptx">'+UI.ic('x')+'반경 지우기</button>';tap(c.firstChild,ptEnd);const mk=new kakao.maps.CustomOverlay({position:LL(p),content:c,xAnchor:.5,yAnchor:.5,zIndex:46});mk.setMap(map);PTL.push(mk);
  [1000,2000,4000].forEach(R=>{const o=new kakao.maps.Circle({center:LL(p),radius:R,strokeWeight:2,strokeColor:'#15233a',strokeOpacity:.75,strokeStyle:'dash',fillColor:'#2456ab',fillOpacity:R===1000?.05:0,zIndex:1});o.setMap(map);PTL.push(o)});
  CZ={pt:true,p,label,wait:true,sch:{'4':{'초':[]}}};pti.innerHTML='<p class="empty">주변 학교를 불러오는 중…</p>';show('pt');
  const regs=new Set(),idx=await loadIdx();
@@ -586,6 +587,8 @@ async function ptStart(p,label){const tok=LT;if(!CZ||!CZ.pt){ZPREV=CZ;ZINPREV=ZI
 function renderPt(){const z=CZ;pti.innerHTML=gTable(z)+(z.tch?tchHtml(['1','2','4'].map(R=>[R+'km 안',z.tch[R]])):'')+'<div class="sec"><p class="src" style="margin:0">직선거리라 큰길·하천 건너편 학교도 들어갑니다. 지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리에서 다시 잽니다.</p></div>';
  pti.querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>setGrade(gK(t.dataset.g)))}
 function ptEnd(){PTL.forEach(o=>o.setMap(null));PTL=[];GR=null;CZ=ZPREV;ZPREV=null;ZIN=ZINPREV;ZINPREV=null;if(CZ)showZone(CZ);if(TABV==='pt')TABV=PTAB==='zone'&&!CZ?'reg':PTAB;view();drawGrade()}
+// Esc: 정보창 → 반경 순서로 닫기 (입력 중이거나 로드뷰·위치 고치기 중이면 그쪽이 먼저)
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest&&e.target.closest('input,select,textarea')||FXM||RVON||document.body.classList.contains('fxmode')||rvW.classList.contains('on'))return;if(pop)popEnd();else if(PTL.length)ptEnd()},true);
 // 지도 길게 누르기(휴대폰) · 오른쪽 클릭(PC)
 kakao.maps.event.addListener(map,'rightclick',e=>{const ll=e.latLng;ptStart([ll.getLat(),ll.getLng()],'지도에서 고른 지점')});
 (()=>{const box=$i('map');let t=null,sx=0,sy=0;const stop=()=>{clearTimeout(t);t=null};
